@@ -10,7 +10,6 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   expect: {
-    // The Playwright types for `expect.toHaveScreenshot` have no `timeout`; the top-level one is typed.
     timeout: 15_000,
     toHaveScreenshot: {
       // Defaults are disabled animations, a hidden caret and CSS pixels. maxDiffPixels
