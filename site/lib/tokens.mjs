@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Design tokens from every file in css/tokens/: each custom property with
  * its value as written, its resolved light and dark values, its group and
@@ -83,7 +82,7 @@ export function parseTokenFile(css, path) {
   let afterDecl = false; // the previous line was a declaration
   let blank = true; // the previous line was blank or opened a block
   let selector = ""; // the start of a selector list split over lines
-  const lines = (header ? css.slice(header.index + header[0].length) : css).split("\n");
+  const lines = (header ? css.slice(header[0].length) : css).split("\n");
 
   for (let i = 0; i < lines.length; i++) {
     let trimmed = lines[i].trim();

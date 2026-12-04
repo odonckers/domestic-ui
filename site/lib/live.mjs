@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Generated pages that are not docs pages, so they are not in the sidebar,
  * search index or llms files:

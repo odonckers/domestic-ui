@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * The demo views (dashboard, account settings, orders), read from
  * site/data/demo-views.json: each view's source file per app, and the docs
@@ -47,7 +46,7 @@ export function loadDemoViews(root) {
   if (!Array.isArray(data.apps) || !data.apps.length) problems.push("apps: a non-empty list is required");
   if (!Array.isArray(data.views) || !data.views.length) problems.push("views: a non-empty list is required");
   for (const v of data.views ?? []) {
-    for (const key of ["id", "title", "description"]) if (typeof v[key] !== "string" || !v[key]) problems.push(`views["${v.id}"].${key}: a string is required`);
+    for (const key of /** @type {const} */ (["id", "title", "description"])) if (typeof v[key] !== "string" || !v[key]) problems.push(`views["${v.id}"].${key}: a string is required`);
     if (!Array.isArray(v.pages)) problems.push(`views["${v.id}"].pages: a list is required`);
     for (const app of data.apps ?? []) {
       const path = v.paths?.[app.id];

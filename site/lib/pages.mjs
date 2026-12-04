@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Page definitions. Each page is a list of blocks; a block is Markdown
  * (rendered to HTML by ./markdown.mjs and used as-is for the .md twin) or a
@@ -1244,7 +1243,7 @@ function guidesIndex(model) {
  * @param {Guide} g
  */
 function expandGuide(model, g) {
-  return g.body.replace(/^\{\{\s*(patterns|layouts|vocabulary|page)\s*(?::\s*([^}]*))?\}\}[ \t]*$/gm, (_, kind, args = "") => {
+  return g.body.replace(/^\{\{\s*(patterns|layouts|vocabulary|page)\s*(?::\s*([^}]*))?\}\}[ \t]*$/gm, (_, /** @type {string} */ kind, /** @type {string} */ args = "") => {
     if (kind === "layouts") return model.layouts.map(componentLine).join("\n");
     if (kind === "vocabulary") {
       /** @type {Map<string, string>} css path → docs page */
@@ -1373,7 +1372,13 @@ function explainersIndex(model) {
  * @returns {Page}
  */
 function explainerPage(model, e) {
-  const firstPara = tokenize(e.body).find((b) => b.type === "paragraph" && !/^Status:/.test(b.text));
+  let firstPara;
+  for (const b of tokenize(e.body)) {
+    if (b.type === "paragraph" && !/^Status:/.test(b.text)) {
+      firstPara = b;
+      break;
+    }
+  }
   return {
     path: e.sitePath,
     section: "explainers",

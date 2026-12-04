@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * The markup vocabulary: every attribute, word, class, custom property and
  * custom element a page may use, read from the API blocks of the header

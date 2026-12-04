@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Repository-level outputs: README.md, llms.txt and llms-full.txt.
  * llms.txt follows https://llmstxt.org/: an H1, a blockquote summary,

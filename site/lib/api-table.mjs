@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * The API block and labelled blocks (States, Sizes, Motion, …) of a CSS
  * header comment, as Markdown: tables and prose instead of the

@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Read documentation out of CSS comments. Header comments are the
  * documentation for every file under css/ (see PRINCIPLES.md, "One API

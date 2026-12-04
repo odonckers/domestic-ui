@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Header diagrams: site/assets/diagrams/<slug>.svg, one per element and
  * pattern page, inlined under the page's lead (site/README.md, "Diagrams").
@@ -132,16 +131,18 @@ export function diagramProblems(d, names, tokens) {
 /**
  * Throw when a page that needs a diagram has none, a file has no page, or
  * a file breaks the rules. Pages that need one have `diagram` set.
- * @param {{ path: string, heading: string, diagram?: string }[]} pages
+ * @param {import("./pages.mjs").Page[]} pages
  * @param {Map<string, Diagram>} diagrams
- * @param {(page: { path: string }) => string} label the page's sidebar label
+ * @param {(page: import("./pages.mjs").Page) => string} label the page's sidebar label
  * @param {string} root
  */
 export function checkDiagrams(pages, diagrams, label, root) {
   const semantic = join(root, "css/tokens/semantic.css");
   const tokens = new Set(existsSync(semantic) ? [...readFileSync(semantic, "utf8").matchAll(/^\s*(--dui-[a-z0-9-]+)\s*:/gm)].map((m) => m[1]) : []);
   const errors = [];
-  const wanted = new Map(pages.filter((p) => p.diagram).map((p) => [p.diagram, p]));
+  /** @type {Map<string, typeof pages[number]>} */
+  const wanted = new Map();
+  for (const p of pages) if (p.diagram) wanted.set(p.diagram, p);
   for (const [name, page] of wanted) if (!diagrams.has(name)) errors.push(`${DIAGRAM_DIR}/${name}.svg: missing; ${page.path} needs a diagram`);
   for (const d of diagrams.values()) {
     const page = wanted.get(d.name);

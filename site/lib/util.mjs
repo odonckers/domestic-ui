@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Small helpers shared by the docs build. Zero dependencies.
  */
@@ -14,10 +13,11 @@ export const releaseUrl = (version) => `${REPO_URL}/releases/tag/v${version}`;
 export const archiveUrl = (version) => `${REPO_URL}/archive/refs/tags/v${version}.zip`;
 export const RAW_URL = "https://raw.githubusercontent.com/odonckers/domestic-ui/main/";
 
+/** @type {Record<string, string>} */
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
 /** Escape text for HTML element content and attribute values. @param {string} text */
-export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
 
 /**
  * Reverse escapeHtml (plus the numeric forms). Only used to read <title>
