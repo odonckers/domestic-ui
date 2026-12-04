@@ -4,8 +4,7 @@ import { settleAnimations } from "./page.js";
 /*
  * The one list of ways a page hides content: modal dialogs, non-modal dialogs,
  * popovers and menus, comboboxes, tabs, tooltips, toasts, app-shell drawers and
- * details. A new component that hides content is added here, and every check
- * that walks states (axe, motion) picks it up.
+ * details. Every check that walks states (axe, motion) goes through it.
  */
 
 /** @typedef {import("@playwright/test").Page} Page */

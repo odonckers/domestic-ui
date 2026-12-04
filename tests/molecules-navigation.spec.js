@@ -309,7 +309,6 @@ test.describe("menu button", () => {
     await expect(item("Duplicate")).toBeFocused();
     await page.keyboard.press("d");
     await expect(item("Delete")).toBeFocused();
-    // Items are not Tab stops.
     await expect(page.locator('[role="menuitem"][tabindex="-1"]')).toHaveCount(4);
   });
 
@@ -449,7 +448,6 @@ test.describe("search", () => {
     const searchbox = guides.getByRole("searchbox", { name: "Search the guides" });
     await expect(searchbox).toHaveAccessibleDescription('Try "tokens" or "dialog".');
     await expect(page.getByRole("search", { name: "Site" }).getByRole("searchbox", { name: "Search this site" })).toBeVisible();
-    // Field and button share a row.
     const [field, button] = await Promise.all([box(searchbox), box(guides.getByRole("button", { name: "Search" }))]);
     expect(Math.abs(field.y + field.height - (button.y + button.height))).toBeLessThan(2);
     await searchbox.fill("tokens");

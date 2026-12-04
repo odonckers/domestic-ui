@@ -152,7 +152,6 @@ test.describe("floating panels", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const after = await Promise.all(parts.map((s) => box(page.locator(s))));
     after.forEach((b, i) => expect(Math.abs(b.y - before[i].y), parts[i]).toBeLessThan(1));
-    // The panel ends inside the viewport.
     const panel = await box(main);
     expect(panel.y + panel.height).toBeLessThanOrEqual(600);
   });
@@ -343,7 +342,6 @@ test.describe("narrow: drawers", () => {
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await expect(dialog.locator(`#${id}`)).toBeVisible();
       expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-      // Named by its heading (the toggle's text).
       await expect(page.getByRole("dialog", { name })).toBeVisible();
       // The rest of the page is inert while the modal drawer is open.
       expect(await page.locator("main").evaluate((m) => document.elementFromPoint(10, m.getBoundingClientRect().top + 10)?.closest("main") === null)).toBe(true);
