@@ -62,7 +62,7 @@ Every example must pass, and every token pair is tested against, these criteria:
   ([W3C forms tutorial](https://www.w3.org/WAI/tutorials/forms/)).
 - Tables: a `<caption>` and `th` with `scope` ([W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/)).
 - Images: meaningful `alt` text ([W3C images tutorial](https://www.w3.org/WAI/tutorials/images/)).
-- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`.
+- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`, or flip a band to the other scheme from the page around it with `data-surface="inverse"`. Use these, not hand-set color tokens, for a dark band on a light page: tokens derived from the text color (muted text, hairlines, links) follow the scheme, not a hand-set `--dui-color-text`.
 
 ## 4. Cascade layers
 

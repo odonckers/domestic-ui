@@ -299,7 +299,7 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-breadcrumb`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/breadcrumb.md))
 - `data-button`: bare, or `danger`, `icon`, `large`, `primary`, `quiet`, `secondary`, `small` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/button.md))
 - `data-card`: bare, or `link` ([docs](https://odonckers.github.io/domestic-ui/patterns/card.md))
-- `data-color-scheme`: `dark`, `light` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
+- `data-color-scheme`: bare, or `dark`, `light` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-contrast`: bare, or `more` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-dashboard`: bare, or `full`, `wide` ([docs](https://odonckers.github.io/domestic-ui/patterns/dashboard.md))
 - `data-density`: `comfortable`, `compact` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
@@ -316,8 +316,10 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-page-header`: bare ([docs](https://odonckers.github.io/domestic-ui/components/organisms/page-header.md))
 - `data-pagination`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/pagination.md))
 - `data-popover`: bare, or `block-start`, `inline-end`, `inline-start` ([docs](https://odonckers.github.io/domestic-ui/patterns/popover.md))
+- `data-prose`: bare ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-scroll`: `block`, `inline` ([docs](https://odonckers.github.io/domestic-ui/layouts/scroll.md))
 - `data-split`: bare, or `1:1`, `1:2`, `2:1` ([docs](https://odonckers.github.io/domestic-ui/patterns/split.md))
+- `data-surface`: `inverse` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-table`: bare, or `number`, `sortable`, `sticky` ([docs](https://odonckers.github.io/domestic-ui/patterns/data-table.md))
 - `data-text`: `lead`, `muted`, `small` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/text.md))
 - `data-theme`: `calm`, `compact`, `neutral`, `soft` ([docs](https://odonckers.github.io/domestic-ui/principles/themes.md))
@@ -479,7 +481,7 @@ Every example must pass, and every token pair is tested against, these criteria:
   ([W3C forms tutorial](https://www.w3.org/WAI/tutorials/forms/)).
 - Tables: a `<caption>` and `th` with `scope` ([W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/)).
 - Images: meaningful `alt` text ([W3C images tutorial](https://www.w3.org/WAI/tutorials/images/)).
-- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`.
+- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`, or flip a band to the other scheme from the page around it with `data-surface="inverse"`. Use these, not hand-set color tokens, for a dark band on a light page: tokens derived from the text color (muted text, hairlines, links) follow the scheme, not a hand-set `--dui-color-text`.
 
 ## Cascade layers
 
@@ -1009,6 +1011,26 @@ In the `<head>` of the live example above.
     </div>
   </section>
 </div>
+```
+
+#### Inverse band
+
+```html
+<section class="radius-panel stack" data-surface="inverse" aria-labelledby="inverse-band-title">
+  <h3 id="inverse-band-title">Selected work</h3>
+  <nav aria-label="Work">
+    <ul class="cluster">
+      <li><a href="#inverse-band-title" aria-current="page">All</a></li>
+      <li><a href="#inverse-band-title">Apps</a></li>
+      <li><a href="#inverse-band-title">Writing</a></li>
+    </ul>
+  </nav>
+  <figure>
+    <blockquote><p>Plain HTML that looks finished.</p></blockquote>
+    <figcaption>A caption in muted text, still 4.5:1.</figcaption>
+  </figure>
+  <p><a href="#inverse-band-title">Read the case study</a></p>
+</section>
 ```
 
 ## Prebuilt themes
@@ -3036,6 +3058,19 @@ Native HTML elements styled by the base layer, with no classes.
 </blockquote>
 ```
 
+#### Rendered Markdown
+
+```html
+<div data-prose>
+  <p>Markdown from a framework or a CMS often arrives inside a wrapper element.</p>
+  <p><code>data-prose</code> on that wrapper spaces its paragraphs, lists and headings like an article.</p>
+  <ul>
+    <li>Astro's <code>&lt;Content /&gt;</code></li>
+    <li>MDX and CMS rich text</li>
+  </ul>
+</div>
+```
+
 #### Lists
 
 ```html
@@ -3165,6 +3200,8 @@ Native HTML elements styled by the base layer, with no classes.
 None: write semantic HTML.
 
 - `data-color-scheme="light" | "dark"`
+- `data-surface="inverse"`
+- `data-prose on that wrapper gives its children the same rhythm.`
 
 | File | Covers |
 | --- | --- |
@@ -3189,6 +3226,7 @@ None: write semantic HTML.
 ### Specifications
 
 - [MDN `color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme)
+- [MDN `light-dark`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark)
 - [A List Apart axiomatic css and lobotomized owls](https://alistapart.com/article/axiomatic-css-and-lobotomized-owls/)
 - [MDN `:focus-visible`](https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible)
 - [MDN View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)

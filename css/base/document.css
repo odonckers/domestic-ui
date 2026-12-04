@@ -26,6 +26,36 @@
 }
 
 /*
+ * A band in the other scheme from the one around it: a dark section on a
+ * light page, or a light one on a dark page. Every token follows, muted
+ * text, hairlines, links and the nav's current item included, because
+ * light-dark() resolves where a token is read.
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark
+ * API: data-surface="inverse"
+ * Our choice: an attribute, not token overrides, because a token set by
+ * hand on a section (--dui-color-text) leaves the tokens derived from it
+ * on the page's values. An inverse inside an inverse is not supported:
+ * set data-color-scheme on the inner one instead.
+ */
+[data-surface~="inverse"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-surface~="inverse"] {
+    color-scheme: light;
+  }
+}
+
+[data-color-scheme="light"] [data-surface~="inverse"] {
+  color-scheme: dark;
+}
+
+[data-color-scheme="dark"] [data-surface~="inverse"] {
+  color-scheme: light;
+}
+
+/*
  * Inherited properties are computed where they are declared. Re-apply
  * them on every theme or scheme scope so scoped token overrides show up.
  */
@@ -33,7 +63,8 @@
 [data-theme],
 [class^="theme-"],
 [class*=" theme-"],
-[data-color-scheme] {
+[data-color-scheme],
+[data-surface] {
   background-color: var(--dui-color-surface);
   background-image: var(--dui-pattern-image);
   background-size: var(--dui-pattern-size) var(--dui-pattern-size);
@@ -52,16 +83,27 @@ body {
  * top margin ("lobotomized owl", Heydon Pickering:
  * https://alistapart.com/article/axiomatic-css-and-lobotomized-owls/).
  * :where() keeps specificity at zero so anything can override it.
+ *
+ * Our choice: inside a page, a sectioning or list element with a class is
+ * the author's own layout, often a grid or flex container whose gap already
+ * spaces its children, so flow spacing skips its children. body, main and
+ * article always keep the rhythm, because they hold prose whatever their
+ * class; class-free semantic HTML keeps it everywhere, and the layout
+ * primitives (.stack, .cluster, .grid) set their own gap.
+ *
+ * Rendered Markdown from a framework or a CMS lands in a wrapper <div>
+ * (Astro's <Content />, MDX, an HTML field), which flow spacing skips.
+ * API: data-prose on that wrapper gives its children the same rhythm.
  */
-:where(body, main, article, section, aside, header, footer, nav, blockquote, figure, li, dd, details, dialog, fieldset, form, td, th) > * + * {
+:where(body, main, article, section, aside, header, footer, nav, blockquote, figure, li, dd, details, dialog, fieldset, form, td, th, [data-prose]):where(body, main, article, [data-prose], :not([class])) > * + * {
   margin-block-start: var(--dui-space-m);
 }
 
-:where(body, main, article, section, aside, details, dialog, form) > * + :where(h1, h2, h3) {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > * + :where(h1, h2, h3) {
   margin-block-start: var(--dui-space-xl);
 }
 
-:where(body, main, article, section, aside, details, dialog, form) > :where(h1, h2, h3, h4, h5, h6) + * {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > :where(h1, h2, h3, h4, h5, h6) + * {
   margin-block-start: var(--dui-space-xs);
 }
 
@@ -69,12 +111,16 @@ body {
  * A heading straight after a heading (an h2 then its first h3) keeps a
  * full step apart, so the two do not read as one double title.
  */
-:where(body, main, article, section, aside, details, dialog, form) > :where(h1, h2, h3, h4, h5, h6) + :where(h1, h2, h3, h4, h5, h6) {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > :where(h1, h2, h3, h4, h5, h6) + :where(h1, h2, h3, h4, h5, h6) {
   margin-block-start: var(--dui-space-m);
 }
 
-/* Comfortable measure for prose. */
-:where(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
+/*
+ * Comfortable measure for prose. Our choice: a list item keeps it only in a
+ * class-free list; a list with a class is a layout (an index of posts, a
+ * card grid), whose items take the width they are given.
+ */
+:where(p, :where(ul, ol):not([class]) > li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
   max-inline-size: var(--dui-measure);
 }
 
