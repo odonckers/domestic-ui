@@ -220,6 +220,9 @@
   align-items: center;
   gap: var(--dui-space-xs) var(--dui-space-s);
   padding: var(--dui-space-xs) var(--dui-space-m);
+
+  /* Clear of a phone's notch or status bar when the page uses viewport-fit=cover. */
+  padding-block-start: max(var(--dui-space-xs), env(safe-area-inset-top, 0));
   background-color: var(--dui-color-surface-frame);
   background-image: var(--dui-pattern-image);
   background-size: var(--dui-pattern-size) var(--dui-pattern-size);
@@ -440,12 +443,14 @@
  * stretch down their columns and scroll on their own, and the app bar and
  * footer never move. A shell narrower than the window (the media query
  * matches but the container query does not) stacks and scrolls inside its
- * own box. A contained shell is already --dui-size-pane tall. The shell
+ * own box. A window under 30rem tall (a phone on its side) keeps the
+ * document scrolling, so the app bar and footer do not eat the screen.
+ * A contained shell is already --dui-size-pane tall. The shell
  * is positioned so absolutely positioned content inside it cannot make
  * the page scroll.
  * https://developer.mozilla.org/en-US/docs/Web/CSS/overflow
  */
-@media (width >= 48rem) {
+@media (width >= 48rem) and (height >= 30rem) {
   [data-app-shell]:not([data-app-shell~="page"], [data-app-shell~="contained"]) {
     position: relative;
     block-size: var(--dui-size-pane);

@@ -3927,6 +3927,8 @@ _Diagram: A scroll region holds a data table wider than the content area, so the
 - [Deque University scrollable region focusable](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable)
 - [W3C el section](https://www.w3.org/TR/html-aam-1.0/#el-section)
 - [Adrian Roselli tables css display properties and aria](https://adrianroselli.com/2018/02/tables-css-display-properties-and-aria.html)
+- [MDN `scroll`](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline/scroll)
+- [MDN `mask-image`](https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image)
 - [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
 - [MDN `overflow-x`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-x)
 
