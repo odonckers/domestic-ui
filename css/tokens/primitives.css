@@ -209,6 +209,7 @@
   --dui-leading-100: 1;
   --dui-leading-110: 1.1;
   --dui-leading-120: 1.2;
+  --dui-leading-140: 1.4;
   --dui-leading-150: 1.5;
   --dui-tracking-tight: -0.02em;
   --dui-tracking-tighter: -0.03em;
@@ -241,7 +242,7 @@
   --dui-size-16: 16rem;
   --dui-size-20: 20rem;
   --dui-size-24: 24rem;
-  --dui-size-65ch: 65ch;
+  --dui-size-60ch: 60ch;
   --dui-size-72: 72rem;
   --dui-size-100svh: 100svh; /* The small viewport height: the viewport with the browser's toolbars shown */
   --dui-size-100vw: 100vw; /* The window width, scrollbar included */
@@ -261,7 +262,7 @@
   --dui-border-1: 1px;
   --dui-border-2: 2px;
   --dui-border-3: 3px;
-  --dui-border-0: 0; /* No width: a focus ring that hugs the edge */
+  --dui-border-0: 0px; /* No width: a focus ring that hugs the edge. A length, not a bare 0, so it is valid inside calc() sums */
   --dui-border-4: 0.25rem;
 
   /* Underline metrics, relative to the font */
