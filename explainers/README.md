@@ -3,7 +3,7 @@
 An explainer describes a pattern that has **no native HTML element and no
 [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/)**, written the way a platform feature
 would be proposed. The format follows the [W3C TAG explainer guidance](https://tag.w3.org/explainers/)
-and the explainers published by [Open UI](https://open-ui.org/). Nothing here is a standard; each
+and the explainers published by [Open UI](https://open-ui.org/). Nothing here is a standard. Each
 file says which parts are **Our choice** and why.
 
 ## When an explainer is required
@@ -34,7 +34,7 @@ Every explainer has these sections, in this order:
 6. **Keyboard interaction**.
 7. **Accessibility mappings**: roles, states, and what assistive technology users should hear.
 8. **Alternatives considered**, each with why it was rejected.
-9. **Prior art**, with links. We cite; we do not copy.
+9. **Prior art**, with links. We cite. We do not copy.
 10. **Mapping to a future standard**: the nearest standards effort (an Open UI component, a WHATWG or CSSWG
     issue) or "none known", how our markup would map onto it, and what a page would rename if it shipped.
     Where an effort exists, our names follow it.

@@ -1,6 +1,6 @@
 # Search dialog (command palette)
 
-Status: used by the domestic-ui docs site; markup and page script over shipped parts, no new component.
+Status: used by the domestic-ui docs site. Markup and page script over shipped parts, no new component.
 CSS: [`css/components/molecules/dialog.css`](../css/components/molecules/dialog.css),
 [`css/components/molecules/combobox.css`](../css/components/molecules/combobox.css) ·
 Script: [`web-components/dui-combobox.js`](../web-components/dui-combobox.js) plus a few lines of page script ·
@@ -34,11 +34,11 @@ count changes silently, or a single-letter shortcut fires while the user is typi
 ## Goals
 
 - The browser does the modal work: `showModal()` (or `command="show-modal"`) makes the page inert,
-  moves focus in and returns it on close; no focus-trap script.
+  moves focus in and returns it on close. No focus-trap script.
 - The field is the APG list autocomplete combobox: focus stays in it, results are options, the count
   is announced.
 - Nothing broken shows without JavaScript.
-- No request outside the page's own origin; the index loads only when someone searches.
+- No request outside the page's own origin. The index loads only when someone searches.
 - Works at 320px wide.
 
 ## Non-goals
@@ -62,14 +62,14 @@ count changes silently, or a single-letter shortcut fires while the user is typi
 - Results are the datalist's options: `value` is the text shown and matched, `label` a hint (the
   section). **Our choice:** a page is "Title" and a section is "Title › Heading", so a section
   result says where it is, and every page comes before any section, so a page whose title matches
-  is first. There is no other ranking; the combobox's case-insensitive "contains" filter decides.
+  is first. There is no other ranking. The combobox's case-insensitive "contains" filter decides.
 - **Our choice:** results load on first open (`toggle` on the dialog, or the opener's click), from
   one same-origin JSON file, not on page load, so pages that are only read pay nothing. If loading
   fails the dialog MUST say so in a `role="status"` message and SHOULD try again on the next open.
 - Accepting an option (the combobox's `change`) MUST close the dialog, then go to its target. A
   target on the same page MUST move focus to that section's heading
   ([WCAG 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
-- When nothing matches, the dialog SHOULD show "No results for “…”" as plain text; the combobox's
+- When nothing matches, the dialog SHOULD show "No results for “…”" as plain text. The combobox's
   status region already announces "No results".
 - The list SHOULD sit in the flow of the dialog, not as the combobox's absolutely positioned popup,
   so the dialog's own scrolling never clips it.
@@ -96,14 +96,14 @@ Outside a sectioning element a `<header>` is a page banner, so a dialog placed a
 ## Keyboard interaction
 
 - Cmd-K (macOS) or Ctrl-K: opens the dialog with focus in the field, from anywhere except a text
-  field, text area, select or contenteditable outside the dialog; pressed while it is open, keeps
+  field, text area, select or contenteditable outside the dialog. Pressed while it is open, keeps
   focus in the field. **Our choice:** a modifier shortcut only and no single key such as `/`, so it
   never fires while typing ([WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)).
   The browser's default for the keys is prevented only when the dialog opens or holds focus.
 - Typing, Down Arrow, Up Arrow, Enter: as the combobox (filters, moves the active result, goes to it).
-- Esc: closes the list, then clears the field, then closes the dialog; focus returns to whatever had
+- Esc: closes the list, then clears the field, then closes the dialog. Focus returns to whatever had
   it before.
-- Tab: moves between the field and the close button; the rest of the page is inert.
+- Tab: moves between the field and the close button. The rest of the page is inert.
 
 ## Accessibility mappings
 
@@ -127,11 +127,11 @@ exposes it, and the hint would otherwise join the button's name.
   docs site: requests to another origin or a new dependency, and a page list does not need full-text
   ranking. A larger site can swap the data source and keep this markup.
 - **A list of links instead of a combobox.** Rejected: arrow keys would not move through results and
-  the count would not be announced unless rebuilt by hand; the combobox already does both.
+  the count would not be announced unless rebuilt by hand. The combobox already does both.
 - **A non-modal popover under the field.** Rejected: the palette covers the page and the page should
   be inert while it is open, which is what a modal `<dialog>` gives.
-- **A `/` shortcut.** Rejected; see Keyboard interaction.
-- **Loading the index on page load.** Rejected; see Our choice above.
+- **A `/` shortcut.** Rejected. See Keyboard interaction.
+- **Loading the index on page load.** Rejected. See Our choice above.
 
 ## Prior art
 

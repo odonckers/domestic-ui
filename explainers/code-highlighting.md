@@ -31,7 +31,7 @@ no element or attribute for a token's kind.
 
 ## Non-goals
 
-- A tokenizer. Which ranges get which name is up to the page; the domestic-ui docs site registers
+- A tokenizer. Which ranges get which name is up to the page. The domestic-ui docs site registers
   them from `site/assets/highlight.js`.
 - Languages other than HTML, CSS and JavaScript, line numbers, and diff markers.
 - Bold or italic tokens: `::highlight()` cannot set `font-weight` or `font-style`.
@@ -54,7 +54,7 @@ creates [`Highlight`](https://developer.mozilla.org/en-US/docs/Web/API/Highlight
 | `dui-code-punctuation` | `<`, `>`, `</`, `/>`, `{`, `}`, `(`, `)`, `[`, `]`, `:`, `;`, `,`, `=` | `--dui-color-code-punctuation` |
 
 Anything not covered (CSS keyword values, identifiers, text content) stays `--dui-color-text`.
-A range SHOULD NOT belong to two names; if it does, the later-registered highlight wins
+A range SHOULD NOT belong to two names. If it does, the later-registered highlight wins
 ([priority](https://drafts.csswg.org/css-highlight-api-1/#priorities)).
 
 ```js
@@ -71,7 +71,7 @@ None. Highlights do not change focus, selection or the text.
 
 ## Accessibility mappings
 
-- Highlights are not in the accessibility tree; screen readers read the plain text, as with no
+- Highlights are not in the accessibility tree. Screen readers read the plain text, as with no
   highlighting at all.
 - Color is the only difference between tokens, and nothing depends on it (WCAG 1.4.1).
 - In forced-colors mode every highlight is `CanvasText`.
@@ -99,7 +99,7 @@ None. Highlights do not change focus, selection or the text.
 The pattern is already built on a standard, the [CSS Custom Highlight
 API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API). What is ours is the set of
 `dui-code-*` highlight names and their tokens. If a shared vocabulary of syntax highlight names emerges, the names
-would be renamed to match it; no markup changes, because highlights never touch the DOM.
+would be renamed to match it. No markup changes, because highlights never touch the DOM.
 
 ## Open questions
 

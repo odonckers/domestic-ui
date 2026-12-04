@@ -185,7 +185,6 @@ class DuiTable extends HTMLElement {
     this.#upgradeSorting();
     this.addEventListener("click", (event) => this.#onClick(event));
     this.addEventListener("change", (event) => this.#onChange(event));
-    // Rows added, removed or hidden later (loading, filtering) update the selection.
     new MutationObserver(() => this.#queueUpdate()).observe(this.#table, { childList: true, subtree: true, attributeFilter: ["hidden"] });
     this.#update();
   }
@@ -211,7 +210,6 @@ class DuiTable extends HTMLElement {
     const event = new CustomEvent("dui-table-sort", { bubbles: true, cancelable: true, detail: { column: th, index, direction } });
     if (!this.dispatchEvent(event)) return false;
 
-    // APG: aria-sort on the sorted header only.
     for (const other of headers) if (other !== th) other.removeAttribute("aria-sort");
     th.setAttribute("aria-sort", direction);
 

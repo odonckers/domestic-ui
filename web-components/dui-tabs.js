@@ -136,7 +136,6 @@ class DuiTabs extends HTMLElement {
 
     for (const tab of this.#tabs) {
       const panel = /** @type {HTMLElement} */ (this.#panelFor(tab));
-      // A tab's selection is aria-selected from here on.
       tab.removeAttribute("aria-current");
       if (!tab.id) tab.id = `${panel.id}-tab-${++uid}`;
       tab.setAttribute("role", "tab");

@@ -47,7 +47,7 @@ users have read it; move focus to the message; or say "error" only with red.
 - A message is a child with a tone, `data-alert="info | success | warning | danger"`, whose text
   MUST start with a word for the tone ("Success:").
 - `element.show(text, { tone, prefix })` builds a message and returns it. `tone` defaults to
-  `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:"; pass your own for
+  `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:". Pass your own for
   other languages, or `""` for none.
 - Each message gets a Dismiss button (`data-alert="dismiss"`) whose description is the message.
   `data-dismiss-label` on the region changes its text (default "Dismiss").
@@ -55,7 +55,7 @@ users have read it; move focus to the message; or say "error" only with red.
   the event bubbles and is cancelable.
 - Messages MUST NOT be removed on a timer by the component. **Our choice:** no timeout option at
   all, so nobody can opt into breaking WCAG 2.2.1 by accident.
-- Messages rendered by the server inside the region show with JavaScript off; the component
+- Messages rendered by the server inside the region show with JavaScript off. The component
   adds their Dismiss buttons when it loads.
 
 ```html
@@ -121,6 +121,6 @@ and `show()` would become that element's method or a declarative child.
   open dialog?
 - Should the Dismiss button be kept out of the announcement (for example by adding it a moment
   after the text)?
-- Messages with an action ("Undo") need a way to reach them quickly; is a keyboard shortcut
+- Messages with an action ("Undo") need a way to reach them quickly. Is a keyboard shortcut
   acceptable, and how is it discovered?
 - Should there be a limit on the number of messages kept on screen?

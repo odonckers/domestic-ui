@@ -38,7 +38,7 @@ no `aria-expanded`, or results that change silently.
 - The value is the input's value: forms, labels, `name` and validation do not change.
 - Screen reader users hear how many options match after typing.
 - Works at 320px wide, with targets at least 24 by 24 CSS pixels at every density.
-- No fetch code inside the component; the page decides where options come from.
+- No fetch code inside the component. The page decides where options come from.
 
 ## Non-goals
 
@@ -56,7 +56,7 @@ no `aria-expanded`, or results that change silently.
   of `<dui-combobox>`: put hints and errors after the component and point at them with
   `aria-describedby`.
 - Each `<option value>` in the datalist is a suggestion. An option MAY have a `label` that is
-  shown as a hint after the value; filtering matches both.
+  shown as a hint after the value. Filtering matches both.
 - On upgrade the component MUST keep the same `<input>` element, MUST remove its `list`
   attribute (so the native popup never shows beside the listbox) and MUST add `role="combobox"`,
   `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` and `autocomplete="off"`.
@@ -69,7 +69,7 @@ no `aria-expanded`, or results that change silently.
 - On every `input` the component MUST dispatch `dui-combobox-filter` on itself (bubbles, cancelable,
   `detail: { query }`). A page that loads options itself MUST cancel it, then replace the options
   with `element.setOptions(values)` (strings or `{ value, label }` objects) or by changing the
-  datalist's children; the component watches the datalist and re-reads it. While the event is
+  datalist's children. The component watches the datalist and re-reads it. While the event is
   canceled the component shows the options as given, unfiltered.
 - When an option is accepted the component MUST set the input's value and dispatch `change` on the
   input, so forms and frameworks see the new value.
@@ -113,12 +113,12 @@ follow [density](density.md).
 
 Focus stays in the input throughout.
 
-- Down Arrow: opens the list and moves to the next option (the first if none); wraps from last to first.
-- Up Arrow: opens the list and moves to the previous option (the last if none); wraps from first to last.
+- Down Arrow: opens the list and moves to the next option (the first if none). Wraps from last to first.
+- Up Arrow: opens the list and moves to the previous option (the last if none). Wraps from first to last.
 - Alt+Down Arrow: opens the list without moving to an option. Alt+Up Arrow closes it.
 - Enter: accepts the active option and closes the list. With no active option it does nothing
   special, so it submits the form.
-- Escape: closes the list; if it is already closed, clears the input (as in the APG example).
+- Escape: closes the list. If it is already closed, clears the input (as in the APG example).
   An empty, closed combobox lets Escape through, so a surrounding dialog still closes.
 - Home / End: move the caret to the start or end of the input, and the list loses its active
   option. **Our choice:** follow the APG for editable comboboxes, where Home and End belong to the
@@ -127,7 +127,7 @@ Focus stays in the input throughout.
   Left and Right Arrow do the same.
 - Typing: filters the options and opens the list when any match.
 - Tab: accepts nothing, closes the list and moves on.
-- Pointer: clicking an option accepts it; focus stays in the input.
+- Pointer: clicking an option accepts it. Focus stays in the input.
 
 ## Accessibility mappings
 
@@ -140,7 +140,7 @@ Focus stays in the input throughout.
 
 A screen reader user hears, for example, "City, combobox, collapsed, editable", then after typing
 "ber": "2 results", and on Down Arrow "Berlin, 1 of 2". Following the APG example, `aria-selected`
-marks the option with visual focus; once accepted, the value lives in the input.
+marks the option with visual focus. Once accepted, the value lives in the input.
 
 ## Alternatives considered
 
@@ -148,7 +148,7 @@ marks the option with visual focus; once accepted, the value lives in the input.
   cannot be styled, differs between engines, gives no result count and is unreliable with some
   assistive technology.
 - **`<select>` as the fallback.** Rejected: a select allows only its options and its enhanced form
-  would be a select-only combobox; this pattern is free text with suggestions. Use `<select>` when
+  would be a select-only combobox. This pattern is free text with suggestions. Use `<select>` when
   the value must be one of a fixed set.
 - **Customizable select (`appearance: base-select`).** The
   [customizable select](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select)
@@ -157,11 +157,11 @@ marks the option with visual focus; once accepted, the value lives in the input.
   `<select>` popup stylable. It is not interoperable yet, and it is still a select: no free text and
   no typing to filter. When it ships everywhere it is the answer for select-only comboboxes.
 - **Open UI combobox research.** The [Open UI combobox explainer](https://open-ui.org/components/combobox.explainer/)
-  explores a native, stylable combobox element. Nothing has shipped; we follow its direction (a
+  explores a native, stylable combobox element. Nothing has shipped. We follow its direction (a
   native input plus options in the DOM) so a future element can replace the component.
 - **Moving DOM focus into the list.** Rejected: the APG list autocomplete pattern keeps focus in
-  the input so typing can continue; `aria-activedescendant` conveys the active option.
-- **A popover in the top layer.** Rejected for now; see Our choice above.
+  the input so typing can continue. `aria-activedescendant` conveys the active option.
+- **A popover in the top layer.** Rejected for now. See Our choice above.
 
 ## Prior art
 

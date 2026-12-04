@@ -1,7 +1,7 @@
 # Architecture
 
 How domestic-ui is put together, why, and where it is going. [PRINCIPLES.md](../PRINCIPLES.md) holds the
-rules for individual elements and tokens; this file holds the structure those rules sit in.
+rules for individual elements and tokens. This file holds the structure those rules sit in.
 [CONTRIBUTING.md](../CONTRIBUTING.md) wins if the two ever disagree.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in
@@ -15,12 +15,12 @@ The web is a document platform. HTML already says what a thing is (`<button>`, `
 ([WHATWG HTML](https://html.spec.whatwg.org/multipage/)). domestic-ui keeps those three apart and
 adds as little as possible on top:
 
-- **Markup is the API.** Correct, semantic HTML renders as a finished, modern interface with no class
+- **Markup is the API.** Correct, semantic HTML renders as a finished interface with no class
   names and no styles written by the author. A few `data-*` attributes pick variants.
 - **Tokens are the theme.** Every visual decision is a `--dui-*` custom property
   ([CSS Custom Properties](https://www.w3.org/TR/css-variables-1/)). A theme is a set of token values,
   never a new stylesheet.
-- **JavaScript is the interaction and state layer only.** A handful of light-DOM custom elements add
+- **JavaScript is the interaction and state layer only.** A few light-DOM custom elements add
   the behavior HTML has no element for, on top of markup that already works without them. Application
   state stays in the author's framework or script, which talks to the page only through attributes,
   properties and events.
@@ -31,7 +31,7 @@ server template, and a person or a coding agent can write a whole view without w
 **Our choice:** we treat our own patterns as proposals for the platform. Where HTML lacks something,
 we design the missing piece the way a WHATWG or [Open UI](https://open-ui.org/) proposal would be
 designed (an [explainer](../explainers/README.md), native naming, native states), so that when the
-platform ships it, our markup migrates by renaming at most. Nothing here is original; every borrowed
+platform ships it, our markup migrates by renaming at most. Nothing here is original. Every borrowed
 fact is cited.
 
 ## 2. The layers
@@ -55,7 +55,7 @@ them. PRINCIPLES.md, section 4, has the details.
 
 Atomic design ([Brad Frost](https://atomicdesign.bradfrost.com/chapter-2/)) names the component tiers:
 atoms are single elements, molecules are small groups, organisms are page sections. **Our choice:** the
-tiers are folders and docs sections, not separate APIs; every tier uses the same one-attribute rule.
+tiers are folders and docs sections, not separate APIs. Every tier uses the same one-attribute rule.
 
 ## 3. The decision ladder
 
@@ -68,7 +68,7 @@ a rung says why.
    `name` on `<details>`, `closedby`, `:has()`, container queries, anchor positioning.
 3. **A canonical example**: a documented composition of native elements, atoms and layout primitives
    that already looks finished together, with no new attribute or CSS (a settings form, a sign-in card,
-   a stat row, a toolbar of buttons). Base, layout and component CSS make the parts fit; the example in
+   a stat row, a toolbar of buttons). Base, layout and component CSS make the parts fit. The example in
    `examples/` is the contract, and the docs show it as a pattern.
 4. **An [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/) that needs no script**: markup and
    CSS only, ARIA only as [ARIA in HTML](https://www.w3.org/TR/html-aria/) allows. A new
@@ -107,10 +107,10 @@ Primitive tokens (`css/tokens/primitives.css`) are internal and MAY change in an
 
 **Our choice:** names follow HTML and ARIA conventions (lowercase, whole words, state in native
 attributes), so a pattern can map onto a future native element or attribute without renaming its
-states. **Our choice:** no per-component public tokens (`--dui-button-bg`); a component reads semantic
+states. **Our choice:** no per-component public tokens (`--dui-button-bg`). A component reads semantic
 tokens only, which keeps the theming surface small enough to learn in one sitting and lets one theme
 restyle everything consistently. A component MAY name a value it computes as a private `--_*`
-property (`--_tone`, `--_bar`); it is declared and read in one CSS file only, and is not a theming
+property (`--_tone`, `--_bar`). It is declared and read in one CSS file only, and is not a theming
 API (`npm run lint:tokens` rule 6).
 
 ## 5. Platform baseline
@@ -126,8 +126,8 @@ We build on the newest standards, but nobody's page may break because of them. T
 | Limited availability | Missing in at least one engine | Only as progressive enhancement inside [`@supports`](https://developer.mozilla.org/en-US/docs/Web/CSS/@supports) or feature detection; the page MUST look finished and work without it |
 
 - **Our choice:** the supported browsers are the current and previous major versions of Chromium,
-  Firefox and WebKit, the same three engines `npm test` runs in. That keeps us at the front of the
-  platform while every user still gets a complete page.
+  Firefox and WebKit, the same three engines `npm test` runs in. That lets us use new features while
+  every user still gets a complete page.
 - A JavaScript stand-in for a limited-availability standard is a **bridge**: it MUST use the standard's
   markup and names where it can, and it MUST name the condition that retires it (section 7).
 - A CSS fallback is always preferred over a JavaScript polyfill.
@@ -136,7 +136,7 @@ We build on the newest standards, but nobody's page may break because of them. T
 
 How each recent standard is used. "Status" comes from `npm run platform:status`
 (`scripts/platform-status.mjs`), which reads the pinned [web-features](https://github.com/web-platform-dx/web-features)
-data; rerun it and update this column when that dependency is bumped. Last updated from web-features 3.48.0.
+data. Rerun it and update this column when that dependency is bumped. Last updated from web-features 3.48.0.
 
 | Standard | Status | How domestic-ui uses it | Without it |
 | --- | --- | --- | --- |
@@ -256,13 +256,13 @@ every framework demo passes the shared accessibility checks.
 
 ## 11. Frameworks and agents
 
-- **Frameworks render; the DOM is the contract.** React, Angular, Astro, Vue, Svelte and others render the same
+- **Frameworks render, and the DOM is the contract.** React, Angular, Astro, Vue, Svelte and others render the same
   markup a static page would and keep their own state. They set attributes and properties on native
-  elements and `dui-*` elements and listen for events. No wrapper library is planned; `demos/` shows
+  elements and `dui-*` elements and listen for events. No wrapper library is planned. `demos/` shows
   each framework using the markup directly, and the guide
   [Use it with any framework](../site/content/guides/any-framework.md) writes the pattern down.
 - **Server rendering is the default case.** Everything renders and reads correctly before any script
-  runs; web components only enhance.
+  runs. Web components only enhance it.
 - **Agents read the same sources people do.** The docs build writes `llms.txt` and `llms-full.txt`
   from `PRINCIPLES.md`, the CSS header comments and `examples/`, so the contract an agent sees is the
   one the tests check.
@@ -279,12 +279,12 @@ every framework demo passes the shared accessibility checks.
 | `examples/` | Named snippets: the single source for docs examples and test fixtures |
 | `explainers/` | Platform-style proposals for our own patterns (section 8) |
 | `site/` | The zero-dependency docs build, which also writes `README.md` and `llms*.txt` |
-| `demos/` | Vanilla, React, Angular and Astro apps, plus the shared accessibility checker |
+| `demos/` | Vanilla, React, Angular, Astro, Vue and Svelte apps, plus the shared accessibility checker |
 | `tests/` | Playwright specs in Chromium, Firefox and WebKit, with axe, contrast and screenshot checks |
 
 ## 13. Roadmap
 
-The architecture turns into three phases of issues. Order within a phase is free; each issue is a
+The architecture turns into three phases of issues. Order within a phase is free. Each issue is a
 self-contained spec.
 
 | Phase | Goal | Issues |

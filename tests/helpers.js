@@ -32,8 +32,8 @@ export async function blockExternalRequests(page, baseURL) {
 
 /**
  * Turn every transition off (data-motion="none" on <html>) on each page the test loads,
- * so computed colors and geometry are final as soon as a state changes. Reduced motion
- * no longer does this: it keeps fades and color changes.
+ * so computed colors and geometry are final as soon as a state changes (reduced
+ * motion keeps fades and color changes).
  * @param {import("@playwright/test").Page} page
  */
 export const withoutMotion = (page) =>

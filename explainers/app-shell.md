@@ -41,10 +41,10 @@ into drawers on a phone. Common implementations:
   ([2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
 - One copy of each sidebar in the DOM, in every mode.
 - Everything visible and usable with JavaScript off: no dead buttons, the current page marked.
-- Wide: each sidebar collapses and expands with a disclosure button; main takes the space.
+- Wide: each sidebar collapses and expands with a disclosure button. Main takes the space.
 - Narrow: each sidebar opens as a modal drawer with everything a modal dialog does.
 - The mode follows the shell's own width, so a contained shell works anywhere.
-- Layouts and organisms inside main respond to the width main actually has.
+- Layouts and organisms inside main respond to the width main has.
 - No horizontal scrolling at 320px ([1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html));
   motion from the tokens, off under reduced motion
   ([2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)).
@@ -53,9 +53,9 @@ into drawers on a phone. Common implementations:
 
 - Resizable sidebars (see [Open questions](#open-questions)).
 - A sidebar shrunk to a rail of icons. A rail needs tooltips or visible names for every icon and a second
-  layout of the same links; collapsing to hidden is simpler and fully accessible.
+  layout of the same links. Collapsing to hidden is simpler and fully accessible.
 - Persisting the collapsed state across visits (an event makes it possible; storage is the page's job).
-- Routing: links in the navigation load pages; a single-page app may intercept them.
+- Routing: links in the navigation load pages. A single-page app may intercept them.
 
 ## Proposed markup and API
 
@@ -71,15 +71,15 @@ into drawers on a phone. Common implementations:
   `<aside aria-label>` holding the primary `<nav>` when it also holds things that are not links (a
   workspace switcher). It MUST NOT be a `<div>`: it would not be a landmark.
 - Every `<nav>` and `<aside>` MUST have an accessible name that does not repeat its role ("Main",
-  "Order details"); two landmarks of the same kind MUST have different names.
+  "Order details"). Two landmarks of the same kind MUST have different names.
 - A sidebar with a toggle MUST have an `id`. Its toggle is a `<button type="button" aria-controls="id"
   aria-expanded="true" hidden>`; it MUST carry `hidden` in the markup, so it never shows without the
   script. `aria-expanded="false"` in the markup starts the sidebar collapsed when it sits beside main (an
   aux sidebar on a busy screen). At least one toggle MUST be outside the sidebar.
-- `data-app-shell="contained"` makes the shell `--dui-size-pane` tall with its own scroll area; set
+- `data-app-shell="contained"` makes the shell `--dui-size-pane` tall with its own scroll area. Set
   `--dui-size-pane` on it to size it.
 - Tokens: `--dui-size-sidebar` (16rem) and `--dui-size-sidebar-aux` (20rem) are the sidebar widths beside
-  main; `--dui-size-pane` bounds a sidebar's height beside main.
+  main. `--dui-size-pane` bounds a sidebar's height beside main.
 
 ```html
 <a class="visually-hidden" href="#main">Skip to main content</a>
@@ -112,7 +112,7 @@ property), and the same two numbers are in the script.
   Close button, opened with [`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal).
   When it closes, the sidebar is moved back to where it was.
 - `<main>` and each sidebar are named size containers (`dui-app-shell-main`, `dui-app-shell-start`,
-  `dui-app-shell-end`); every layout and organism in domestic-ui switches on its own box, so they adapt to
+  `dui-app-shell-end`). Every layout and organism in domestic-ui switches on its own box, so they adapt to
   main's width. A page MAY write its own `@container dui-app-shell-main` rules.
 - Methods `show(edge)`, `hide(edge)`, `toggle(edge)` and `isDrawer(edge)` (`"start"` or `"end"`) let a page
   open the details when a record is chosen. A `dui-app-shell-toggle` event reports every change.
@@ -127,9 +127,9 @@ viewport, so a contained shell behaves like a full-window one.
 
 - Tab / Shift+Tab: the skip link, the app bar, the primary sidebar, main, the auxiliary sidebar, the
   footer, in source order. A collapsed sidebar is `hidden`, so it is skipped.
-- Enter / Space on a toggle (native button): collapses or expands its sidebar; on a narrow shell, opens it
+- Enter / Space on a toggle (native button): collapses or expands its sidebar. On a narrow shell, opens it
   as a drawer and moves focus to the drawer's first focusable element (its Close button).
-- Esc in a drawer: closes it; focus returns to the element that opened it (the toggle, or a link that
+- Esc in a drawer: closes it. Focus returns to the element that opened it (the toggle, or a link that
   called `show()`), and the toggle's `aria-expanded` becomes `false`.
 - A click on the backdrop closes a drawer (`closedby="any"`, with a script fallback where it is not supported).
 - Enter / Space on a group summary in the navigation: opens or closes the group (native `<details>`).
@@ -149,8 +149,8 @@ viewport, so a contained shell behaves like a full-window one.
 
 What a screen reader user hears, for example: on a wide screen, "Menu, button, expanded", and in the
 landmarks list "banner, Main navigation, main, Order details complementary, content information". On a
-phone, "Menu, button, collapsed"; after Enter, "Menu, dialog, Close, button", then the "Main" navigation
-inside it; after Esc, focus is back on "Menu, button, collapsed".
+phone, "Menu, button, collapsed". After Enter, "Menu, dialog, Close, button", then the "Main" navigation
+inside it. After Esc, focus is back on "Menu, button, collapsed".
 
 ## Alternatives considered
 
@@ -165,7 +165,7 @@ inside it; after Esc, focus is back on "Menu, button, collapsed".
 - **(c) A [`popover`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover) instead
   of a dialog for the narrow mode.** A popover can be the sidebar itself (no move) and light-dismisses, but
   it is not modal: the page behind stays in the Tab order and the accessibility tree, which a full-height
-  navigation drawer covering the page should not allow. Rejected for the drawer; it remains a candidate for
+  navigation drawer covering the page should not allow. Rejected for the drawer. It remains a candidate for
   a non-modal side panel (see the drawer explainer).
 - **[`<details>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details) for
   collapse.** Works without script, but the summary must sit inside the sidebar, so the toggle cannot live
@@ -194,7 +194,7 @@ inside it; after Esc, focus is back on "Menu, button, collapsed".
   Primer [PageLayout](https://primer.style/components/page-layout),
   Atlassian [Page layout](https://atlassian.design/components/page-layout),
   GOV.UK [Service navigation](https://design-system.service.gov.uk/components/service-navigation/).
-- [Open UI](https://open-ui.org/) has no app shell or sidebar proposal; this explainer is written so the
+- [Open UI](https://open-ui.org/) has no app shell or sidebar proposal. This explainer is written so the
   parts could map onto native landmarks unchanged.
 
 ## Mapping to a future standard
@@ -213,11 +213,11 @@ once a command can toggle `hidden`.
   [APG Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern (a focusable
   `role="separator"` with `aria-valuenow` and arrow keys), as noted for the [split view](split-view.md). Not
   built until a real use needs it.
-- **Persisting the collapsed state.** The `dui-app-shell-toggle` event carries `expanded`; a page MAY store
+- **Persisting the collapsed state.** The `dui-app-shell-toggle` event carries `expanded`. A page MAY store
   it (a cookie the server reads, so the markup can start with `aria-expanded="false"`, avoids a flash;
   [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) works too).
   Should the element do this itself?
 - **A flash on narrow screens.** With JavaScript on, the stacked sidebars show until the module runs. A
-  server that knows the client is narrow can render the sidebars `hidden` and the toggles visible; should
+  server that knows the client is narrow can render the sidebars `hidden` and the toggles visible. Should
   the element offer a hook for that?
 - **Rails.** Is there a version of an icon rail that keeps names visible and needs no duplicate links?

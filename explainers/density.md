@@ -25,14 +25,14 @@ people can reliably hit, or shrink the text with them.
 
 ## Goals
 
-- One attribute on any element; everything inside follows, including nested components.
+- One attribute on any element. Everything inside follows, including nested components.
 - Density changes space only: control heights, padding, gaps and table cells. Text size never
   changes ([WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) is about
   the user's text size, which density must not fight).
 - Compact keeps every target at least 24 by 24 CSS pixels
   ([WCAG 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
-- Comfortable is the default; no attribute means comfortable.
-- Plain CSS custom properties; themes can retune it.
+- Comfortable is the default. No attribute means comfortable.
+- Plain CSS custom properties. Themes can retune it.
 
 ## Non-goals
 
@@ -66,7 +66,7 @@ people can reliably hit, or shrink the text with them.
   token computed once on `:root` would not follow a knob changed lower down.
 - Each token interpolates between its comfortable and compact value:
   `compact + (comfortable − compact) × --dui-density-scale`. A theme MAY set the knob between `0`
-  and `1`; it MUST NOT go below `0`, which could take targets under 24px.
+  and `1`. It MUST NOT go below `0`, which could take targets under 24px.
 - Comfortable values come from other semantic tokens (`--dui-size-target`, the space scale), so a
   theme that changes them moves comfortable density with it.
 - `small` and `large` buttons keep their sizes at every density.
@@ -114,7 +114,7 @@ controls; checkboxes, radios and switches are targeted through their 32px tall `
 ## Mapping to a future standard
 
 If a density user preference ever arrives as a media feature, a page would set
-`data-density="compact"` on `:root` inside that media query; nothing else changes.
+`data-density="compact"` on `:root` inside that media query. Nothing else changes.
 
 ## Open questions
 

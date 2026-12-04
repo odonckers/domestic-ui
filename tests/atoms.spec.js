@@ -144,7 +144,6 @@ test.describe("switch", () => {
     await alerts.focus();
     await page.keyboard.press("Space");
     await expect(alerts).not.toBeChecked();
-    // Clicking the label text toggles too.
     await page.getByText("Email alerts", { exact: true }).click();
     await expect(alerts).toBeChecked();
 

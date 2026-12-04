@@ -55,7 +55,6 @@ export function generate(root = ROOT) {
   // Throws on invalid site/data/other-systems.json; warns about comparable pages with no entry.
   const { pages: withOthers, warnings } = addOtherSystems(buildPages(model), model);
   const pages = dedupeTitles(withOthers);
-  // Every element and pattern page has a valid header diagram, and every diagram a page.
   checkDiagrams(pages, model.diagrams, navLabel, model.vocabulary.tokens);
   checkSite(model, pages);
   const twins = new Set(pages.map((p) => p.path));

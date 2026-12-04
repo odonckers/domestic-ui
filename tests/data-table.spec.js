@@ -135,9 +135,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("table[data-table] thead button")).toHaveCount(0);
     await expect(page.locator("#sort-table caption")).toHaveText("Recent orders");
     await expect(page.locator("#sort-table thead th").nth(1)).toHaveText("Customer");
-    // No "select all" checkbox: it would do nothing.
     await expect(page.locator("#select-table thead input")).toHaveCount(0);
-    // Row checkboxes still work as form controls.
     await page.getByRole("checkbox", { name: "Select order 1040" }).check();
     await expect(page.getByRole("checkbox", { name: "Select order 1040" })).toBeChecked();
     const { violations } = await axe(page);
@@ -206,7 +204,6 @@ test.describe("selection", () => {
     await expect(page.locator("#selection-count")).toHaveText("5 of 6 selected");
     expect(await all.evaluate((box) => /** @type {HTMLInputElement} */ (box).indeterminate)).toBe(true);
     await expect(all).not.toBeChecked();
-    // A click on the mixed checkbox selects every row (it becomes checked).
     await all.click();
     await expect(page.locator("#selection-count")).toHaveText("6 of 6 selected");
 

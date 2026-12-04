@@ -48,15 +48,15 @@ or rebuild the panel as a modal on phones with a second copy of its content.
   (`aria-label` or `aria-labelledby`) that stays the same when its content changes ("Order details", not
   "Order 1042").
 - Its toggle is a `<button type="button" aria-controls="id" aria-expanded="true" hidden>` in the app bar
-  (see the [app shell explainer](app-shell.md)); `aria-expanded="false"` in the markup starts it collapsed.
+  (see the [app shell explainer](app-shell.md)). `aria-expanded="false"` in the markup starts it collapsed.
 - It sits beside main from 64rem of the shell's width (`--dui-size-sidebar-aux` wide, 20rem by default).
   Between 48rem and 64rem it is stacked under main without JavaScript and a drawer at the end with it, so
-  on mid widths it starts collapsed; below 48rem it is a drawer at the end. **Our choice:** 64rem, because
+  on mid widths it starts collapsed. Below 48rem it is a drawer at the end. **Our choice:** 64rem, because
   below that main would be narrower than a data table needs once both sidebars take their space.
 - When a page changes its content (a row selected), it SHOULD say so in a polite
   [`role="status"`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role)
   element inside it, present from load, and it SHOULD NOT move focus. When the user explicitly asks to see a
-  record (activates its link) and the aside is a drawer, the page MAY call `shell.show("end")`; focus moves
+  record (activates its link) and the aside is a drawer, the page MAY call `shell.show("end")`. Focus moves
   into the drawer and returns to the link on Esc.
 - Without JavaScript every record link SHOULD load a URL that renders the aside for that record (`?order=1042`).
 
@@ -74,7 +74,7 @@ change under the user, while heading navigation finds the record.
 ## Keyboard interaction
 
 - Tab: reaches the aside after main (source order), when it is shown.
-- Enter / Space on its toggle: collapses or expands it; when narrow, opens it as a drawer at the end.
+- Enter / Space on its toggle: collapses or expands it. When narrow, opens it as a drawer at the end.
 - Esc in the drawer: closes it and returns focus to the element that opened it.
 
 ## Accessibility mappings
@@ -94,7 +94,7 @@ without losing their place in the table.
 - **A popover at the inline end.** Non-modal and light-dismissed, so it covers the table while the table is
   still in the Tab order behind it. Rejected.
 - **The details inside main, under the table** (a list-detail). Good when the details are the point of the
-  screen; use [`data-list-detail`](../css/layout/list-detail.css) then. The aside is for context that the
+  screen. Use [`data-list-detail`](../css/layout/list-detail.css) then. The aside is for context that the
   user may hide.
 - **A second copy of the details for phones.** Rejected for the same reason as a duplicated navigation: one
   copy, moved into the drawer while it is open.
@@ -110,7 +110,7 @@ without losing their place in the table.
 
 ## Mapping to a future standard
 
-None known. The sidebar is an `<aside>` landmark placed after `<main>`, so the semantics are already native; only the
+None known. The sidebar is an `<aside>` landmark placed after `<main>`, so the semantics are already native. Only the
 placement and the narrow-screen drawer are ours, and they follow the [app shell](app-shell.md#mapping-to-a-future-standard).
 
 ## Open questions
