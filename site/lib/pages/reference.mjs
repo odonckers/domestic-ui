@@ -40,7 +40,7 @@ const TALL_RE = /<dialog\b|\spopover\b|<dui-(?:menu|toaster|tooltip)\b/;
  * long-enough fence). A head snippet (a theme's <style>) has no render of its
  * own: it follows the first render of its example, which loads it.
  * @param {Model} model
- * @param {Snippet[]} snippets owned by the page, in the order shown (see loadModel())
+ * @param {Snippet[]} snippets owned by the page, in the order shown (ownedBy() in ../discovery/snippets.mjs)
  * @param {string[]} [usedIn] docs pages that use it, when it has no snippet of its own
  * @returns {Block[]}
  */
