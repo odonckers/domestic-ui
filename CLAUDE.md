@@ -18,7 +18,8 @@ Read [PRINCIPLES.md](PRINCIPLES.md) before changing behavior. [CONTRIBUTING.md](
 ## Commands
 
 - Install: `npm ci`, then `npx playwright install --with-deps` once for the Chromium, Firefox and WebKit builds the pinned Playwright expects.
-- Everything: `npm test` (html-validate, Stylelint, token check, dependency review check, markup check, Playwright + axe).
+- Everything: `npm test` (html-validate, Stylelint, token check, dependency review check, markup check, tsc, ESLint, Playwright + axe).
+- JavaScript structure: `npm run lint:js` (ESLint, `eslint.config.js`) caps files at 400 lines, functions at 80 lines and complexity at 12, and bans nested ternaries, `innerHTML`, imports in `web-components/`, `node:fs` outside `site/lib/discovery/repo.mjs`, and every inline `eslint-disable` or `@ts-*` comment. Split the file or function; never raise a limit.
 - Use a free port if anything else may be serving: `PORT=4600 npm test` (default 4173; parallel checkouts otherwise reuse each other's server).
 - One spec: `PORT=4600 npx playwright test tests/atoms.spec.js --project=chromium`
 - Preview: `node site/build.mjs && node scripts/serve.mjs`, then open http://127.0.0.1:4173/_site/index.html

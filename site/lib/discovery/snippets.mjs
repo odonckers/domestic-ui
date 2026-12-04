@@ -75,18 +75,29 @@ export function ownSnippets(examples, exampleOwner, notes) {
     for (const s of extractSnippets(e.html, e.path)) {
       const owner = s.page ? `${s.page}.html` : exampleOwner.get(e.path);
       if (!owner) throw new Error(`${e.path}: snippet "${s.name}" belongs to no docs page; add page="<site path without .html>"`);
-      const live = s.head ? "" : `live/${e.path.replace(/^examples\//, "").replace(/\.html$/, "")}--${slugify(s.name)}.html`;
-      if (live && livePaths.has(live)) throw new Error(`${e.path}: snippets "${livePaths.get(live)}" and "${s.name}" have the same render page ${live}; rename one`);
-      if (live) livePaths.set(live, s.name);
-      snippets.push({ ...s, owner, live, note: notes[e.path]?.[s.name] ?? "" });
+      snippets.push({ ...s, owner, live: claimLive(livePaths, e.path, s), note: notes[e.path]?.[s.name] ?? "" });
     }
   }
+  checkNotes(snippets, notes);
+  return snippets;
+}
+
+/** The render page of a snippet ("" for a head snippet), claimed so no two snippets share one. @param {Map<string, string>} livePaths @param {string} source @param {{ name: string, head: boolean }} s */
+function claimLive(livePaths, source, s) {
+  if (s.head) return "";
+  const live = `live/${source.replace(/^examples\//, "").replace(/\.html$/, "")}--${slugify(s.name)}.html`;
+  if (livePaths.has(live)) throw new Error(`${source}: snippets "${livePaths.get(live)}" and "${s.name}" have the same render page ${live}; rename one`);
+  livePaths.set(live, s.name);
+  return live;
+}
+
+/** Every note names a snippet that exists. @param {Snippet[]} snippets @param {Record<string, Record<string, string>>} notes */
+function checkNotes(snippets, notes) {
   for (const [source, byName] of Object.entries(notes)) {
     for (const name of Object.keys(byName)) {
       if (!snippets.some((s) => s.source === source && s.name === name)) throw new Error(`${SNIPPET_NOTES_PATH}: no snippet "${name}" in ${source}`);
     }
   }
-  return snippets;
 }
 
 /**

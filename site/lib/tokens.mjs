@@ -45,7 +45,8 @@ function groupFrom(comment) {
   const text = comment.split(/\n\s*\n/)[0].replace(/\s+/g, " ").replace(/^\d+\.\s*/, "").trim();
   const colon = text.match(/^([^:(]+):\s*([\s\S]*)$/);
   const paren = text.match(/^([^(]+?)\s*\(([^)]*)\)\s*\.?$/);
-  const [name, note] = colon ? [colon[1].trim(), colon[2].trim()] : paren ? [paren[1].trim(), paren[2].trim()] : [text.replace(/\.$/, ""), ""];
+  const match = colon ?? paren;
+  const [name, note] = match ? [match[1].trim(), match[2].trim()] : [text.replace(/\.$/, ""), ""];
   return { name, note, tokens: /** @type {Token[]} */ ([]) };
 }
 
@@ -107,53 +108,70 @@ function addDeclaration(st, decl, info) {
 function readGroups(lines, info) {
   /** @type {ScanState} */
   const st = { groups: [], byName: new Map(), group: null, stack: [], pending: "", describe: "", afterDecl: false, blank: true, selector: "" };
-  for (let i = 0; i < lines.length; i++) {
-    let trimmed = lines[i].trim();
-    if (!trimmed) {
-      st.blank = true;
-      st.afterDecl = false;
-      st.describe = "";
-      continue;
-    }
-    if (trimmed.startsWith("/*")) {
-      let body = trimmed;
-      while (!body.includes("*/") && i + 1 < lines.length) body += `\n${lines[++i]}`;
-      const text = stripDecoration(body.replace(/^\/\*/, "").replace(/\*\/[\s\S]*$/, ""));
-      if (!st.stack.length) st.pending = text;
-      else if (st.blank && !st.afterDecl && !st.describe) startGroup(st, text);
-      else st.describe = st.describe ? `${st.describe} ${text}` : text;
-      st.blank = false;
-      continue;
-    }
-    if (!trimmed.startsWith("--") && trimmed.endsWith(",")) {
-      st.selector += `${trimmed} `;
-      continue;
-    }
-    if (trimmed.endsWith("{")) {
-      const prelude = `${st.selector}${trimmed.slice(0, -1)}`.trim();
-      st.selector = "";
-      if (!st.stack.length && st.pending && !prelude.startsWith("@")) startGroup(st, st.pending);
-      st.pending = "";
-      st.stack.push(prelude);
-      st.blank = true;
-      st.afterDecl = false;
-      continue;
-    }
-    if (trimmed.startsWith("}")) {
-      st.stack.pop();
-      st.blank = false;
-      st.afterDecl = false;
-      continue;
-    }
-    // A declaration, continued over lines until ";".
-    while (/^--[\w-]+\s*:/.test(trimmed) && !/;\s*(?:\/\*[\s\S]*\*\/)?$/.test(trimmed) && i + 1 < lines.length) trimmed += ` ${lines[++i].trim()}`;
-    const decl = trimmed.match(/^(--[\w-]+)\s*:\s*([\s\S]+?)\s*;\s*(?:\/\*([\s\S]*?)\*\/)?$/);
-    if (decl) addDeclaration(st, decl, info);
-    st.afterDecl = Boolean(decl);
-    st.describe = "";
-    st.blank = false;
-  }
+  for (let i = 0; i < lines.length; i++) i = readLine(st, lines, i, info);
   return st.groups;
+}
+
+/**
+ * Read the line at `i`, and any lines it continues over.
+ * @param {ScanState} st
+ * @param {string[]} lines
+ * @param {number} i
+ * @param {FileInfo} info
+ * @returns {number} the index of the last line read
+ */
+function readLine(st, lines, i, info) {
+  const trimmed = lines[i].trim();
+  if (!trimmed) {
+    Object.assign(st, { blank: true, afterDecl: false, describe: "" });
+    return i;
+  }
+  if (trimmed.startsWith("/*")) return readComment(st, lines, i);
+  if (!trimmed.startsWith("--") && trimmed.endsWith(",")) {
+    st.selector += `${trimmed} `;
+  } else if (trimmed.endsWith("{")) {
+    openBlock(st, trimmed);
+  } else if (trimmed.startsWith("}")) {
+    st.stack.pop();
+    Object.assign(st, { blank: false, afterDecl: false });
+  } else {
+    return readDeclaration(st, lines, i, info);
+  }
+  return i;
+}
+
+/** A comment, which may span lines: a top-level one waits for its rule, a first one in a block starts a group, else it describes the next declaration. @param {ScanState} st @param {string[]} lines @param {number} start @returns {number} */
+function readComment(st, lines, start) {
+  let end = start;
+  let body = lines[start].trim();
+  while (!body.includes("*/") && end + 1 < lines.length) body += `\n${lines[++end]}`;
+  const text = stripDecoration(body.replace(/^\/\*/, "").replace(/\*\/[\s\S]*$/, ""));
+  if (!st.stack.length) st.pending = text;
+  else if (st.blank && !st.afterDecl && !st.describe) startGroup(st, text);
+  else st.describe = st.describe ? `${st.describe} ${text}` : text;
+  st.blank = false;
+  return end;
+}
+
+/** A line ending in "{": a pending top-level comment names the group of a non-at-rule block. @param {ScanState} st @param {string} line */
+function openBlock(st, line) {
+  const prelude = `${st.selector}${line.slice(0, -1)}`.trim();
+  st.selector = "";
+  if (!st.stack.length && st.pending && !prelude.startsWith("@")) startGroup(st, st.pending);
+  st.pending = "";
+  st.stack.push(prelude);
+  Object.assign(st, { blank: true, afterDecl: false });
+}
+
+/** A declaration, continued over lines until ";". @param {ScanState} st @param {string[]} lines @param {number} start @param {FileInfo} info @returns {number} */
+function readDeclaration(st, lines, start, info) {
+  let end = start;
+  let text = lines[start].trim();
+  while (/^--[\w-]+\s*:/.test(text) && !/;\s*(?:\/\*[\s\S]*\*\/)?$/.test(text) && end + 1 < lines.length) text += ` ${lines[++end].trim()}`;
+  const decl = text.match(/^(--[\w-]+)\s*:\s*([\s\S]+?)\s*;\s*(?:\/\*([\s\S]*?)\*\/)?$/);
+  if (decl) addDeclaration(st, decl, info);
+  Object.assign(st, { afterDecl: Boolean(decl), describe: "", blank: false });
+  return end;
 }
 
 /**
@@ -271,23 +289,31 @@ export function resolveTokens(files) {
   return files;
 }
 
+/** @typedef {"color" | "shadow" | "length" | "font-family" | "font-size" | "font-weight" | "line-height" | "letter-spacing" | "radius" | "border-width"} PreviewKind */
+
 /**
  * The kind of preview a token gets, from its name, then its value.
  * @param {Token} t
- * @returns {"color" | "shadow" | "length" | "font-family" | "font-size" | "font-weight" | "line-height" | "letter-spacing" | "radius" | "border-width" | "text"}
+ * @returns {PreviewKind | "text"}
  */
 export function previewKind(t) {
-  const n = t.name;
-  const v = t.light;
-  if (/-shadow-/.test(n) && !/-color-/.test(n)) return "shadow";
-  if (/-color-/.test(n) || /^(?:#[\da-f]{3,8}|(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)\()/i.test(v)) return "color";
-  if (/-font-(?:stack-|body$|mono$|heading$)|-font-family/.test(n)) return "font-family";
-  if (/-font-weight-/.test(n)) return "font-weight";
-  if (/-(?:step-|font-size-)/.test(n)) return "font-size";
-  if (/-(?:leading|line-height)-/.test(n)) return "line-height";
-  if (/-(?:tracking|letter-spacing)-/.test(n)) return "letter-spacing";
-  if (/-radius-/.test(n)) return "radius";
-  if (/-(?:border|focus)-(?:width|offset|\d)|-border-width$|-focus-width$|-focus-offset$|-border-\d/.test(n)) return "border-width";
-  if (/-(?:space|size)-|-measure$/.test(n) && /^-?[\d.]+(?:rem|em|px|ch|vw|vh|%)?$|^0$/.test(v)) return "length";
-  return "text";
+  const hit = PREVIEW_RULES.find(([, matches]) => matches(t.name, t.light));
+  return hit ? hit[0] : "text";
 }
+
+/**
+ * Preview kind rules, first match wins: [kind, (name, light value) => matches].
+ * @type {[PreviewKind, (name: string, value: string) => boolean][]}
+ */
+const PREVIEW_RULES = [
+  ["shadow", (n) => /-shadow-/.test(n) && !/-color-/.test(n)],
+  ["color", (n, v) => /-color-/.test(n) || /^(?:#[\da-f]{3,8}|(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color|color-mix)\()/i.test(v)],
+  ["font-family", (n) => /-font-(?:stack-|body$|mono$|heading$)|-font-family/.test(n)],
+  ["font-weight", (n) => /-font-weight-/.test(n)],
+  ["font-size", (n) => /-(?:step-|font-size-)/.test(n)],
+  ["line-height", (n) => /-(?:leading|line-height)-/.test(n)],
+  ["letter-spacing", (n) => /-(?:tracking|letter-spacing)-/.test(n)],
+  ["radius", (n) => /-radius-/.test(n)],
+  ["border-width", (n) => /-(?:border|focus)-(?:width|offset|\d)|-border-width$|-focus-width$|-focus-offset$|-border-\d/.test(n)],
+  ["length", (n, v) => /-(?:space|size)-|-measure$/.test(n) && /^-?[\d.]+(?:rem|em|px|ch|vw|vh|%)?$|^0$/.test(v)],
+];

@@ -145,7 +145,10 @@ function expandGuide(model, g) {
       for (const c of allComponents(model)) if (c.ownCss) pages.set(c.cssPath, c.sitePath);
       for (const p of model.patterns) for (const css of p.cssPaths) if (!pages.has(css)) pages.set(css, p.sitePath);
       // Scopes set on any element are documented with the tokens, not on a component page.
-      const fallback = (/** @type {string} */ file) => (file.startsWith("themes/") ? "principles/themes.html" : /^(tokens|base)\//.test(file) ? "principles/theming.html" : null);
+      const fallback = (/** @type {string} */ file) => {
+        if (file.startsWith("themes/")) return "principles/themes.html";
+        return /^(tokens|base)\//.test(file) ? "principles/theming.html" : null;
+      };
       return vocabularyMd(model.vocabulary, (file) => pages.get(`css/${file}`) ?? fallback(file));
     }
     if (kind === "page") {
@@ -164,11 +167,9 @@ function expandGuide(model, g) {
         return p;
       });
     const coming = list.filter((p) => !p.available).map((p) => `${p.title} (${p.milestone})`);
-    const status = !coming.length
-      ? "All of these are available."
-      : coming.length === list.length
-        ? `None of these are available yet: ${coming.join(", ")}.`
-        : `Not available yet: ${coming.join(", ")}.`;
+    let status = `Not available yet: ${coming.join(", ")}.`;
+    if (!coming.length) status = "All of these are available.";
+    else if (coming.length === list.length) status = `None of these are available yet: ${coming.join(", ")}.`;
     return `${list.map(patternLine).join("\n")}\n\n${status}`;
   });
 }

@@ -83,6 +83,15 @@
 
 let uid = 0;
 
+/** The status text for a number of matches. @param {number} n */
+function resultsText(n) {
+  if (n === 0) return "No results";
+  return n === 1 ? "1 result" : `${n} results`;
+}
+
+/** The option before `active`, wrapping to the last from the first or from none. @param {number} active @param {number} count */
+const previousIndex = (active, count) => (active <= 0 ? count - 1 : active - 1);
+
 /** @typedef {{ value: string, label: string }} Option */
 
 class DuiCombobox extends HTMLElement {
@@ -266,7 +275,7 @@ class DuiCombobox extends HTMLElement {
     this.#announceTimer = setTimeout(() => {
       if (!this.#status) return;
       const n = this.#shown.length;
-      this.#status.textContent = n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`;
+      this.#status.textContent = resultsText(n);
     }, 400);
   }
 
@@ -311,57 +320,79 @@ class DuiCombobox extends HTMLElement {
 
   /** @param {KeyboardEvent} event */
   #onKeydown(event) {
-    const count = this.#shown.length;
     if (event.ctrlKey || event.metaKey) return;
+    if (this.#handleKey(event)) event.preventDefault();
+  }
+
+  /**
+   * @param {KeyboardEvent} event
+   * @returns {boolean} whether the key was ours, so its default action is prevented
+   */
+  #handleKey(event) {
     switch (event.key) {
       case "ArrowDown":
-        if (event.altKey) {
-          this.open();
-          break;
-        }
-        if (!this.#expanded) {
-          this.open();
-          this.#setActive(this.#shown.length ? 0 : -1);
-        } else if (count) this.#setActive((this.#active + 1) % count);
-        break;
+        this.#arrow(event.altKey, 1);
+        return true;
       case "ArrowUp":
-        if (event.altKey) {
-          this.close();
-          break;
-        }
-        if (!this.#expanded) {
-          this.open();
-          this.#setActive(this.#shown.length - 1);
-        } else if (count) this.#setActive(this.#active <= 0 ? count - 1 : this.#active - 1);
-        break;
+        this.#arrow(event.altKey, -1);
+        return true;
       case "Enter":
-        if (!this.#expanded || this.#active < 0) {
-          this.close();
-          return; // Native: submits the form.
-        }
-        this.#accept(this.#active);
-        break;
+        return this.#enter();
       case "Escape":
-        if (this.#expanded) this.close();
-        else if (this.#input?.value) {
-          this.#commit("");
-          this.#render();
-        } else return; // Nothing to do: let a surrounding dialog close.
-        break;
+        return this.#escape();
       case "Home":
       case "End":
       case "ArrowLeft":
       case "ArrowRight":
         // Native: the caret moves in the input. Visual focus leaves the list.
         this.#setActive(-1);
-        return;
+        return false;
       case "Tab":
         this.close();
-        return;
+        return false;
       default:
-        return;
+        return false;
     }
-    event.preventDefault();
+  }
+
+  /**
+   * Down or Up: Alt opens or closes; otherwise open on the first or last option, or move through the open list, wrapping.
+   * @param {boolean} alt
+   * @param {1 | -1} direction
+   */
+  #arrow(alt, direction) {
+    const count = this.#shown.length;
+    if (alt) {
+      if (direction > 0) this.open();
+      else this.close();
+    } else if (!this.#expanded) {
+      this.open();
+      this.#setActive(direction > 0 && count ? 0 : count - 1);
+    } else if (count) {
+      this.#setActive(direction > 0 ? (this.#active + 1) % count : previousIndex(this.#active, count));
+    }
+  }
+
+  /** Enter accepts the active option; with none it closes and lets the form submit (native). @returns {boolean} whether the key was ours */
+  #enter() {
+    if (!this.#expanded || this.#active < 0) {
+      this.close();
+      return false;
+    }
+    this.#accept(this.#active);
+    return true;
+  }
+
+  /** Escape closes the list, else clears the input; with nothing to do it lets a surrounding dialog close. @returns {boolean} whether the key was ours */
+  #escape() {
+    if (this.#expanded) {
+      this.close();
+      return true;
+    }
+    if (!this.#input?.value) return false;
+    this.#commit("");
+    this.#render();
+    return true;
   }
 }
 

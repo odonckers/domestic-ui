@@ -71,12 +71,11 @@ function tokenizeJs(text, from, to, out) {
  * and hex colors, punctuation. Anything else is `rest` (tag in a selector,
  * plain in a value).
  * @param {string} text
- * @param {number} from
- * @param {number} to
+ * @param {{ from: number, to: number }} range
  * @param {Token[]} out
  * @param {string | null} rest
  */
-function tokenizeCssPart(text, from, to, out, rest) {
+function tokenizeCssPart(text, { from, to }, out, rest) {
   const src = text.slice(0, to);
   const selector = rest !== null;
   const rules = /** @type {[RegExp, string | null][]} */ ([
@@ -131,15 +130,56 @@ function tokenizeCss(text, from, to, out) {
     const decl = at(/(--[\w-]+|-?[a-z][\w-]*)\s*:(?!:)/iy, text, i);
     if (atRule) {
       out.push(["keyword", i, i + atRule[0].length]);
-      tokenizeCssPart(text, i + atRule[0].length, end, out, null);
+      tokenizeCssPart(text, { from: i + atRule[0].length, to: end }, out, null);
     } else if (decl && text[end] !== "{") {
       out.push(["property", i, i + decl[1].length]);
-      tokenizeCssPart(text, i + decl[1].length, end, out, null);
+      tokenizeCssPart(text, { from: i + decl[1].length, to: end }, out, null);
     } else {
-      tokenizeCssPart(text, i, end, out, "tag");
+      tokenizeCssPart(text, { from: i, to: end }, out, "tag");
     }
     i = Math.max(end, i + 1);
   }
+}
+
+/**
+ * The attributes of the open tag whose name ends at `from`.
+ * @param {string} text
+ * @param {number} from
+ * @param {Token[]} out
+ * @returns {{ end: number, type: string }} where they end, and the value of `type` ("" when absent)
+ */
+function tokenizeAttributes(text, from, out) {
+  let i = from;
+  let type = "";
+  for (;;) {
+    const attr = at(/(\s*)([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"?|'[^']*'?|[^\s"'<>=`]+))?/y, text, i);
+    if (!attr) return { end: i, type };
+    const nameAt = i + attr[1].length;
+    out.push(["attribute", nameAt, nameAt + attr[2].length]);
+    if (attr[3]) {
+      const eq = nameAt + attr[2].length + attr[3].indexOf("=");
+      const valueAt = nameAt + attr[2].length + attr[3].length;
+      out.push(["punctuation", eq, eq + 1], ["string", valueAt, valueAt + attr[4].length]);
+      if (attr[2].toLowerCase() === "type") type = attr[4].replace(/["']/g, "").toLowerCase();
+    }
+    i += attr[0].length;
+  }
+}
+
+/**
+ * The contents of <style> as CSS, and of <script> as JavaScript unless its type says otherwise.
+ * @param {string} text
+ * @param {{ name: string, type: string }} tag
+ * @param {{ from: number, to: number }} range from the end of the open tag to the end of the block
+ * @param {Token[]} out
+ * @returns {number} where the contents end
+ */
+function tokenizeEmbedded(text, { name, type }, { from, to }, out) {
+  const endTag = text.toLowerCase().indexOf(`</${name}`, from);
+  const stop = endTag < 0 || endTag > to ? to : endTag;
+  if (name === "style") tokenizeCss(text, from, stop, out);
+  else if (!type || /module|javascript|json/.test(type)) tokenizeJs(text, from, stop, out);
+  return stop;
 }
 
 /**
@@ -168,30 +208,13 @@ function tokenizeHtml(text, from, to, out) {
     }
     out.push(["punctuation", i, i + open[1].length], ["tag", i + open[1].length, (i += open[0].length)]);
     const name = open[2].toLowerCase();
-    let type = "";
-    for (;;) {
-      const attr = at(/(\s*)([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"?|'[^']*'?|[^\s"'<>=`]+))?/y, text, i);
-      if (!attr) break;
-      const nameAt = i + attr[1].length;
-      out.push(["attribute", nameAt, nameAt + attr[2].length]);
-      if (attr[3]) {
-        const eq = nameAt + attr[2].length + attr[3].indexOf("=");
-        const valueAt = nameAt + attr[2].length + attr[3].length;
-        out.push(["punctuation", eq, eq + 1], ["string", valueAt, valueAt + attr[4].length]);
-        if (attr[2].toLowerCase() === "type") type = attr[4].replace(/["']/g, "").toLowerCase();
-      }
-      i += attr[0].length;
-    }
+    const attributes = tokenizeAttributes(text, i, out);
+    i = attributes.end;
     const close = at(/\s*(\/?>)/y, text, i);
     if (!close) continue;
     const closeAt = i + close[0].length - close[1].length;
     out.push(["punctuation", closeAt, (i += close[0].length)]);
-    if (open[1] !== "<" || (name !== "style" && name !== "script")) continue;
-    const endTag = text.toLowerCase().indexOf(`</${name}`, i);
-    const stop = endTag < 0 || endTag > to ? to : endTag;
-    if (name === "style") tokenizeCss(text, i, stop, out);
-    else if (!type || /module|javascript|json/.test(type)) tokenizeJs(text, i, stop, out);
-    i = stop;
+    if (open[1] === "<" && (name === "style" || name === "script")) i = tokenizeEmbedded(text, { name, type: attributes.type }, { from: i, to }, out);
   }
 }
 

@@ -60,7 +60,7 @@ function tags(html) {
   const blank = (/** @type {string} */ s) => s.replace(/[^\n]/g, " ");
   const text = html
     .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, (_, open, _name, body, close) => open + blank(body) + close);
+    .replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, (...m) => m[1] + blank(m[3]) + m[4]);
   return [...text.matchAll(TAG_RE)].map((m) => {
     /** @type {Map<string, string>} */
     const attrs = new Map();
@@ -88,6 +88,81 @@ function localWords(html) {
 }
 
 /**
+ * What one page check reads and writes.
+ * @typedef {object} Ctx
+ * @property {import("../site/lib/vocabulary.mjs").Vocabulary} vocab
+ * @property {boolean} strict
+ * @property {Map<string, Set<string>>} local data-* words the page's own <style> defines
+ * @property {Set<string>} ownClasses classes the page's own <style> defines
+ * @property {string[]} scripts the `src` of every <script>
+ * @property {Set<string>} reported custom elements already reported as unloaded
+ * @property {string[]} problems
+ */
+
+/** @typedef {ReturnType<typeof tags>[number]} Tag */
+
+/** The <style> and stylesheet <link> rules of strict pages. @param {Ctx} ctx @param {Tag} tag @param {string} at */
+function checkHead(ctx, { name, attrs }, at) {
+  if (!ctx.strict) return;
+  if (name === "style") ctx.problems.push(`${at} <style> element: a page needs no CSS of its own; use the documented attributes, layout classes and custom properties`);
+  if (name === "link" && /\bstylesheet\b/i.test(attrs.get("rel") ?? "")) {
+    const href = (attrs.get("href") ?? "").split(/[?#]/)[0];
+    if (!STYLESHEETS.some((re) => re.test(href))) ctx.problems.push(`${at} stylesheet "${href}" is not css/domestic.css, a theme or css/fonts/inter.css`);
+  }
+}
+
+/** A <dui-*> tag must name a known element whose script the page loads. @param {Ctx} ctx @param {string} name @param {string} at */
+function checkElement(ctx, name, at) {
+  if (!name.startsWith("dui-")) return;
+  if (!ctx.vocab.elements.has(name)) {
+    ctx.problems.push(`${at} <${name}> is not a domestic-ui element (known: ${[...ctx.vocab.elements.keys()].join(", ")})`);
+    return;
+  }
+  const loaded = ctx.scripts.some((src) => src.endsWith(`/${name}.js`) || src === `${name}.js`);
+  if (loaded || ctx.reported.has(name)) return;
+  ctx.reported.add(name);
+  ctx.problems.push(`${at} <${name}> is used but web-components/${name}.js is not loaded`);
+}
+
+/** Inline style on strict pages may set documented properties and semantic tokens only. @param {Ctx} ctx @param {string} value @param {string} at */
+function checkInlineStyle(ctx, value, at) {
+  for (const decl of value.split(";").map((d) => d.trim()).filter(Boolean)) {
+    const prop = decl.split(":")[0].trim();
+    if (!ctx.vocab.properties.has(prop) && !ctx.vocab.tokens.has(prop)) ctx.problems.push(`${at} style="${decl}": only documented custom properties and semantic --dui-* tokens may be set inline`);
+  }
+}
+
+/** @param {Ctx} ctx @param {string} value @param {string} at */
+function checkClasses(ctx, value, at) {
+  for (const c of value.split(/\s+/).filter(Boolean)) {
+    if (!ctx.vocab.classes.has(c) && !ctx.ownClasses.has(c) && !/^theme-/.test(c)) ctx.problems.push(`${at} class "${c}" is not documented (classes: ${[...ctx.vocab.classes.keys()].join(", ")})`);
+  }
+}
+
+/** A data-* attribute and its words must be in the vocabulary. @param {Ctx} ctx @param {string} attr @param {string} value @param {string} at */
+function checkDataAttr(ctx, attr, value, at) {
+  const api = ctx.vocab.attributes.get(attr);
+  if (!api) {
+    if (ctx.strict) ctx.problems.push(`${at} ${attr} is not a domestic-ui attribute`);
+    return;
+  }
+  const words = value.split(/\s+/).filter(Boolean);
+  if (!words.length && !api.bare && !ctx.local.has(attr)) ctx.problems.push(`${at} ${attr} needs a value: ${[...api.words].join(", ")}`);
+  for (const w of words) {
+    if (!api.words.has(w) && !ctx.local.get(attr)?.has(w)) ctx.problems.push(`${at} ${attr}="${value}": "${w}" is not documented (${[...api.words].join(", ") || "takes no value"})`);
+  }
+}
+
+/** @param {Ctx} ctx @param {Map<string, string>} attrs @param {string} at */
+function checkAttributes(ctx, attrs, at) {
+  for (const [attr, value] of attrs) {
+    if (ctx.strict && attr === "style") checkInlineStyle(ctx, value, at);
+    if (attr === "class") checkClasses(ctx, value, at);
+    if (attr.startsWith("data-")) checkDataAttr(ctx, attr, value, at);
+  }
+}
+
+/**
  * @param {import("../site/lib/vocabulary.mjs").Vocabulary} vocab
  * @param {string} file path relative to the root, or absolute
  * @param {boolean} strict
@@ -95,55 +170,24 @@ function localWords(html) {
  */
 export function checkPage(vocab, file, strict) {
   const html = readFileSync(resolve(ROOT, file), "utf8");
-  const local = strict ? new Map() : localWords(html);
-  const ownClasses = strict ? new Set() : localClasses(html);
-  const where = (/** @type {number} */ line) => `${relative(ROOT, resolve(ROOT, file))}:${line}`;
-  const problems = [];
   const all = tags(html);
-  const scripts = all.filter((t) => t.name === "script").map((t) => t.attrs.get("src") ?? "");
-  /** @type {Set<string>} */
-  const reported = new Set();
-
-  for (const { name, attrs, line } of all) {
-    const at = where(line);
-    if (strict && name === "style") problems.push(`${at} <style> element: a page needs no CSS of its own; use the documented attributes, layout classes and custom properties`);
-    if (strict && name === "link" && /\bstylesheet\b/i.test(attrs.get("rel") ?? "")) {
-      const href = (attrs.get("href") ?? "").split(/[?#]/)[0];
-      if (!STYLESHEETS.some((re) => re.test(href))) problems.push(`${at} stylesheet "${href}" is not css/domestic.css, a theme or css/fonts/inter.css`);
-    }
-    if (name.startsWith("dui-")) {
-      if (!vocab.elements.has(name)) problems.push(`${at} <${name}> is not a domestic-ui element (known: ${[...vocab.elements.keys()].join(", ")})`);
-      else if (!scripts.some((src) => src.endsWith(`/${name}.js`) || src === `${name}.js`) && !reported.has(name)) {
-        reported.add(name);
-        problems.push(`${at} <${name}> is used but web-components/${name}.js is not loaded`);
-      }
-    }
-    for (const [attr, value] of attrs) {
-      if (strict && attr === "style") {
-        for (const decl of value.split(";").map((d) => d.trim()).filter(Boolean)) {
-          const prop = decl.split(":")[0].trim();
-          if (!vocab.properties.has(prop) && !vocab.tokens.has(prop)) problems.push(`${at} style="${decl}": only documented custom properties and semantic --dui-* tokens may be set inline`);
-        }
-      }
-      if (attr === "class") {
-        for (const c of value.split(/\s+/).filter(Boolean)) {
-          if (!vocab.classes.has(c) && !ownClasses.has(c) && !/^theme-/.test(c)) problems.push(`${at} class "${c}" is not documented (classes: ${[...vocab.classes.keys()].join(", ")})`);
-        }
-      }
-      if (!attr.startsWith("data-")) continue;
-      const api = vocab.attributes.get(attr);
-      if (!api) {
-        if (strict) problems.push(`${at} ${attr} is not a domestic-ui attribute`);
-        continue;
-      }
-      const words = value.split(/\s+/).filter(Boolean);
-      if (!words.length && !api.bare && !local.has(attr)) problems.push(`${at} ${attr} needs a value: ${[...api.words].join(", ")}`);
-      for (const w of words) {
-        if (!api.words.has(w) && !local.get(attr)?.has(w)) problems.push(`${at} ${attr}="${value}": "${w}" is not documented (${[...api.words].join(", ") || "takes no value"})`);
-      }
-    }
+  /** @type {Ctx} */
+  const ctx = {
+    vocab,
+    strict,
+    local: strict ? new Map() : localWords(html),
+    ownClasses: strict ? new Set() : localClasses(html),
+    scripts: all.filter((t) => t.name === "script").map((t) => t.attrs.get("src") ?? ""),
+    reported: new Set(),
+    problems: [],
+  };
+  for (const tag of all) {
+    const at = `${relative(ROOT, resolve(ROOT, file))}:${tag.line}`;
+    checkHead(ctx, tag, at);
+    checkElement(ctx, tag.name, at);
+    checkAttributes(ctx, tag.attrs, at);
   }
-  return problems;
+  return ctx.problems;
 }
 
 /** @param {string[]} args */

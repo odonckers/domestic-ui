@@ -102,54 +102,84 @@ const sentences = (text) => text.split(/(?<=[.!?])\s+(?=[A-Z(])/);
  */
 export function parseHeader(text, others = []) {
   const paragraphs = text.split(/\n\s*\n/).map((p) => p.split("\n"));
-  let label = "";
-  if (paragraphs.length > 1 && paragraphs[0].length === 1 && LABEL_RE.test(paragraphs[0][0])) label = paragraphs.shift()?.[0] ?? "";
-  else if (paragraphs[0]?.length === 1 && paragraphs.length === 1 && LABEL_RE.test(paragraphs[0][0])) label = paragraphs[0][0];
-
-  /** @type {string | null} */
-  let api = null;
-  /** @type {string | null} */
-  let example = null;
-  /** @type {{ key: string, action: string }[]} */
-  let keyboard = [];
-  /** @type {{ label: string, text: string }[]} */
-  const blocks = [];
-  const prose = [];
-  /** @type {string[]} */
-  const a11y = [];
-  for (const lines of paragraphs) {
-    const head = lines[0].trim();
-    const block = head.match(BLOCK_HEAD_RE);
-    const inlineBlock = lines[0].match(BLOCK_INLINE_RE);
-    if (/^API:?$/.test(head)) api = dedent(lines.slice(1)).text;
-    else if (/^Examples?:?$/.test(head)) example = dedent(lines.slice(1)).text;
-    else if (/^Keyboard:?$/.test(head)) keyboard = parseKeyboard(lines.slice(1));
-    else if (/^Specs:?(?:\s|$)/.test(head)) continue; // its URLs are collected below
-    else if (/^Accessibility:?(?:\s|$)/.test(head)) {
-      const text = lines.map((l) => l.trim()).join(" ").replace(/^Accessibility:?\s*/, "").trim();
-      a11y.push(...sentences(capitalize(text)));
-    }
-    else if (block && lines.length > 1 && lines.slice(1).every((l) => !l.trim() || /^\s/.test(l))) blocks.push({ label: block[1], text: dedent(lines.slice(1)).text });
-    else if (inlineBlock && lines[0] !== label) blocks.push({ label: inlineBlock[1], text: [inlineBlock[2], ...lines.slice(1)].join("\n") });
-    else if (!/^API:\s/.test(head) && !(label && lines.length === 1 && lines[0] === label)) {
-      const paragraph = lines.map((l) => l.trim()).join(" ");
-      prose.push(paragraph);
-      a11y.push(...sentences(paragraph).filter((s) => A11Y_RE.test(s)));
-    }
-  }
+  const label = takeLabel(paragraphs);
+  /** @type {Fields} */
+  const fields = { api: null, example: null, keyboard: [], blocks: [], prose: [], a11y: [] };
+  for (const lines of paragraphs) readParagraph(fields, lines, label);
   const apiInline = [text, ...others].flatMap((c) => [...c.matchAll(/^\s*API:\s+(.+)$/gm)].map((m) => m[1].trim()));
+  const { prose } = fields;
   return {
     label,
     summary: prose.length ? firstSentence(prose[0]) : label.replace(/^[^:]+:\s*/, ""),
     prose,
-    api,
+    api: fields.api,
     apiInline,
-    example,
-    keyboard,
-    blocks,
+    example: fields.example,
+    keyboard: fields.keyboard,
+    blocks: fields.blocks,
     urls: findUrls(text),
-    a11y,
+    a11y: fields.a11y,
   };
+}
+
+/**
+ * The fields a header's paragraphs fill in.
+ * @typedef {object} Fields
+ * @property {string | null} api
+ * @property {string | null} example
+ * @property {{ key: string, action: string }[]} keyboard
+ * @property {{ label: string, text: string }[]} blocks
+ * @property {string[]} prose
+ * @property {string[]} a11y
+ */
+
+/** The one-line label ("Button: …") that opens a header; removed from `paragraphs` when other paragraphs follow it. @param {string[][]} paragraphs */
+function takeLabel(paragraphs) {
+  const lone = paragraphs[0]?.length === 1 && LABEL_RE.test(paragraphs[0][0]);
+  if (!lone) return "";
+  return paragraphs.length > 1 ? (paragraphs.shift()?.[0] ?? "") : paragraphs[0][0];
+}
+
+/** Sentences of the text, from lines joined by spaces. @param {string[]} lines */
+const joined = (lines) => lines.map((l) => l.trim()).join(" ");
+
+/**
+ * Fill the field a named section ("API", "Keyboard", …) documents.
+ * @param {Fields} fields
+ * @param {string[]} lines
+ * @returns {boolean} whether the paragraph opened a named section
+ */
+function readSection(fields, lines) {
+  const head = lines[0].trim();
+  const rest = lines.slice(1);
+  if (/^API:?$/.test(head)) fields.api = dedent(rest).text;
+  else if (/^Examples?:?$/.test(head)) fields.example = dedent(rest).text;
+  else if (/^Keyboard:?$/.test(head)) fields.keyboard = parseKeyboard(rest);
+  else if (/^Accessibility:?(?:\s|$)/.test(head)) fields.a11y.push(...sentences(capitalize(joined(lines).replace(/^Accessibility:?\s*/, "").trim())));
+  else return /^Specs:?(?:\s|$)/.test(head); // its URLs are collected by the caller
+  return true;
+}
+
+/**
+ * Sort one paragraph into the field it documents. A paragraph that matches
+ * no field is prose, and its accessibility sentences are collected too.
+ * @param {Fields} fields
+ * @param {string[]} lines
+ * @param {string} label
+ */
+function readParagraph(fields, lines, label) {
+  if (readSection(fields, lines)) return;
+  const head = lines[0].trim();
+  const rest = lines.slice(1);
+  const block = head.match(BLOCK_HEAD_RE);
+  const inlineBlock = lines[0].match(BLOCK_INLINE_RE);
+  if (block && lines.length > 1 && rest.every((l) => !l.trim() || /^\s/.test(l))) fields.blocks.push({ label: block[1], text: dedent(rest).text });
+  else if (inlineBlock && lines[0] !== label) fields.blocks.push({ label: inlineBlock[1], text: [inlineBlock[2], ...rest].join("\n") });
+  else if (!/^API:\s/.test(head) && !(label && lines.length === 1 && lines[0] === label)) {
+    const paragraph = joined(lines);
+    fields.prose.push(paragraph);
+    fields.a11y.push(...sentences(paragraph).filter((s) => A11Y_RE.test(s)));
+  }
 }
 
 /**

@@ -98,13 +98,22 @@ function tokenIntroMd(model, para) {
 /** @typedef {Model["tokenFiles"][number]} TokenFile @typedef {TokenFile["groups"][number]["tokens"][number]} Token */
 
 /** A token's description: its comment, else its purpose in PRINCIPLES.md, else "". @param {Token} t */
-const tokenDescription = (t) => (t.description ? { text: t.description, from: "comment" } : t.purpose ? { text: t.purpose, from: "PRINCIPLES.md" } : { text: "", from: "" });
+const tokenDescription = (t) => {
+  if (t.description) return { text: t.description, from: "comment" };
+  return t.purpose ? { text: t.purpose, from: "PRINCIPLES.md" } : { text: "", from: "" };
+};
+
+/** The ", resolves to …" tail of a condition line, "" when it resolves to the declared value. @param {Token["conditions"][number]} c @param {(s: string) => string} code */
+const resolvesTo = (c, code) => {
+  if (c.light !== c.dark) return `, resolves to ${code(c.light)} (light), ${code(c.dark)} (dark)`;
+  return c.light === c.value ? "" : `, resolves to ${code(c.light)}`;
+};
 
 /** Conditional overrides, as one line each. @param {Token} t @param {boolean} html */
 const conditionLines = (t, html) =>
   t.conditions.map((c) => {
     const code = (/** @type {string} */ s) => (html ? `<code>${escapeHtml(s)}</code>` : mdCode(s));
-    const resolved = c.light === c.dark ? (c.light === c.value ? "" : `, resolves to ${code(c.light)}`) : `, resolves to ${code(c.light)} (light), ${code(c.dark)} (dark)`;
+    const resolved = resolvesTo(c, code);
     return `With ${code(c.condition)}: ${code(c.value)}${resolved}.`;
   });
 
