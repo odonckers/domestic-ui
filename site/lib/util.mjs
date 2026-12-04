@@ -108,7 +108,7 @@ export const THEMES = [
   { id: "calm", title: "Calm" },
   { id: "soft", title: "Soft" },
   { id: "compact", title: "Compact" },
-  { id: "ivory", title: "Ivory" },
+  { id: "neutral", title: "Neutral" },
 ];
 
 /** localStorage key of the docs theme choice. */
