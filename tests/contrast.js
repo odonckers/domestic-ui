@@ -1,6 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes } from "./helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Token contrast for one theme scope. axe checks text it can see, not
@@ -13,6 +13,9 @@ import { schemes } from "./helpers.js";
  * into sRGB, so an out-of-gamut value is judged as drawn.
  * Later themes call registerContrastTests with their own scope.
  */
+/** @typedef {[foreground: string, background: string, minimum: number]} Pair */
+
+/** @type {Pair[]} */
 export const PAIRS = [
   ["--dui-color-text", "--dui-color-surface", 4.5],
   ["--dui-color-text", "--dui-color-surface-raised", 4.5],
@@ -119,11 +122,7 @@ export const PAIRS = [
 
   // Code highlighting (css/base/typography.css): every ::highlight(dui-code-*) color on the
   // <pre> background.
-  ...["keyword", "string", "comment", "tag", "attribute", "property", "number", "punctuation"].map((name) => [
-    `--dui-color-code-${name}`,
-    "--dui-color-surface-sunken",
-    4.5,
-  ]),
+  ...["keyword", "string", "comment", "tag", "attribute", "property", "number", "punctuation"].map((name) => /** @type {Pair} */ ([`--dui-color-code-${name}`, "--dui-color-surface-sunken", 4.5])),
 
   // Elevation (PRINCIPLES.md, "Elevation"): text, muted text, links, quiet-button and error text,
   // control borders and the focus ring on every level's surface and every role's surface.
@@ -131,7 +130,8 @@ export const PAIRS = [
   // steps it can fall under 3:1. The focus ring uses accent text in dark, which is the pair below.
   ...[0, 1, 2, 3, 4, "flat", "raised", "panel", "overlay", "popover", "dialog"].flatMap((level) => {
     const surface = `--dui-elevation-${level}-surface`;
-    return [
+    /** @type {Pair[]} */
+    const pairs = [
       ["--dui-color-text", surface, 4.5],
       ["--dui-color-text-muted", surface, 4.5],
       ["--dui-color-link", surface, 4.5],
@@ -141,6 +141,7 @@ export const PAIRS = [
       ["--dui-color-border-control", surface, 3],
       ["--dui-color-focus", surface, 3],
     ];
+    return pairs;
   }),
 ];
 
@@ -149,35 +150,18 @@ export const PAIRS = [
  * WCAG contrast ratios. A canvas normalizes any CSS color syntax
  * (light-dark(), color-mix(), oklch(), relative color) to sRGB bytes,
  * including a gamut-mapped out-of-gamut color.
- * @param {string} scopeSelector
- * @param {[string, string, number][]} pairs
+ * @param {{ scopeSelector: string, pairs: Pair[] }} args
  */
-const measure = (scopeSelector, pairs) => {
+const measure = ({ scopeSelector, pairs }) => {
   const scope = document.querySelector(scopeSelector);
   if (!scope) throw new Error(`No element matches ${scopeSelector}`);
   const probe = document.createElement("span");
   scope.append(probe);
-  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  const rgb = (token) => {
+  const color = (/** @type {string} */ token) => {
     probe.style.color = `var(${token})`;
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = getComputedStyle(probe).color;
-    ctx.fillRect(0, 0, 1, 1);
-    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    return getComputedStyle(probe).color;
   };
-  const luminance = ([r, g, b]) => {
-    const [R, G, B] = [r, g, b].map((v) => {
-      const c = v / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-  };
-  const results = pairs.map(([fg, bg, min]) => {
-    const a = luminance(rgb(fg));
-    const b = luminance(rgb(bg));
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    return { pair: `${fg} on ${bg}`, ratio: Math.round(ratio * 100) / 100, min };
-  });
+  const results = pairs.map(([fg, bg, min]) => ({ pair: `${fg} on ${bg}`, ratio: dui.contrast(color(fg), color(bg)), min }));
   probe.remove();
   return results;
 };
@@ -186,15 +170,16 @@ const measure = (scopeSelector, pairs) => {
  * Run the contrast pairs against one theme scope, in light and dark.
  * contrast emulates prefers-contrast (for example "more"); setup runs
  * before the page loads (for example to emulate another media feature).
- * @param {{ name: string, selector: string, pagePath?: string, pairs?: typeof PAIRS, contrast?: "more" | "no-preference", setup?: (args: { page: import("@playwright/test").Page, browserName: string }) => Promise<void> }} scope
+ * @param {{ name: string, selector: string, pagePath?: string, pairs?: typeof PAIRS, contrast?: "more" | "no-preference", setup?: (args: { page: import("@playwright/test").Page }) => Promise<void>, tag?: "@chromium" }} scope
  */
-export function registerContrastTests({ name, selector, pagePath = "examples/theming.html", pairs = PAIRS, contrast, setup }) {
+export function registerContrastTests({ name, selector, pagePath = "examples/theming.html", pairs = PAIRS, contrast, setup, tag }) {
   for (const colorScheme of schemes) {
-    test(`${name} token pairs meet WCAG 2.2 AA (${colorScheme})`, async ({ page, browserName }) => {
-      await setup?.({ page, browserName });
+    test(`${name} token pairs meet WCAG 2.2 AA (${colorScheme})`, { tag }, async ({ page }) => {
+      await withInPage(page);
+      await setup?.({ page });
       await page.emulateMedia(contrast ? { colorScheme, contrast } : { colorScheme });
       await page.goto(pagePath);
-      const results = await page.evaluate(([s, p]) => (0, eval)(`(${s})`)(...p), [measure.toString(), [selector, pairs]]);
+      const results = await page.evaluate(measure, { scopeSelector: selector, pairs });
       const failing = results.filter((r) => r.ratio < r.min);
       expect(failing, JSON.stringify(results, null, 2)).toEqual([]);
     });

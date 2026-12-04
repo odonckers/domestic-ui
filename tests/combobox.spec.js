@@ -1,7 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { schemes, withoutMotion } from "./helpers.js";
+import { axe, box, settleAnimations, summarize } from "./support/page.js";
 
 /*
  * <dui-combobox> (web-components/dui-combobox.js, css/components/molecules/combobox.css)
@@ -13,10 +12,6 @@ import { schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
 
 const PAGE = "examples/molecules/combobox.html";
 const CITIES = 13;
-
-/** Wait for CSS transitions to finish, so geometry and colors are final. */
-const settle = (/** @type {import("@playwright/test").Page} */ page) =>
-  page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => {}))));
 
 test.describe("upgrade and ARIA", () => {
   test.beforeEach(async ({ page }) => {
@@ -85,11 +80,11 @@ test.describe("upgrade and ARIA", () => {
     await page.keyboard.press("Home");
     await expect(input).not.toHaveAttribute("aria-activedescendant", /.*/);
     await expect(page.locator("#city-listbox [aria-selected='true']")).toHaveCount(0);
-    expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).selectionStart)).toBe(0);
+    expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.selectionStart : null))).toBe(0);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("End");
     await expect(input).not.toHaveAttribute("aria-activedescendant", /.*/);
-    expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).selectionStart)).toBe(2);
+    expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.selectionStart : null))).toBe(2);
     await expect(input).toHaveValue("er");
   });
 
@@ -126,8 +121,9 @@ test.describe("upgrade and ARIA", () => {
   test("Enter accepts the active option, closes and fires change", async ({ page }) => {
     const input = page.locator("#city");
     await input.evaluate((el) => {
+      if (!(el instanceof HTMLInputElement)) throw new Error("not an input");
       window.changes = [];
-      el.addEventListener("change", () => window.changes.push(/** @type {HTMLInputElement} */ (el).value));
+      el.addEventListener("change", () => window.changes.push(el.value));
     });
     await input.focus();
     await page.keyboard.type("lis");
@@ -205,7 +201,9 @@ test("the filter event fires with the query; the page replaces the options", asy
   await page.goto(PAGE);
   await page.evaluate(() => {
     window.queries = [];
-    document.getElementById("country-combobox")?.addEventListener("dui-combobox-filter", (e) => window.queries.push(/** @type {CustomEvent} */ (e).detail.query));
+    document.getElementById("country-combobox")?.addEventListener("dui-combobox-filter", (e) => {
+      if (e instanceof CustomEvent) window.queries.push(e.detail.query);
+    });
   });
   const input = page.locator("#country");
   await expect(page.locator("#country-listbox [role='option']")).toHaveCount(0);
@@ -238,10 +236,10 @@ test("without JavaScript the input keeps its native datalist and passes axe", as
   const input = page.locator("#city");
   await expect(input).toHaveAttribute("list", "city-options");
   await expect(input).not.toHaveAttribute("role", /.*/);
-  expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).list?.options.length)).toBe(CITIES);
+  expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.list?.options.length : undefined))).toBe(CITIES);
   await input.fill("Oslo");
   await expect(input).toHaveValue("Oslo");
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const { violations } = await axe(page);
   expect(violations, summarize(violations)).toEqual([]);
 });
 
@@ -251,8 +249,8 @@ for (const colorScheme of schemes) {
     await page.goto(PAGE);
     await page.locator("#city").focus();
     await page.keyboard.press("ArrowDown");
-    await settle(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    await settleAnimations(page);
+    const { violations } = await axe(page);
     expect(violations, summarize(violations)).toEqual([]);
   });
 }
@@ -269,9 +267,9 @@ test("the active option has a 3:1 outline, not color alone, and options are at l
   });
   expect(style.outlineStyle).toBe("solid");
   expect(style.width).toBeGreaterThanOrEqual(2);
+  await expect(page.locator("#city-listbox [role='option']")).toHaveCount(CITIES);
   for (const option of await page.locator("#city-listbox [role='option']").all()) {
-    const box = await option.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+    expect((await box(option)).height).toBeGreaterThanOrEqual(24);
   }
 });
 
@@ -286,9 +284,9 @@ test.describe("at 320px", () => {
       await page.keyboard.press("Alt+ArrowDown");
       const listbox = page.locator(`#${id}-listbox`);
       await expect(listbox).toBeVisible();
-      const box = await listbox.boundingBox();
-      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+      const rect = await box(listbox);
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.x + rect.width).toBeLessThanOrEqual(320);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       await page.keyboard.press("Escape");
     }

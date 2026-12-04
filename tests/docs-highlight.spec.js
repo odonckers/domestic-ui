@@ -1,6 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import "./docs-helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Syntax highlighting on the docs site (site/assets/highlight.js): ranges
@@ -108,10 +108,11 @@ test.describe("docs syntax highlighting", () => {
   });
 
   test("a highlighted token takes its color token", async ({ page, browserName }) => {
+    await withInPage(page);
     await page.goto(FIXTURE);
     test.skip((await highlightCounts(page)) === null, `CSS Custom Highlight API is not supported in this ${browserName} build`);
     const colors = await page.evaluate(() => {
-      const code = /** @type {HTMLElement} */ (document.querySelector("#js code"));
+      const code = dui.query("#js code");
       const probe = document.createElement("span");
       probe.style.color = "var(--dui-color-code-keyword)";
       document.body.append(probe);
@@ -126,8 +127,7 @@ test.describe("docs syntax highlighting", () => {
   });
 });
 
-test("in forced colors, highlighted code is plain text, not painted like a selection", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+test("in forced colors, highlighted code is plain text, not painted like a selection", { tag: "@chromium" }, async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("_site/components/atoms/button.html");
   const code = page.locator("main pre > code").first();

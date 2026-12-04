@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { withoutMotion } from "./helpers.js";
 
@@ -96,7 +95,8 @@ test.describe("dui-combobox", () => {
   test.beforeEach(async ({ page }) => {
     await mount(page, COMBOBOX, ["dui-combobox"]);
     await page.evaluate(() => {
-      const input = /** @type {HTMLInputElement} */ (document.getElementById("city"));
+      const input = document.getElementById("city");
+      if (!(input instanceof HTMLInputElement)) throw new Error("no #city input");
       /** @type {string[]} */
       const log = [];
       Object.assign(window, { log });
@@ -105,12 +105,13 @@ test.describe("dui-combobox", () => {
   });
 
   /** @param {import("@playwright/test").Page} page */
-  const log = (page) => page.evaluate(() => /** @type {string[]} */ (/** @type {any} */ (window).log));
+  const log = (page) => page.evaluate(() => window.log);
 
   test("keeps following the datalist after it is moved", async ({ page }) => {
     await page.evaluate(() => {
-      const combobox = /** @type {HTMLElement} */ (document.querySelector("dui-combobox"));
-      const datalist = /** @type {HTMLDataListElement} */ (document.getElementById("city-options"));
+      const combobox = document.querySelector("dui-combobox");
+      const datalist = document.getElementById("city-options");
+      if (!combobox || !(datalist instanceof HTMLDataListElement)) throw new Error("the fixture is missing its combobox or datalist");
       combobox.remove();
       datalist.append(new Option("Berlin"));
       document.getElementById("elsewhere")?.append(combobox);
@@ -162,6 +163,7 @@ test.describe("dui-toolbar", () => {
 
   test("hiding the control that holds the Tab stop moves the stop", async ({ page }) => {
     await page.getByRole("button", { name: "Bold" }).evaluate((button) => {
+      if (!(button instanceof HTMLElement)) throw new Error("not an HTML element");
       button.hidden = true;
     });
     await page.getByRole("button", { name: "Before" }).focus();
@@ -240,15 +242,16 @@ test.describe("dui-table", () => {
       const log = [];
       Object.assign(window, { log });
       for (const box of document.querySelectorAll("tbody input")) {
-        const input = /** @type {HTMLInputElement} */ (box);
+        if (!(box instanceof HTMLInputElement)) continue;
+        const input = box;
         for (const type of ["input", "change"]) input.addEventListener(type, () => log.push(`${type}:${input.getAttribute("aria-label")}:${input.checked}`));
       }
     });
     await page.getByRole("checkbox", { name: "Select all rows" }).check();
     await expect(page.getByRole("checkbox", { name: "Select order 1" })).toBeChecked();
-    expect(await page.evaluate(() => /** @type {any} */ (window).log)).toEqual(["input:Select order 1:true", "change:Select order 1:true"]);
+    expect(await page.evaluate(() => window.log)).toEqual(["input:Select order 1:true", "change:Select order 1:true"]);
     await page.getByRole("checkbox", { name: "Select all rows" }).uncheck();
-    expect(await page.evaluate(() => /** @type {any} */ (window).log)).toEqual([
+    expect(await page.evaluate(() => window.log)).toEqual([
       "input:Select order 1:true",
       "change:Select order 1:true",
       "input:Select order 1:false",
@@ -281,10 +284,12 @@ test.describe("dui-app-shell", () => {
    */
   const callBeforeLayout = (page, method) =>
     page.evaluate((name) => {
-      const shell = /** @type {any} */ (document.querySelector("dui-app-shell"));
+      const shell = document.querySelector("dui-app-shell");
+      const host = document.getElementById("host");
+      if (!shell || !host) throw new Error("the fixture is missing its shell or host");
       shell[name]("start");
       const drawerOpen = Boolean(document.querySelector("dialog[open]"));
-      /** @type {HTMLElement} */ (document.getElementById("host")).hidden = false;
+      host.hidden = false;
       return drawerOpen;
     }, method);
 
@@ -293,7 +298,7 @@ test.describe("dui-app-shell", () => {
     await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    expect(await page.evaluate(() => /** @type {any} */ (document.querySelector("dui-app-shell")).isDrawer("start"))).toBe(false);
+    expect(await page.evaluate(() => document.querySelector("dui-app-shell")?.isDrawer("start"))).toBe(false);
   });
 
   test("hide() before the first layout collapses the sidebar once it is measured", async ({ page }) => {
@@ -308,7 +313,8 @@ test.describe("dui-toaster", () => {
   test("a moved toaster dismisses a toast with one event", async ({ page }) => {
     await mount(page, `<dui-toaster data-alert="toasts"></dui-toaster><section id="elsewhere" aria-label="Elsewhere"></section>`, ["dui-toaster"]);
     await page.evaluate(() => {
-      const toaster = /** @type {any} */ (document.querySelector("dui-toaster"));
+      const toaster = document.querySelector("dui-toaster");
+      if (!toaster) throw new Error("no dui-toaster");
       document.getElementById("elsewhere")?.append(toaster);
       toaster.show("Saved");
       let count = 0;
@@ -319,7 +325,7 @@ test.describe("dui-toaster", () => {
       });
     });
     await page.getByRole("button", { name: "Dismiss" }).click();
-    expect(await page.evaluate(() => /** @type {any} */ (window).dismissals())).toBe(1);
+    expect(await page.evaluate(() => window.dismissals())).toBe(1);
   });
 });
 

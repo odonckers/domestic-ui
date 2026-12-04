@@ -121,11 +121,20 @@ export default [
     rules: { "no-console": "off" },
   },
   {
-    // Another branch is restructuring tests/: recommended rules and the bypass
-    // ban only, no size limits.
+    // Tests: a spec file stays under 600 lines, so split by component or layer. There is no
+    // per-function line limit because a describe callback holds the whole group.
     files: ["tests/**/*.js"],
     ...js.configs.recommended,
-    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser } },
-    rules: { ...js.configs.recommended.rules, eqeqeq: ["error", "always"], "no-nested-ternary": "error", ...noBypassComments },
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser, dui: "readonly" } },
+    rules: {
+      ...js.configs.recommended.rules,
+      eqeqeq: ["error", "always"],
+      "no-nested-ternary": "error",
+      "max-lines": ["error", { max: 600, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": "off",
+      complexity: ["error", 12],
+      "max-depth": ["error", 4],
+      ...noBypassComments,
+    },
   },
 ];

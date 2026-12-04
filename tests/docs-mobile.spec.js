@@ -1,7 +1,7 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { WCAG_TAGS, builtPages, summarize } from "./docs-helpers.js";
+import { builtPages } from "./docs-helpers.js";
+import { box, summarize, WCAG_TAGS } from "./support/page.js";
 
 /*
  * Docs pages on small screens, in every Playwright project: no horizontal
@@ -32,10 +32,15 @@ function overflow() {
     const r = el.getBoundingClientRect();
     if (r.width && r.right > right) [worst, right] = [el, r.right];
   }
-  const name = worst
-    ? `<${worst.localName}${worst.id ? `#${worst.id}` : ""}${worst.classList.length ? `.${[...worst.classList].join(".")}` : ""}> "${(worst.textContent ?? "").trim().slice(0, 60)}"`
-    : "none found";
-  return `scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}${pre.length ? `, ${pre.length} <pre> scroll sideways` : ""}; widest: ${name}, right edge at ${Math.round(right)}px`;
+  /** @param {Element | null} el */
+  const describe = (el) => {
+    if (!el) return "none found";
+    const id = el.id ? `#${el.id}` : "";
+    const classes = el.classList.length ? `.${[...el.classList].join(".")}` : "";
+    return `<${el.localName}${id}${classes}> "${(el.textContent ?? "").trim().slice(0, 60)}"`;
+  };
+  const sideways = pre.length ? `, ${pre.length} <pre> scroll sideways` : "";
+  return `scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}${sideways}; widest: ${describe(worst)}, right edge at ${Math.round(right)}px`;
 }
 
 for (const path of builtPages) {
@@ -52,7 +57,7 @@ for (const path of builtPages) {
         return svg && column ? { svg: svg.getBoundingClientRect().width, column: column.clientWidth } : null;
       });
       if (diagram) expect(diagram.svg, `${path} at ${viewport.width}px: diagram wider than the content column`).toBeLessThanOrEqual(diagram.column);
-      // Framed render pages (live/) hold examples/ markup, checked by tests/a11y.spec.js and axe-checked on their own in tests/docs.spec.js; the frame itself is checked here.
+      // Framed render pages (live/) hold examples/ markup, checked by tests/a11y.spec.js and axe-checked on their own in tests/docs-pages.spec.js; the frame itself is checked here.
       const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).exclude("iframe").analyze();
       expect(violations, `${path} at ${viewport.width}px\n${summarize(violations)}`).toEqual([]);
     }
@@ -72,7 +77,7 @@ test("at 375px the Menu button opens the Docs sidebar as a modal drawer by keybo
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
   // The 36px control size on a fine pointer (44px on a coarse one), less sub-pixel rounding.
-  expect((await menu.boundingBox())?.height ?? 0, "button target size").toBeGreaterThanOrEqual(35.9);
+  expect((await box(menu)).height, "button target size").toBeGreaterThanOrEqual(35.9);
 
   await menu.focus();
   await page.keyboard.press("Enter");
@@ -91,7 +96,7 @@ test("at 375px the Menu button opens the Docs sidebar as a modal drawer by keybo
   await expect(current).toBeFocused();
   await expect(current).toBeInViewport();
   // The 32px row size on a fine pointer (44px on a coarse one), less sub-pixel rounding.
-  expect((await current.boundingBox())?.height ?? 0, "link target size").toBeGreaterThanOrEqual(31.9);
+  expect((await box(current)).height, "link target size").toBeGreaterThanOrEqual(31.9);
 
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
@@ -156,7 +161,7 @@ test("the search dialog does not scroll sideways at 320 and 375 CSS pixels", asy
     await expect(page.locator("#docs-search-dialog [role=option]").first()).toBeVisible();
     const result = await page.evaluate(overflow);
     expect(result, `at ${viewport.width}px: ${result}`).toBeNull();
-    const box = await page.locator("#docs-search-dialog").boundingBox();
-    expect(box && box.x >= 0 && box.x + box.width <= viewport.width, `dialog inside the viewport at ${viewport.width}px`).toBe(true);
+    const dialog = await box(page.locator("#docs-search-dialog"));
+    expect(dialog.x >= 0 && dialog.x + dialog.width <= viewport.width, `dialog inside the viewport at ${viewport.width}px`).toBe(true);
   }
 });

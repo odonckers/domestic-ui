@@ -1,6 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, withoutMotion } from "./helpers.js";
+import { box } from "./support/page.js";
 
 /*
  * Organisms in css/components/organisms/: page header, filter bar, form sections (large forms).
@@ -22,13 +22,6 @@ const LAYOUTS = ["index", "list-detail", "split", "dashboard", "action-bar", "se
 test("the organism examples are picked up by every per-page check", () => {
   for (const path of ORGANISMS) expect(examples).toContain(path);
 });
-
-/** @param {import("@playwright/test").Locator} locator */
-const box = async (locator) => {
-  const b = await locator.boundingBox();
-  if (!b) throw new Error("not rendered");
-  return b;
-};
 
 test.describe("page header", () => {
   const header = "[data-page-header]:has(> nav)";
@@ -152,7 +145,7 @@ test.describe("compact density", () => {
           // Links inside a sentence are exempt from 2.5.8 (the "inline" exception).
           .filter((el) => !(el.localName === "a" && getComputedStyle(el).display === "inline"))
           .filter((el) => el.getClientRects().length > 0)
-          .map((el) => (el.matches("input[type='checkbox'], input[type='radio']") ? /** @type {Element} */ (el.closest("label")) : el));
+          .map((el) => (el.matches("input[type='checkbox'], input[type='radio']") ? el.closest("label") ?? el : el));
         return targets
           .map((el) => ({ el, box: el.getBoundingClientRect() }))
           .filter(({ box }) => box.width < 24 || box.height < 24)

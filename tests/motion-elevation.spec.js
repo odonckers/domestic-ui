@@ -1,7 +1,8 @@
-// @ts-check
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { examples, schemes, withoutMotion } from "./helpers.js";
+import { withInPage } from "./support/page.js";
+import { revealEach } from "./support/reveal.js";
 
 /*
  * Motion and elevation tokens (PRINCIPLES.md, "Motion" and "Elevation").
@@ -20,7 +21,7 @@ const MOVEMENT = ["all", "transform", "translate", "scale", "rotate"];
 /**
  * Every element (and its ::before, ::after, and ::backdrop when open) whose computed
  * transition or animation duration is not 0s. Runs in the page.
- * @param {string} [scopeSelector] only elements inside this one (default: the whole document)
+ * @param {string | undefined} scopeSelector only elements inside this one (undefined: the whole document)
  */
 const moving = (scopeSelector) => {
   const zero = (/** @type {string} */ value) =>
@@ -28,6 +29,7 @@ const moving = (scopeSelector) => {
   const describe = (/** @type {Element} */ el) => `${el.localName}${el.id ? `#${el.id}` : ""}${el.getAttribute("data-dialog") !== null ? `[data-dialog="${el.getAttribute("data-dialog")}"]` : ""}`;
   const scope = scopeSelector ? document.querySelector(scopeSelector) : document.documentElement;
   if (!scope) throw new Error(`No element matches ${scopeSelector}`);
+  /** @type {string[]} */
   const bad = [];
   for (const el of [scope, ...scope.querySelectorAll("*")]) {
     const pseudos = ["", "::before", "::after"];
@@ -48,6 +50,7 @@ const moving = (scopeSelector) => {
  * @param {string[]} movement
  */
 const movingTransforms = (movement) => {
+  /** @type {string[]} */
   const bad = [];
   for (const el of document.querySelectorAll("*")) {
     for (const pseudo of ["", "::before", "::after"]) {
@@ -63,19 +66,10 @@ const movingTransforms = (movement) => {
   return bad;
 };
 
-/**
- * The duration of one property's transition on an element, in seconds (0 if it does not transition).
- * Runs in the page.
- * @param {Element} el
- * @param {string} property
- */
-const durationOf = (el, property) => {
-  const style = getComputedStyle(el);
-  const properties = style.transitionProperty.split(",").map((p) => p.trim());
-  const durations = style.transitionDuration.split(",").map((d) => Number.parseFloat(d));
-  const i = properties.indexOf(property);
-  return i < 0 ? 0 : durations[i % durations.length];
-};
+test.beforeEach(({ page }) => withInPage(page));
+
+/** Duration in seconds of one property's transition. Runs in the page. @param {Element} el @param {string} property */
+const durationOf = (el, property) => dui.durationOf(el, property);
 
 test("the motion and elevation examples are picked up by every per-page check", () => {
   expect(examples).toContain("examples/motion.html");
@@ -91,66 +85,11 @@ test.describe('data-motion="none"', () => {
     test(`${path}: every duration is 0s, with every component open`, async ({ page }) => {
       await page.goto(path);
       const check = async (/** @type {string} */ state) => {
-        const bad = await page.evaluate(moving);
+        const bad = await page.evaluate(moving, undefined);
         expect(bad, `${state}:\n  ${bad.join("\n  ")}`).toEqual([]);
       };
       await check("on load");
-
-      for (const opener of await page.locator('button[command="show-modal"]').all()) {
-        await opener.click();
-        await expect(page.locator("dialog[open]")).toHaveCount(1);
-        await check(`dialog from "${await opener.textContent()}"`);
-        await page.keyboard.press("Escape");
-        await expect(page.locator("dialog[open]")).toHaveCount(0);
-      }
-
-      for (const opener of await page.locator("[data-show-dialog]").all()) {
-        await opener.click();
-        await check("non-modal dialog");
-        await page.keyboard.press("Escape");
-      }
-
-      for (const opener of await page.locator("button[popovertarget]:not([popovertargetaction='hide'])").all()) {
-        const id = await opener.getAttribute("popovertarget");
-        const popover = page.locator(`[id="${id}"]`);
-        await opener.click();
-        await expect(popover).toBeVisible();
-        await check(`popover #${id}`);
-        await popover.evaluate((el) => /** @type {HTMLElement} */ (el).hidePopover());
-      }
-
-      for (const combobox of await page.locator("dui-combobox [role='combobox']").all()) {
-        await combobox.focus();
-        await page.keyboard.press("Alt+ArrowDown");
-        if ((await combobox.getAttribute("aria-expanded")) !== "true") continue; // no options yet (loaded by the page)
-        await check(`combobox #${await combobox.getAttribute("id")}`);
-        await page.keyboard.press("Escape");
-      }
-
-      const triggers = await page.locator("dui-tooltip [aria-describedby]").all();
-      // Tooltips show on keyboard focus only (:focus-visible). Earlier steps used the mouse,
-      // so a Tab press puts the page back in keyboard modality for the script's focus().
-      if (triggers.length) await page.keyboard.press("Tab");
-      for (const trigger of triggers) {
-        await trigger.focus();
-        await expect(page.locator("[role='tooltip']:popover-open")).toHaveCount(1);
-        await check("tooltip");
-        await trigger.blur();
-      }
-
-      const fillers = page.locator("[data-toast], [data-announce]");
-      if (await fillers.count()) {
-        for (const button of await fillers.all()) await button.click();
-        await check("toasts and live regions");
-      }
-
-      await page.locator("details").evaluateAll((all) =>
-        all.forEach((d) => {
-          d.removeAttribute("name");
-          d.setAttribute("open", "");
-        }),
-      );
-      await check("every details open");
+      await revealEach(page, check);
     });
   }
 });
@@ -253,8 +192,8 @@ test("with motion, the drawer slides, the popover zooms and the switch thumb mov
 test("--dui-motion-scale: 2 doubles transition durations on a descendant scope", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("examples/molecules/dialog.html");
-  const result = await page.evaluate((source) => {
-    const durationOf = (0, eval)(`(${source})`);
+  const result = await page.evaluate(() => {
+    const { durationOf } = dui;
     const make = (/** @type {Record<string, string>} */ attrs) => {
       const scope = document.createElement("div");
       Object.entries(attrs).forEach(([k, v]) => scope.setAttribute(k, v));
@@ -271,11 +210,11 @@ test("--dui-motion-scale: 2 doubles transition durations on a descendant scope",
       return out;
     };
     const plain = {
-      button: durationOf(document.querySelector("main button"), "background-color"),
-      drawer: durationOf(document.querySelector("#filters-drawer"), "opacity"),
+      button: durationOf(dui.query("main button"), "background-color"),
+      drawer: durationOf(dui.query("#filters-drawer"), "opacity"),
     };
     return { plain, motion: make({ "data-motion": "" }), theme: make({ "data-theme": "probe" }) };
-  }, durationOf.toString());
+  });
   expect(result.plain.button).toBeGreaterThan(0);
   for (const scoped of [result.motion, result.theme]) {
     expect(scoped.button).toBeCloseTo(result.plain.button * 2, 5);
@@ -397,10 +336,10 @@ test("--dui-radius-scale: 0 gives square corners, 1.5 rounder ones", async ({ pa
   await page.goto("examples/theming.html");
   const radii = await page.evaluate(() =>
     ["radius-0-title", "radius-1-title", "radius-15-title"].map((id) => {
-      const panel = /** @type {Element} */ (document.getElementById(id)?.closest("section"));
+      const panel = dui.closest(dui.query(`#${id}`), "section");
       return {
-        button: getComputedStyle(/** @type {Element} */ (panel.querySelector("button"))).borderTopLeftRadius,
-        card: getComputedStyle(/** @type {Element} */ (panel.querySelector("[data-card]"))).borderTopLeftRadius,
+        button: getComputedStyle(dui.query("button", panel)).borderTopLeftRadius,
+        card: getComputedStyle(dui.query("[data-card]", panel)).borderTopLeftRadius,
       };
     }),
   );
