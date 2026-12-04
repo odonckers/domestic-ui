@@ -26,7 +26,7 @@ Esc, leaves the page behind it reachable, and is hard-coded to the left or right
 - Everything a modal dialog does: focus moves in, the rest of the page is inert, Esc closes,
   focus returns to the opener.
 - Start and end edges that follow the writing direction.
-- Full block size of the viewport; the content scrolls with the header kept in view.
+- Full block size of the viewport. The content scrolls with the header kept in view.
 - An open and close transition that is off under reduced motion and harmless where unsupported.
 - No JavaScript.
 
@@ -82,7 +82,7 @@ rely on (inertness, focus, Esc, the top layer) already comes with `<dialog>`.
 | Close button | `button` | "Close" |
 
 A screen reader user hears, for example, "Filters, dialog" and then the focused control. The
-drawer's position is visual only; nothing about "start" or "end" is announced.
+drawer's position is visual only. Nothing about "start" or "end" is announced.
 
 ## Alternatives considered
 
@@ -90,7 +90,7 @@ drawer's position is visual only; nothing about "start" or "end" is announced.
   and Esc, all of which `<dialog>` already does correctly.
 - **A `popover` element positioned at an edge.** Rejected as the default: a popover is not
   modal, so the page behind stays interactive and is not inert. It MAY be a reasonable
-  non-modal drawer; see the open questions.
+  non-modal drawer. See the open questions.
 - **`left`/`right` keywords.** Rejected: they break in right-to-left languages. `start` and
   `end` follow [logical properties](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values).
 
@@ -113,7 +113,7 @@ The variant only changes position and motion. It could become a presentational h
 
 ## Open questions
 
-- Swipe to close on touch screens needs script; should a small component offer it?
+- Swipe to close on touch screens needs script. Should a small component offer it?
 - Non-modal drawers (a side panel that leaves the page usable): `dialog.show()` or a popover?
 - Should a `start` drawer used for navigation be closed automatically when the viewport
   becomes wide enough to show the navigation inline?

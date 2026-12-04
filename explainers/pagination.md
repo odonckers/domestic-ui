@@ -66,8 +66,8 @@ and goes nowhere.
 </nav>
 ```
 
-Visuals: links are outlined boxes; the current page is filled with the accent color and bold,
-with an inner focus ring in its text color; a disabled end has muted text (still 4.5:1) and a
+Visuals: links are outlined boxes. The current page is filled with the accent color and bold,
+with an inner focus ring in its text color. A disabled end has muted text (still 4.5:1) and a
 dashed border.
 
 ## Keyboard interaction
@@ -114,7 +114,7 @@ current page".
 ## Mapping to a future standard
 
 The contract is "a navigation landmark of page links with one current page". The names already
-used (`nav`, `aria-current`, `rel`) are the standard ones; a future native element would need
+used (`nav`, `aria-current`, `rel`) are the standard ones. A future native element would need
 none of the `data-pagination` styling hooks.
 
 ## Open questions
@@ -122,5 +122,5 @@ none of the `data-pagination` styling hooks.
 - Should "load more" and infinite scroll get their own explainer, including focus management
   and a live region for new items?
 - For very long ranges, should there be a "go to page" form instead of more numbers?
-- Search engines no longer use `rel="prev"`/`rel="next"` for indexing; is it still worth
+- Search engines no longer use `rel="prev"`/`rel="next"` for indexing. Is it still worth
   recommending for other user agents?

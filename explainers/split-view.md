@@ -1,6 +1,6 @@
 # Split view
 
-Status: shipped in domestic-ui as two layouts, `data-split` and `data-list-detail`; no resizable divider.
+Status: shipped in domestic-ui as two layouts, `data-split` and `data-list-detail`. No resizable divider.
 CSS: [`css/layout/split.css`](../css/layout/split.css), [`css/layout/list-detail.css`](../css/layout/list-detail.css) ·
 Examples: [`examples/layouts/split.html`](../examples/layouts/split.html),
 [`examples/layouts/list-detail.html`](../examples/layouts/list-detail.html)
@@ -43,14 +43,14 @@ Common implementations:
   ([1.3.2 Meaningful Sequence](https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html),
   [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
 - Each region is a landmark screen reader users can jump to.
-- For list-detail: real links, so URLs, history and the no-JavaScript case work; the detail scrolls on its
+- For list-detail: real links, so URLs, history and the no-JavaScript case work. The detail scrolls on its
   own when side by side, so a long list does not push it out of view.
 - No JavaScript.
 
 ## Non-goals
 
 - A resizable or collapsible divider (see [Open questions](#open-questions)).
-- More than two regions; nest a split inside a region instead.
+- More than two regions. Nest a split inside a region instead.
 - Remembering a user's preferred ratio.
 - Swapping the order of the regions at some widths.
 
@@ -101,7 +101,7 @@ Common implementations:
 </div>
 ```
 
-- The first child MUST hold a `<ul>` or `<ol>` whose items are each one `<a href>`; it SHOULD be a
+- The first child MUST hold a `<ul>` or `<ol>` whose items are each one `<a href>`. It SHOULD be a
   `<nav>` with an `aria-label`. Items MAY be `<button>`s only when the detail has no URL of its own.
 - The selected item MUST have `aria-current="page"` (on a link) or `aria-current="true"` (on a button), and
   MUST be shown with more than color: implementations draw an accent bar, a tint and bold text.
@@ -155,7 +155,7 @@ selected item.
   without any query, and the threshold can be a custom property. Rejected because the switch cannot change
   anything else (the list-detail pane must stop scrolling on its own when stacked), and exact ratios with a
   gap are harder to keep than with grid tracks. Container queries were not interoperable when those
-  techniques were written; they are now.
+  techniques were written. They are now.
 - **A viewport media query.** Simple, but wrong for a split inside a narrower region, which is the common
   case inside an app shell. Rejected in favor of
   [container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries).
@@ -177,10 +177,10 @@ selected item.
 
 ## Mapping to a future standard
 
-None known for a fixed-ratio split or a list-detail pair; both are standard CSS layout switched by a [container
+None known for a fixed-ratio split or a list-detail pair. Both are standard CSS layout switched by a [container
 query](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries). A resizable divider would
 map onto the [APG Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern, or onto a native
-splitter if HTML ever gains one; that is why this explainer leaves the divider out today.
+splitter if HTML ever gains one. That is why this explainer leaves the divider out today.
 
 ## Open questions
 
@@ -196,5 +196,5 @@ splitter if HTML ever gains one; that is why this explainer leaves the divider o
   instead of stacking. That is the app shell's job (a later session) and may reuse the
   [drawer](drawer.md).
 - **Focus after a selection without a page load.** Whether moving focus to the detail heading or keeping it
-  on the list link is better for screen reader users needs testing with users; the current rule (leave it)
+  on the list link is better for screen reader users needs testing with users. The current rule (leave it)
   is the conservative one.

@@ -73,7 +73,7 @@ names the destination (WCAG 2.4.4).
 - Tab: moves to the heading link, then to each footer action, in DOM order.
 - Enter: follows the focused link.
 
-A link card is one Tab stop plus its footer actions; body text is not focusable.
+A link card is one Tab stop plus its footer actions. Body text is not focusable.
 
 ## Accessibility mappings
 
