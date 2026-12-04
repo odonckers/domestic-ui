@@ -78,7 +78,7 @@
 
 .docs-hero-lead {
   font-size: var(--dui-step-1);
-  line-height: var(--dui-line-height-heading);
+  line-height: var(--dui-line-height-snug);
   text-wrap: balance;
 }
 
