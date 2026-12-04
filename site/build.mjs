@@ -153,10 +153,10 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
 
 /**
  * Generated root files that differ from what is on disk.
+ * @param {ReturnType<typeof generate>["files"]} files from generate()
  * @param {string} [root]
  */
-export function stale(root = ROOT) {
-  const { files } = generate(root);
+export function stale(files, root = ROOT) {
   return GENERATED.filter((name) => !existsSync(join(root, name)) || readFileSync(join(root, name), "utf8") !== files[name]);
 }
 
@@ -164,8 +164,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   /** @param {string[]} warnings */
   const warn = (warnings) => warnings.forEach((w) => console.warn(`Warning: ${w}`));
   if (process.argv.includes("--check")) {
-    warn(generate().warnings);
-    const files = stale();
+    const { files: generated, warnings } = generate();
+    warn(warnings);
+    const files = stale(generated);
     if (files.length) {
       for (const name of files) console.error(`${name} is stale; run node site/build.mjs`);
       process.exit(1);
