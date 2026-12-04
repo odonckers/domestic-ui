@@ -11,7 +11,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadModel } from "./lib/discovery.mjs";
+import { loadModel } from "./lib/discovery/index.mjs";
 import { checkDiagrams } from "./lib/diagrams.mjs";
 import { NAV, navEntryOf, navLabel, navTree } from "./lib/nav.mjs";
 import { generateLlms, generateLlmsFull, generateReadme, searchIndex } from "./lib/outputs.mjs";

@@ -3,7 +3,7 @@
  * llms.txt follows https://llmstxt.org/: an H1, a blockquote summary,
  * free text, then H2 sections of "- [title](url): note" links.
  */
-import { COMPONENT_GROUPS } from "./discovery.mjs";
+import { COMPONENT_GROUPS } from "./taxonomy.mjs";
 import { shiftHeadings } from "./markdown.mjs";
 import { NAV, navEntryOf } from "./nav.mjs";
 import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, principleListMd, rewriteRepoLinks, sortedPatterns } from "./pages.mjs";
@@ -11,7 +11,7 @@ import { resolveSiteLinks, renderMarkdown } from "./templates.mjs";
 import { BLOB_URL, RAW_URL, REPO_URL, SITE_URL, releaseUrl, escapeMdCell, mdCode, unescapeHtml, twinPath } from "./util.mjs";
 
 /**
- * @typedef {import("./discovery.mjs").Model} Model
+ * @typedef {import("./discovery/index.mjs").Model} Model
  * @typedef {import("./pages.mjs").Page} Page
  */
 
@@ -23,13 +23,13 @@ export function generateReadme(model) {
   const link = (/** @type {string} */ md) => resolveSiteLinks(md);
 
   // The API column is the group README's index cell where there is one, else the first word of each API line.
-  const row = (/** @type {string} */ group, /** @type {import("./discovery.mjs").Component} */ c) => {
+  const row = (/** @type {string} */ group, /** @type {import("./discovery/index.mjs").Component} */ c) => {
     const api = c.indexApi ? [c.indexApi] : apiSummary(c).map(mdCode);
     if (c.group === "base") api.unshift("none: semantic HTML");
     return `| ${group} | ${escapeMdCell(c.title)} | ${escapeMdCell(api.join(", ") || "not documented yet")} | [${c.title}](site:${c.sitePath}) |`;
   };
   // Available patterns are listed at their level; planned ones only under Patterns.
-  const patternRow = (/** @type {string} */ level, /** @type {import("./discovery.mjs").Pattern} */ p) => {
+  const patternRow = (/** @type {string} */ level, /** @type {import("./discovery/index.mjs").Pattern} */ p) => {
     const api = p.doc ? apiSummary(p.doc) : [];
     return `| ${level} | ${escapeMdCell(p.title)} | ${escapeMdCell(api.map(mdCode).join(", ") || "see the pattern page")} | [${p.title}](site:${p.sitePath}) |`;
   };

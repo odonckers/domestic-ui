@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { COMPONENT_GROUPS } from "./discovery.mjs";
+import { COMPONENT_GROUPS } from "./taxonomy.mjs";
 
 /** Repo path of the data file. */
 const OTHER_SYSTEMS_PATH = "site/data/other-systems.json";
@@ -108,7 +108,7 @@ export function validateOtherSystems(data, pagePaths) {
 /**
  * Pages that are expected to have an entry: base elements, every component
  * in css/components/ and every pattern.
- * @param {import("./discovery.mjs").Model} model
+ * @param {import("./discovery/index.mjs").Model} model
  */
 const comparablePaths = (model) => [
   model.base.sitePath,
@@ -137,7 +137,7 @@ function otherSystemsMd(data, entry) {
  * Append the section to every page with an entry, as its last block.
  * Throws on invalid data; returns warnings for comparable pages with no entry.
  * @param {import("./pages.mjs").Page[]} pages
- * @param {import("./discovery.mjs").Model} model
+ * @param {import("./discovery/index.mjs").Model} model
  * @param {OtherSystems | null} data
  * @returns {{ pages: import("./pages.mjs").Page[], warnings: string[] }}
  */

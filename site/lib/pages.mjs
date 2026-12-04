@@ -11,7 +11,8 @@ import { apiMd, codeMd, labelledMd } from "./api-table.mjs";
 import { findUrls, specName } from "./css-comments.mjs";
 import { demoAppLinksMd, demoViewMd } from "./demo-views.mjs";
 import { diagramBlock, diagramName } from "./diagrams.mjs";
-import { COMPONENT_GROUPS, LEVELS, THEMES_PAGE } from "./discovery.mjs";
+import { THEMES_PAGE } from "./discovery/index.mjs";
+import { COMPONENT_GROUPS, LEVELS } from "./taxonomy.mjs";
 import { inline, plainText, shiftHeadings, tokenize } from "./markdown.mjs";
 import { previewKind } from "./tokens.mjs";
 import { loadVocabulary, vocabularyMd } from "./vocabulary.mjs";
@@ -20,11 +21,12 @@ import { join } from "node:path";
 import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify, capitalize } from "./util.mjs";
 
 /**
- * @typedef {import("./discovery.mjs").Model} Model
- * @typedef {import("./discovery.mjs").Component} Component
- * @typedef {import("./discovery.mjs").Pattern} Pattern
- * @typedef {import("./discovery.mjs").Guide} Guide
- * @typedef {import("./discovery.mjs").Snippet} Snippet
+ * @typedef {import("./discovery/index.mjs").Model} Model
+ * @typedef {import("./discovery/index.mjs").Component} Component
+ * @typedef {import("./discovery/index.mjs").ComponentGroup} ComponentGroup
+ * @typedef {import("./discovery/index.mjs").Pattern} Pattern
+ * @typedef {import("./discovery/index.mjs").Guide} Guide
+ * @typedef {import("./discovery/index.mjs").Snippet} Snippet
  * @typedef {object} HtmlContext what an HTML block needs from the page it renders on
  * @property {(target: string) => string} link  a site path as a URL relative to the page
  * @property {(md: string) => string} inline    inline Markdown to HTML, "site:" links resolved
@@ -370,7 +372,7 @@ const summaryMd = (c) => commentMd(withoutUrls(c.summary));
  * kept and with no heading of their own (each bullet says "Our choice:"),
  * and the Not shipped table under its heading.
  * @param {Model} model
- * @param {string} group
+ * @param {ComponentGroup} group
  */
 function groupDetailsMd(model, group) {
   const readme = model.readmes[group];
@@ -726,7 +728,7 @@ const LEVEL_INTROS = /** @type {Record<string, string>} */ ({
  * its components, the patterns planned at that level, and the group
  * README's choices.
  * @param {Model} model
- * @param {string} group
+ * @param {ComponentGroup} group
  * @returns {Page}
  */
 function levelIndex(model, group) {
@@ -1329,7 +1331,7 @@ function explainersIndex(model) {
 /**
  * One explainer, rendered read-only from explainers/<slug>.md.
  * @param {Model} model
- * @param {import("./discovery.mjs").Explainer} e
+ * @param {import("./discovery/index.mjs").Explainer} e
  * @returns {Page}
  */
 function explainerPage(model, e) {

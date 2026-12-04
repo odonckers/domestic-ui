@@ -24,7 +24,8 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | File | Does |
 | --- | --- |
 | `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
-| `site/lib/discovery.mjs` | Reads the repository into one model: principles, token files, components, examples, demos, overrides, snippets. |
+| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). `repo.mjs` is the one memoized file reader. |
+| `site/lib/taxonomy.mjs` | The component groups and levels the docs are organized by. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
 | `site/lib/markdown.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use). |

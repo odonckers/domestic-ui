@@ -26,6 +26,7 @@ import { capitalize } from "./util.mjs";
  * @property {string} light         resolved for a light color scheme
  * @property {string} dark          resolved for a dark color scheme
  * @property {string} description   from its comment, or ""
+ * @property {string} purpose       from the semantic token table in PRINCIPLES.md, or ""
  * @property {Condition[]} conditions
  * @property {string} file          repo path
  * @typedef {{ name: string, note: string, tokens: Token[] }} TokenGroup
@@ -53,9 +54,10 @@ function groupFrom(comment) {
  * Parse one token file. Values are not resolved yet (see resolveTokens()).
  * @param {string} css
  * @param {string} path repo path
+ * @param {Map<string, string>} [purposes] token name → its purpose in PRINCIPLES.md
  * @returns {TokenFile}
  */
-export function parseTokenFile(css, path) {
+export function parseTokenFile(css, path, purposes = new Map()) {
   const slug = path.replace(/^.*\//, "").replace(/\.css$/, "");
   const header = css.match(/^\s*\/\*([\s\S]*?)\*\//);
   const headerText = header ? stripDecoration(header[1]) : "";
@@ -139,7 +141,7 @@ export function parseTokenFile(css, path) {
           group = groupFrom(title);
           groups.push(group);
         }
-        const token = { name, value, light: "", dark: "", description, conditions: [], file: path };
+        const token = { name, value, light: "", dark: "", description, purpose: purposes.get(name) ?? "", conditions: [], file: path };
         byName.set(name, token);
         group.tokens.push(token);
       }

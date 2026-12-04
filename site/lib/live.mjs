@@ -15,7 +15,7 @@
  */
 import { SITE_URL, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 
-/** @typedef {import("./discovery.mjs").Snippet} Snippet */
+/** @typedef {import("./discovery/snippets.mjs").Snippet} Snippet */
 
 /**
  * @param {Snippet} snippet

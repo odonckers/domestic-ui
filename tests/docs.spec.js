@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { GENERATED, ROOT, build, generate } from "../site/build.mjs";
-import { extractSnippets } from "../site/lib/discovery.mjs";
+import { extractSnippets } from "../site/lib/discovery/snippets.mjs";
 import { parseTokenFile, resolveTokens, resolveValue } from "../site/lib/tokens.mjs";
 import { linksOf, validateOtherSystems } from "../site/lib/other-systems.mjs";
 import { DIAGRAM_DIR, checkDiagrams, diagramProblems, loadDiagrams } from "../site/lib/diagrams.mjs";
