@@ -96,6 +96,7 @@
   inline-size: min(var(--dui-size-drawer), 100% - var(--dui-space-m) * 2);
   max-block-size: calc(100% - var(--dui-space-m) * 2);
   overflow: auto;
+  overscroll-behavior: contain;
   pointer-events: none;
 }
 

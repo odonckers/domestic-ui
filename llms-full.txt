@@ -1088,7 +1088,7 @@ The theme menu in the app bar of these docs applies a theme to every page and re
     </header>
     <p>This cannot be undone.</p>
     <form method="dialog" class="cluster">
-      <button type="submit" value="delete">Delete</button>
+      <button type="submit" value="delete" data-button="danger">Delete order</button>
       <button type="submit" value="cancel" data-button="secondary">Cancel</button>
     </form>
   </dialog>
@@ -3368,7 +3368,7 @@ _Diagram: The action bar is a sticky strip at the bottom of the window under a l
     </div>
   <footer data-action-bar>
     <button type="submit">Save customer</button>
-    <button type="reset">Cancel</button>
+    <a href="./" data-button="secondary">Cancel</a>
   </footer>
 </form>
 ```
@@ -3381,7 +3381,7 @@ _Diagram: The action bar is a sticky strip at the bottom of the window under a l
 
 The Save and Cancel buttons of a long form, kept in view: a bar at the end of the \<form> that sticks to the bottom of the scroll area while the form scrolls, and comes to rest after the last field when the end of the form is reached. Built with position: sticky, so it never leaves its form and needs no script. The buttons wrap onto a second row on narrow screens.
 
-Our choice: the bar is the last child of the \<form> it submits, so its buttons submit and reset that form with no form="…" attribute, and the sticky bar stops at the form's end instead of covering what follows.
+Our choice: the bar is the last child of the \<form> it submits, so its submit button needs no form="…" attribute, and the sticky bar stops at the form's end instead of covering what follows.
 
 #### Elevation
 
@@ -7693,7 +7693,7 @@ _Diagram: A large form fills the content area as labelled groups of fields, in t
   </section>
   <footer data-action-bar>
     <button type="submit">Create invoice</button>
-    <button type="reset">Cancel</button>
+    <a href="./" data-button="secondary">Cancel</a>
   </footer>
 </form>
 ```
