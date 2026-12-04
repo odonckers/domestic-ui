@@ -18,7 +18,8 @@
  *   [data-scroll="inline"] region (site.css).
  * - Visible focus, color-scheme and forced colors come from the base CSS.
  */
-import { inline, markdownToHtml, uniqueId } from "./markdown.mjs";
+import { inline } from "./markdown.mjs";
+import { markdownToHtml, uniqueId } from "./markdown-html.mjs";
 import { renderBreadcrumb, renderNav, renderPrevNext, renderSections } from "./nav.mjs";
 import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 

@@ -28,7 +28,7 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | `site/lib/taxonomy.mjs` | One table, `NAV`: the sidebar entries in order. A page's `section`, the app bar's top sections, the levels and the component groups all derive from it. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
-| `site/lib/markdown.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use). |
+| `site/lib/markdown.mjs`, `site/lib/markdown-html.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use): block parsing and inline Markdown, then the block renderer. |
 | `site/lib/nav.mjs` | Renders the Docs sidebar, app bar sections, breadcrumb and previous and next links (see [Sidebar](#sidebar)). |
 | `site/lib/pages/` | Defines every page as blocks of Markdown, or custom HTML plus its Markdown equivalent: `page.mjs` (the `Page` type), `index.mjs` (`buildPages()`, in sidebar order), `reference.mjs` (element and pattern pages), `tokens.mjs` (token pages and Themes), `indexes.mjs` and `content.mjs` (the rest). No page module reads a file. |
 | `site/lib/fragments.mjs` | Markdown shared by the pages, `README.md` and `llms*.txt`. |
