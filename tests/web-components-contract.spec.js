@@ -145,3 +145,43 @@ test.describe("dui-combobox", () => {
     expect(await log(page)).toEqual(["input:A", "input:At", "input:", "change:"]);
   });
 });
+
+test.describe("dui-toolbar", () => {
+  const TOOLBAR = `
+    <button type="button">Before</button>
+    <dui-toolbar aria-label="Format">
+      <button type="button">Bold</button>
+      <button type="button">Italic</button>
+      <button type="button">Underline</button>
+    </dui-toolbar>
+    <button type="button">After</button>`;
+
+  test.beforeEach(async ({ page }) => {
+    await mount(page, TOOLBAR, ["dui-toolbar"]);
+  });
+
+  test("hiding the control that holds the Tab stop moves the stop", async ({ page }) => {
+    await page.getByRole("button", { name: "Bold" }).evaluate((button) => {
+      button.hidden = true;
+    });
+    await page.getByRole("button", { name: "Before" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Italic" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "After" })).toBeFocused();
+  });
+
+  test("a control added later joins the arrow keys, not the Tab order", async ({ page }) => {
+    await page.evaluate(() => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Strike";
+      document.querySelector("dui-toolbar")?.append(button);
+    });
+    await page.getByRole("button", { name: "After" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("button", { name: "Bold" })).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(page.getByRole("button", { name: "Strike" })).toBeFocused();
+  });
+});
