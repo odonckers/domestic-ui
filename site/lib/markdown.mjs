@@ -110,6 +110,73 @@ export function readTable(lines, i) {
   return { rows, end };
 }
 
+/** @typedef {{ block: Block, end: number }} Read A block read from line `start`, and the line after it. */
+
+/** @param {string[]} lines @param {LineKind[]} kinds @param {number} start @returns {Read} */
+function readFence(lines, kinds, start) {
+  const fence = lines[start].match(FENCE);
+  const info = fence?.[2] ?? fence?.[4] ?? "";
+  let end = start + 1;
+  while (kinds[end] === "code") end++;
+  const code = lines.slice(start + 1, end).join("\n");
+  if (kinds[end] === "close") end++;
+  return { block: { type: "code", lang: info.trim().split(/\s+/)[0], code, raw: lines.slice(start, end).join("\n") }, end };
+}
+
+/** Whether a blank line at i ends the list: it does unless an item or indented text follows. @param {string[]} lines @param {number} i @returns {number} the next line to read, or -1 */
+function listResume(lines, i) {
+  let j = i;
+  while (j < lines.length && !lines[j].trim()) j++;
+  return j < lines.length && (LIST_ITEM.test(lines[j]) || /^\s+\S/.test(lines[j])) ? j : -1;
+}
+
+/** The line after the list that starts at `start`. @param {string[]} lines @param {LineKind[]} kinds @param {number} start */
+function listEnd(lines, kinds, start) {
+  let i = start + 1;
+  while (i < lines.length) {
+    if (kinds[i] === "code" || kinds[i] === "close") {
+      i++;
+    } else if (lines[i].trim()) {
+      // Item, indented continuation, or a lazy continuation line.
+      if (!LIST_ITEM.test(lines[i]) && !/^\s/.test(lines[i]) && startsBlock(lines, kinds, i)) break;
+      i++;
+    } else {
+      const resume = listResume(lines, i);
+      if (resume < 0) break;
+      i = resume;
+    }
+  }
+  return i;
+}
+
+/** @param {string[]} lines @param {LineKind[]} kinds @param {number} start @returns {Read} */
+function readList(lines, kinds, start) {
+  const end = listEnd(lines, kinds, start);
+  const raw = lines.slice(start, end).join("\n").replace(/\n+$/, "");
+  return { block: { type: "list", items: parseList(raw.split("\n")), raw }, end };
+}
+
+/** @param {string[]} lines @param {LineKind[]} kinds @param {number} start @returns {Read} */
+function readParagraph(lines, kinds, start) {
+  let end = start + 1;
+  while (end < lines.length && lines[end].trim() && !startsBlock(lines, kinds, end)) end++;
+  const raw = lines.slice(start, end).join("\n");
+  return { block: { type: "paragraph", text: raw.split("\n").map((l) => l.trim()).join("\n"), raw }, end };
+}
+
+/** @param {string[]} lines @param {LineKind[]} kinds @param {number} i @returns {Read} */
+function readBlock(lines, kinds, i) {
+  const line = lines[i];
+  const heading = line.match(HEADING);
+  if (kinds[i] === "open") return readFence(lines, kinds, i);
+  if (heading) return { block: { type: "heading", level: heading[1].length, text: heading[2], raw: line }, end: i + 1 };
+  if (isTableStart(lines, i)) {
+    const { rows, end } = readTable(lines, i);
+    return { block: { type: "table", rows, raw: lines.slice(i, end).join("\n") }, end };
+  }
+  return LIST_ITEM.test(line) ? readList(lines, kinds, i) : readParagraph(lines, kinds, i);
+}
+
 /**
  * Parse Markdown into blocks. Each block keeps its raw source text.
  * @param {string} md
@@ -122,52 +189,13 @@ export function tokenize(md) {
   const blocks = [];
   let i = 0;
   while (i < lines.length) {
-    const line = lines[i];
-    if (!line.trim()) {
+    if (!lines[i].trim()) {
       i++;
       continue;
     }
-    const start = i;
-    let m;
-    if (kinds[i] === "open") {
-      const fence = line.match(FENCE);
-      const info = fence?.[2] ?? fence?.[4] ?? "";
-      i++;
-      while (kinds[i] === "code") i++;
-      const code = lines.slice(start + 1, i).join("\n");
-      if (kinds[i] === "close") i++;
-      blocks.push({ type: "code", lang: info.trim().split(/\s+/)[0], code, raw: lines.slice(start, i).join("\n") });
-    } else if ((m = line.match(HEADING))) {
-      i++;
-      blocks.push({ type: "heading", level: m[1].length, text: m[2], raw: line });
-    } else if (isTableStart(lines, i)) {
-      const { rows, end } = readTable(lines, i);
-      i = end;
-      blocks.push({ type: "table", rows, raw: lines.slice(start, i).join("\n") });
-    } else if (LIST_ITEM.test(line)) {
-      i++;
-      while (i < lines.length) {
-        if (kinds[i] === "code" || kinds[i] === "close") i++;
-        else if (lines[i].trim()) {
-          // Item, indented continuation, or a lazy continuation line.
-          if (LIST_ITEM.test(lines[i]) || /^\s/.test(lines[i]) || !startsBlock(lines, kinds, i)) i++;
-          else break;
-        } else {
-          // A blank line ends the list unless an item or indented text follows.
-          let j = i;
-          while (j < lines.length && !lines[j].trim()) j++;
-          if (j < lines.length && (LIST_ITEM.test(lines[j]) || /^\s+\S/.test(lines[j]))) i = j;
-          else break;
-        }
-      }
-      const raw = lines.slice(start, i).join("\n").replace(/\n+$/, "");
-      blocks.push({ type: "list", items: parseList(raw.split("\n")), raw });
-    } else {
-      i++;
-      while (i < lines.length && lines[i].trim() && !startsBlock(lines, kinds, i)) i++;
-      const raw = lines.slice(start, i).join("\n");
-      blocks.push({ type: "paragraph", text: raw.split("\n").map((l) => l.trim()).join("\n"), raw });
-    }
+    const { block, end } = readBlock(lines, kinds, i);
+    blocks.push(block);
+    i = end;
   }
   return blocks;
 }
@@ -201,6 +229,10 @@ function parseList(lines) {
   return root.children;
 }
 
+/** Delimits a held slot index in the inline text. NUL cannot appear in Markdown we read. */
+const NUL = String.fromCharCode(0);
+const SLOT = new RegExp(`${NUL}(\\d+)${NUL}`);
+
 const INLINE_TAGS = "kbd|br|sub|sup|small|mark|abbr|em|strong|code|samp|var|cite|q|s|del|ins|dfn|time";
 
 const INLINE_HTML = new RegExp(`</?(?:${INLINE_TAGS})(?:\\s+[a-z-]+(?:="[^"<>]*")?)*\\s*/?>`, "gi");
@@ -216,7 +248,7 @@ export function inline(text, options = {}) {
   /** @type {string[]} */
   const slots = [];
   /** @param {string} html */
-  const hold = (html) => `\u0000${slots.push(html) - 1}\u0000`;
+  const hold = (html) => `${NUL}${slots.push(html) - 1}${NUL}`;
 
   let s = text.replace(/(?<!`)(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => {
     const body = code.replace(/\n/g, " ");
@@ -231,14 +263,14 @@ export function inline(text, options = {}) {
   const refs = options.refs;
   if (refs?.size) {
     // Full [text][label], collapsed [label][] and shortcut [label]; an undefined label stays text.
-    s = s.replace(/\[([^\[\]]+)\](?:\[([^\[\]]*)\])?(?!\()/g, (all, text, label) => {
+    s = s.replace(/\[([^[\]]+)\](?:\[([^[\]]*)\])?(?!\()/g, (all, text, label) => {
       const href = refs.get(normalizeLabel(label || text));
       return href === undefined ? all : hold(`<a href="${escapeHtml(resolve(href))}">${emphasis(text)}</a>`);
     });
   }
   s = s.replace(INLINE_HTML, (tag) => hold(tag));
   s = emphasis(s);
-  while (/\u0000\d+\u0000/.test(s)) s = s.replace(/\u0000(\d+)\u0000/g, (_, n) => slots[Number(n)]);
+  while (SLOT.test(s)) s = s.replace(new RegExp(SLOT, "g"), (_, n) => slots[Number(n)]);
   return s;
 }
 

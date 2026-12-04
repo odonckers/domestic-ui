@@ -56,7 +56,10 @@ export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 export const twinPath = (path) => path.replace(/\.html$/, ".md");
 
 /** Codepoint order, so output never depends on the machine's locale. @param {string} a @param {string} b */
-export const byString = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+export const byString = (a, b) => {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+};
 
 /**
  * Relative URL from one site page to another site path, both relative to the site root.

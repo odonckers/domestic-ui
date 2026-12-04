@@ -44,7 +44,7 @@ export const codeMd = (text, prose) =>
     .join("");
 
 /** Join wrapped comment lines; a line ending in "-" was cut inside a word or name. @param {string[]} lines */
-const joinLines = (lines) => lines.reduce((out, l) => (!out ? l : out.endsWith("-") ? out + l : `${out} ${l}`), "");
+const joinLines = (lines) => lines.reduce((out, l) => (!out || out.endsWith("-") ? out + l : `${out} ${l}`), "");
 
 /**
  * @typedef {{ type: "row", attr: string, text: string[], col: number, indent: number }} Row

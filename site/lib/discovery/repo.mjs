@@ -62,7 +62,7 @@ export function createRepo(root) {
     try {
       return JSON.parse(read(path));
     } catch (error) {
-      throw new Error(`${path}: not valid JSON: ${/** @type {Error} */ (error).message}`);
+      throw new Error(`${path}: not valid JSON: ${/** @type {Error} */ (error).message}`, { cause: error });
     }
   });
   return { root, read, exists, isDir, list, dirs, walk, json };

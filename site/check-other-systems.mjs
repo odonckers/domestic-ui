@@ -22,7 +22,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { linksOf } from "./lib/other-systems.mjs";
 import { unescapeHtml } from "./lib/util.mjs";
+
+/** The report list each result kind lands in. @type {Record<string, "ok" | "failures" | "warnings">} */
+const BUCKET = { ok: "ok", failure: "failures", warning: "warnings" };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_FILE = join(HERE, "data", "other-systems.json");
@@ -112,7 +116,7 @@ export async function checkOtherSystems({ file = DEFAULT_FILE, timeoutMs = 10000
   for (const [key, system] of Object.entries(data.systems ?? {})) if (system?.home) add(system.home, null, `systems.${key}.home`);
   for (const [page, entry] of Object.entries(data.pages ?? {})) {
     for (const [key, value] of Object.entries(entry ?? {})) {
-      for (const link of value == null ? [] : Array.isArray(value) ? value : [value]) {
+      for (const link of linksOf(value)) {
         if (link?.url) add(link.url, data.systems?.[key]?.soft404Title ?? null, `${page} (${key})`);
       }
     }
@@ -133,7 +137,7 @@ export async function checkOtherSystems({ file = DEFAULT_FILE, timeoutMs = 10000
   // Report in data-file order, whatever order requests finished in.
   for (const url of urls.keys()) {
     const { kind, ...result } = /** @type {Result & { kind: string }} */ (results.get(url));
-    (kind === "ok" ? report.ok : kind === "failure" ? report.failures : report.warnings).push(result);
+    report[BUCKET[kind] ?? "warnings"].push(result);
   }
   return report;
 }

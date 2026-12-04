@@ -64,11 +64,18 @@ export function status(id) {
 
 const rows = FEATURES.map(([id, name]) => ({ name, ...status(id) }));
 
+/** The last column of the table: engines for limited rows, the baseline date otherwise. @param {{ tier: string, engines?: string[], since?: string }} r */
+function tierDetail(r) {
+  if (r.tier === "limited") return (r.engines ?? []).join(", ") || "no engine";
+  if (r.tier === "unknown") return "";
+  return r.since ?? "";
+}
+
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
   for (const r of rows) {
-    const detail = r.tier === "limited" ? r.engines.join(", ") || "no engine" : r.tier === "unknown" ? "" : r.since ?? "";
+    const detail = tierDetail(r);
     console.log(`${r.name.padEnd(36)} ${r.tier.padEnd(8)} ${detail}`);
   }
 }

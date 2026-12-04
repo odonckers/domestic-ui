@@ -289,7 +289,9 @@ export function patternPage(model, p) {
   const api = doc ? [...(doc.api ? [apiMd(doc.api, commentMd)] : []), ...(doc.apiInline.length ? [doc.apiInline.map((l) => `- ${mdCode(l)}`).join("\n")] : [])] : [];
   // The registry body is the accessibility notes; without one, the CSS header's.
   const derived = (doc?.a11y ?? []).flatMap(sentences).map(withoutUrls).filter((s) => s.split(/\s+/).length > 3 && !/[<>]/.test(s));
-  const a11y = !p.available ? "" : p.body ? rewriteRepoLinks(p.body, model) : derived.map((s) => `- ${commentMd(s)}`).join("\n");
+  const derivedMd = derived.map((s) => `- ${commentMd(s)}`).join("\n");
+  const a11yBody = p.body ? rewriteRepoLinks(p.body, model) : derivedMd;
+  const a11y = p.available ? a11yBody : "";
 
   // CSS header URLs, less those the page already links (standards, specs, the accessibility notes).
   const known = new Set([...p.standards, ...p.specs].map((s) => s.url));

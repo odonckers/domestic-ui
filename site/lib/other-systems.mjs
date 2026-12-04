@@ -28,7 +28,10 @@ const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this
  * @param {Entry | undefined} entry
  * @returns {Link[]}
  */
-export const linksOf = (entry) => (entry == null ? [] : Array.isArray(entry) ? entry : [entry]);
+export const linksOf = (entry) => {
+  const links = entry ?? [];
+  return Array.isArray(links) ? links : [links];
+};
 
 /** @param {unknown} url */
 const isHttps = (url) => {

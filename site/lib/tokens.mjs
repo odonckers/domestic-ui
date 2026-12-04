@@ -45,7 +45,8 @@ function groupFrom(comment) {
   const text = comment.split(/\n\s*\n/)[0].replace(/\s+/g, " ").replace(/^\d+\.\s*/, "").trim();
   const colon = text.match(/^([^:(]+):\s*([\s\S]*)$/);
   const paren = text.match(/^([^(]+?)\s*\(([^)]*)\)\s*\.?$/);
-  const [name, note] = colon ? [colon[1].trim(), colon[2].trim()] : paren ? [paren[1].trim(), paren[2].trim()] : [text.replace(/\.$/, ""), ""];
+  const match = colon ?? paren;
+  const [name, note] = match ? [match[1].trim(), match[2].trim()] : [text.replace(/\.$/, ""), ""];
   return { name, note, tokens: /** @type {Token[]} */ ([]) };
 }
 
