@@ -5425,7 +5425,7 @@ Children: an optional `<header>` (heading and close button) and `<footer>` (acti
 
 #### Motion
 
-Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. Browsers without these features simply open and close with no transition (the declaration without allow-discrete comes first, so an engine that rejects the keyword keeps it).
+Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. transition-behavior and `@starting-style` are Baseline in every supported engine, so there is no fallback declaration.
 
 #### Elevation
 

@@ -172,7 +172,6 @@
 }
 
 [data-alert~="info"]::before {
-  content: "i";
   content: "i" / "";
   background-color: var(--dui-color-info);
 }
@@ -183,7 +182,6 @@
 }
 
 [data-alert~="success"]::before {
-  content: "✓";
   content: "✓" / "";
   background-color: var(--dui-color-success);
 }
@@ -194,7 +192,6 @@
 }
 
 [data-alert~="warning"]::before {
-  content: "!";
   content: "!" / "";
   background-color: var(--dui-color-warning);
 }
@@ -205,7 +202,6 @@
 }
 
 [data-alert~="danger"]::before {
-  content: "×";
   content: "×" / "";
   background-color: var(--dui-color-danger);
 }

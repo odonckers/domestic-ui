@@ -6,6 +6,7 @@
       {
         "message": "Expected custom property \"%s\" to be a --dui-* token (kebab-case, \"--\" allowed for negative steps) or a documented layout property"
       }
-    ]
+    ],
+    "declaration-block-no-duplicate-properties": true
   }
 }
