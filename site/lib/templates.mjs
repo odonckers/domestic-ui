@@ -69,7 +69,34 @@ ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}
     <a class="skip-link visually-hidden" href="#main">Skip to content</a>
 
     <dui-app-shell data-app-shell class="docs-shell">
-      <header>
+      ${appBarHtml(page, link)}
+      ${renderNav(page, tree, link)}
+      <main id="main" tabindex="-1">
+        <article class="docs-content"${page.wide ? " data-wide" : ""}>
+${/role="region"/.test(body) ? `${REGIONS_NOTE}\n` : ""}${renderBreadcrumb(page, link)}
+<h1>${escapeHtml(page.heading)}</h1>
+${body}
+        </article>
+        <footer class="docs-footer">
+${renderPrevNext(page, tree, link)}
+          <p><small>domestic-ui is <a href="${BLOB_URL}LICENSE">MIT licensed</a>. <a href="${REPO_URL}">Source on GitHub</a>. <a href="${escapeHtml(page.source.href)}">${escapeHtml(page.source.label)}</a>. <a href="${link("llms.txt")}">llms.txt</a></small></p>
+        </footer>
+      </main>${toc}
+    </dui-app-shell>
+${searchDialogHtml(link)}
+  </body>
+</html>
+`;
+}
+
+/**
+ * The app bar: the Menu toggle, the site name, the section links, Search,
+ * the theme menu and GitHub.
+ * @param {Page} page
+ * @param {(target: string) => string} link
+ */
+function appBarHtml(page, link) {
+  return `<header>
         <dui-tooltip>
           <button type="button" data-button="quiet icon" aria-controls="docs-nav" aria-expanded="true" hidden>
             <svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg>
@@ -103,24 +130,7 @@ ${THEMES.map((t) => `            <option value="${t.id}">${t.title}</option>`).j
           </a>
           <span popover="hint" role="tooltip" aria-hidden="true">GitHub</span>
         </dui-tooltip>
-      </header>
-      ${renderNav(page, tree, link)}
-      <main id="main" tabindex="-1">
-        <article class="docs-content"${page.wide ? " data-wide" : ""}>
-${/role="region"/.test(body) ? `${REGIONS_NOTE}\n` : ""}${renderBreadcrumb(page, link)}
-<h1>${escapeHtml(page.heading)}</h1>
-${body}
-        </article>
-        <footer class="docs-footer">
-${renderPrevNext(page, tree, link)}
-          <p><small>domestic-ui is <a href="${BLOB_URL}LICENSE">MIT licensed</a>. <a href="${REPO_URL}">Source on GitHub</a>. <a href="${escapeHtml(page.source.href)}">${escapeHtml(page.source.label)}</a>. <a href="${link("llms.txt")}">llms.txt</a></small></p>
-        </footer>
-      </main>${toc}
-    </dui-app-shell>
-${searchDialogHtml(link)}
-  </body>
-</html>
-`;
+      </header>`;
 }
 
 /**

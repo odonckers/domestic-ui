@@ -51,6 +51,112 @@ function groupFrom(comment) {
 
 
 /**
+ * @typedef {object} ScanState  where the reader is in a token file
+ * @property {TokenGroup[]} groups
+ * @property {Map<string, Token>} byName  tokens declared on :root so far
+ * @property {TokenGroup | null} group    the group a new token joins
+ * @property {string[]} stack     open blocks: at-rule preludes and selectors, outermost first
+ * @property {string} pending     a top-level comment, waiting for its rule
+ * @property {string} describe    a comment directly above the next declaration
+ * @property {boolean} afterDecl  the previous line was a declaration
+ * @property {boolean} blank      the previous line was blank or opened a block
+ * @property {string} selector    the start of a selector list split over lines
+ *
+ * @typedef {{ file: string, title: string, purposes: Map<string, string> }} FileInfo
+ */
+
+/** Start a group from its section comment. @param {ScanState} st @param {string} comment */
+function startGroup(st, comment) {
+  st.group = groupFrom(comment);
+  st.groups.push(st.group);
+}
+
+/**
+ * One declaration: a new token when it is on :root itself, else a
+ * condition of the token it overrides (an at-rule, or a selector other
+ * than :root).
+ * @param {ScanState} st
+ * @param {RegExpMatchArray} decl name, value and trailing comment
+ * @param {FileInfo} info
+ */
+function addDeclaration(st, decl, info) {
+  const [, name, value, trailing] = decl;
+  const description = (trailing ? trailing.replace(/\s+/g, " ").trim() : st.describe).trim();
+  const conditional = st.stack.filter((s) => s.startsWith("@"));
+  const rule = st.stack.filter((s) => !s.startsWith("@")).pop() ?? "";
+  const known = st.byName.get(name);
+  if (conditional.length || !/:root\b/.test(rule)) {
+    const condition = [...conditional, ...(/:root\b/.test(rule) ? [] : [rule])].join(" ");
+    if (known) known.conditions.push({ condition, value, light: "", dark: "" });
+  } else if (!known) {
+    if (!st.group) startGroup(st, info.title);
+    const token = { name, value, light: "", dark: "", description, purpose: info.purposes.get(name) ?? "", conditions: [], file: info.file };
+    st.byName.set(name, token);
+    /** @type {TokenGroup} */ (st.group).tokens.push(token);
+  }
+}
+
+/**
+ * Read a token file's lines (after its header) into groups: a section
+ * comment at the top level or first in a block starts a group; a comment
+ * right above a declaration describes it.
+ * @param {string[]} lines
+ * @param {FileInfo} info
+ * @returns {TokenGroup[]}
+ */
+function readGroups(lines, info) {
+  /** @type {ScanState} */
+  const st = { groups: [], byName: new Map(), group: null, stack: [], pending: "", describe: "", afterDecl: false, blank: true, selector: "" };
+  for (let i = 0; i < lines.length; i++) {
+    let trimmed = lines[i].trim();
+    if (!trimmed) {
+      st.blank = true;
+      st.afterDecl = false;
+      st.describe = "";
+      continue;
+    }
+    if (trimmed.startsWith("/*")) {
+      let body = trimmed;
+      while (!body.includes("*/") && i + 1 < lines.length) body += `\n${lines[++i]}`;
+      const text = stripDecoration(body.replace(/^\/\*/, "").replace(/\*\/[\s\S]*$/, ""));
+      if (!st.stack.length) st.pending = text;
+      else if (st.blank && !st.afterDecl && !st.describe) startGroup(st, text);
+      else st.describe = st.describe ? `${st.describe} ${text}` : text;
+      st.blank = false;
+      continue;
+    }
+    if (!trimmed.startsWith("--") && trimmed.endsWith(",")) {
+      st.selector += `${trimmed} `;
+      continue;
+    }
+    if (trimmed.endsWith("{")) {
+      const prelude = `${st.selector}${trimmed.slice(0, -1)}`.trim();
+      st.selector = "";
+      if (!st.stack.length && st.pending && !prelude.startsWith("@")) startGroup(st, st.pending);
+      st.pending = "";
+      st.stack.push(prelude);
+      st.blank = true;
+      st.afterDecl = false;
+      continue;
+    }
+    if (trimmed.startsWith("}")) {
+      st.stack.pop();
+      st.blank = false;
+      st.afterDecl = false;
+      continue;
+    }
+    // A declaration, continued over lines until ";".
+    while (/^--[\w-]+\s*:/.test(trimmed) && !/;\s*(?:\/\*[\s\S]*\*\/)?$/.test(trimmed) && i + 1 < lines.length) trimmed += ` ${lines[++i].trim()}`;
+    const decl = trimmed.match(/^(--[\w-]+)\s*:\s*([\s\S]+?)\s*;\s*(?:\/\*([\s\S]*?)\*\/)?$/);
+    if (decl) addDeclaration(st, decl, info);
+    st.afterDecl = Boolean(decl);
+    st.describe = "";
+    st.blank = false;
+  }
+  return st.groups;
+}
+
+/**
  * Parse one token file. Values are not resolved yet (see resolveTokens()).
  * @param {string} css
  * @param {string} path repo path
@@ -60,96 +166,14 @@ function groupFrom(comment) {
 export function parseTokenFile(css, path, purposes = new Map()) {
   const slug = path.replace(/^.*\//, "").replace(/\.css$/, "");
   const header = css.match(/^\s*\/\*([\s\S]*?)\*\//);
-  const headerText = header ? stripDecoration(header[1]) : "";
-  const [first = "", ...rest] = headerText.split(/\n\s*\n/);
+  const [first = "", ...rest] = (header ? stripDecoration(header[1]) : "").split(/\n\s*\n/);
+  // The header's first paragraph is the title, with the tier in parentheses: "Semantic tokens (public theming API)."
   const head = first.replace(/\s+/g, " ").trim().match(/^(.*?)\s*(?:\(([^)]*)\))?\.?$/);
   const title = head?.[1] || `${capitalize(slug)} tokens`;
   const tier = head?.[2] ?? "";
 
-  /** @type {TokenGroup[]} */
-  const groups = [];
-  /** @type {Map<string, Token>} */
-  const byName = new Map();
-  /** @type {TokenGroup | null} */
-  let group = null;
-  /** Open blocks: at-rule preludes and selectors. @type {string[]} */
-  const stack = [];
-  let pending = ""; // a top-level comment, waiting for its rule
-  let describe = ""; // a comment directly above the next declaration
-  let afterDecl = false; // the previous line was a declaration
-  let blank = true; // the previous line was blank or opened a block
-  let selector = ""; // the start of a selector list split over lines
   const lines = (header ? css.slice(header[0].length) : css).split("\n");
-
-  for (let i = 0; i < lines.length; i++) {
-    let trimmed = lines[i].trim();
-    if (!trimmed) {
-      blank = true;
-      afterDecl = false;
-      describe = "";
-      continue;
-    }
-    if (trimmed.startsWith("/*")) {
-      let body = trimmed;
-      while (!body.includes("*/") && i + 1 < lines.length) body += `\n${lines[++i]}`;
-      const text = stripDecoration(body.replace(/^\/\*/, "").replace(/\*\/[\s\S]*$/, ""));
-      if (!stack.length) pending = text;
-      else if (blank && !afterDecl && !describe) {
-        group = groupFrom(text);
-        groups.push(group);
-      } else describe = describe ? `${describe} ${text}` : text;
-      blank = false;
-      continue;
-    }
-    if (!trimmed.startsWith("--") && trimmed.endsWith(",")) {
-      selector += `${trimmed} `;
-      continue;
-    }
-    if (trimmed.endsWith("{")) {
-      const prelude = `${selector}${trimmed.slice(0, -1)}`.trim();
-      selector = "";
-      if (!stack.length && pending && !prelude.startsWith("@")) {
-        group = groupFrom(pending);
-        groups.push(group);
-      }
-      pending = "";
-      stack.push(prelude);
-      blank = true;
-      afterDecl = false;
-      continue;
-    }
-    if (trimmed.startsWith("}")) {
-      stack.pop();
-      blank = false;
-      afterDecl = false;
-      continue;
-    }
-    // A declaration, continued over lines until ";".
-    while (/^--[\w-]+\s*:/.test(trimmed) && !/;\s*(?:\/\*[\s\S]*\*\/)?$/.test(trimmed) && i + 1 < lines.length) trimmed += ` ${lines[++i].trim()}`;
-    const decl = trimmed.match(/^(--[\w-]+)\s*:\s*([\s\S]+?)\s*;\s*(?:\/\*([\s\S]*?)\*\/)?$/);
-    if (decl) {
-      const [, name, value, trailing] = decl;
-      const description = (trailing ? trailing.replace(/\s+/g, " ").trim() : describe).trim();
-      const conditional = stack.filter((s) => s.startsWith("@"));
-      const rule = stack.filter((s) => !s.startsWith("@")).pop() ?? "";
-      const known = byName.get(name);
-      if (conditional.length || !/:root\b/.test(rule)) {
-        const condition = [...conditional, ...(/:root\b/.test(rule) ? [] : [rule])].join(" ");
-        if (known) known.conditions.push({ condition, value, light: "", dark: "" });
-      } else if (!known) {
-        if (!group) {
-          group = groupFrom(title);
-          groups.push(group);
-        }
-        const token = { name, value, light: "", dark: "", description, purpose: purposes.get(name) ?? "", conditions: [], file: path };
-        byName.set(name, token);
-        group.tokens.push(token);
-      }
-      afterDecl = true;
-    } else afterDecl = false;
-    describe = "";
-    blank = false;
-  }
+  const groups = readGroups(lines, { file: path, title, purposes });
   return {
     path,
     slug,

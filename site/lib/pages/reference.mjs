@@ -161,6 +161,61 @@ function keyboardMd(p) {
 }
 
 /**
+ * A component's Attributes (or API) section: the index row's cell as
+ * written, the CSS header's API block as tables, the inline API lines, the
+ * base files, then the notes that Accessibility does not repeat.
+ * @param {Model} model
+ * @param {Component} c
+ */
+function componentApiMd(model, c) {
+  const api = [];
+  if (c.group === "base") api.push("None: write semantic HTML.");
+  if (c.indexApi) api.push(c.indexApi);
+  if (c.api) api.push(apiMd(c.api, commentMd));
+  if (c.apiInline.length) api.push(c.apiInline.map((line) => `- ${mdCode(line)}`).join("\n"));
+  if (c.files.length) {
+    const rows = c.files.map((f) => `| [${mdCode(f.path)}](${BLOB_URL}${f.path}) | ${escapeMdCell(commentMd(f.summary)) || "–"} |`);
+    api.push(`| File | Covers |\n| --- | --- |\n${rows.join("\n")}`);
+  }
+  if (c.notesFromOverride) return [...api, ...(c.notes.length ? [c.notes.map((n) => `- ${rewriteRepoLinks(n, model)}`).join("\n")] : [])].join("\n\n");
+  const a11ySentences = new Set(sentences(c.a11yFromOverride ? "" : c.a11y));
+  const kept = (/** @type {string} */ s) => !a11ySentences.has(s) && !(c.group === "layouts" && s === STALE_LAYOUT_NOTE);
+  const notes = c.notes
+    .map((n) => withoutUrls(sentences(n).filter(kept).join(" ")))
+    .filter((n) => /\w/.test(n))
+    .map(commentMd);
+  return [...api, ...notes].join("\n\n");
+}
+
+/**
+ * A component's Accessibility section: the override's text, else the
+ * header comment's sentences as a list.
+ * @param {Model} model
+ * @param {Component} c
+ */
+function componentA11yMd(model, c) {
+  if (!c.ownCss) return `- Styled by the base layer; see [Base elements](site:${model.base.sitePath}).`;
+  if (c.a11yFromOverride) return rewriteRepoLinks(c.a11y, model);
+  return sentences(c.a11y)
+    .map((s) => withoutUrls(s))
+    .filter((s) => /\w/.test(s))
+    .map((s) => `- ${commentMd(s)}`)
+    .join("\n");
+}
+
+/**
+ * The file "Edit this page" opens: the override, else the CSS file (the
+ * first base file for Base elements; the index README for a row with no
+ * CSS of its own).
+ * @param {Component} c
+ */
+function editPath(c) {
+  if (c.overridePath) return c.overridePath;
+  if (c.group === "base") return c.files[0]?.path ?? "css/base/document.css";
+  return c.ownCss ? c.cssPath : (c.indexPath ?? c.cssPath);
+}
+
+/**
  * @param {Model} model
  * @param {Component} c
  * @returns {Page}
@@ -173,39 +228,8 @@ export function componentPage(model, c) {
   const diagram = c.group === "base" ? undefined : diagramName(c.sitePath);
   blocks.push(...leadDiagram(model, diagram));
 
-  // Attributes: the index row's cell as written, then the CSS header's API block as tables.
   const isClass = c.group === "layouts" || c.group === "utilities";
-  const api = [];
-  if (c.group === "base") api.push("None: write semantic HTML.");
-  if (c.indexApi) api.push(c.indexApi);
-  if (c.api) api.push(apiMd(c.api, commentMd));
-  if (c.apiInline.length) api.push(c.apiInline.map((line) => `- ${mdCode(line)}`).join("\n"));
-  if (c.files.length) {
-    const rows = c.files.map((f) => `| [${mdCode(f.path)}](${BLOB_URL}${f.path}) | ${escapeMdCell(commentMd(f.summary)) || "–"} |`);
-    api.push(`| File | Covers |\n| --- | --- |\n${rows.join("\n")}`);
-  }
-  // Notes: comment prose that is not repeated under Accessibility.
-  const a11ySentences = new Set(sentences(c.a11yFromOverride ? "" : c.a11y));
-  const notes = c.notesFromOverride
-    ? c.notes.length
-      ? [c.notes.map((n) => `- ${rewriteRepoLinks(n, model)}`).join("\n")]
-      : []
-    : c.notes
-        .map((n) => withoutUrls(sentences(n).filter((s) => !a11ySentences.has(s) && !(c.group === "layouts" && s === STALE_LAYOUT_NOTE)).join(" ")))
-        .filter((n) => /\w/.test(n))
-        .map(commentMd);
-
   const cssLink = `[\`${c.cssPath}\`](${BLOB_URL}${c.cssPath})`;
-  const a11y = !c.ownCss
-    ? `- Styled by the base layer; see [Base elements](site:${model.base.sitePath}).`
-    : c.a11yFromOverride
-      ? rewriteRepoLinks(c.a11y, model)
-      : sentences(c.a11y)
-          .map((s) => withoutUrls(s))
-          .filter((s) => /\w/.test(s))
-          .map((s) => `- ${commentMd(s)}`)
-          .join("\n");
-
   const level = parentOf(model, c);
   const sources = [c.group === "base" ? `[\`css/base/\`](${REPO_URL}/tree/main/css/base)` : `${cssLink}${c.ownCss ? "" : " (base layer; no CSS file of its own)"}`];
   for (const src of new Set(c.snippets.map((s) => s.source))) sources.push(`[\`${src}\`](${BLOB_URL}${src})`);
@@ -220,12 +244,12 @@ export function componentPage(model, c) {
     ...referenceBlocks({
       live: liveExampleBlocks(model, c.snippets, c.usedIn),
       apiTitle: isClass ? "API" : "Attributes",
-      api: [...api, ...notes].join("\n\n"),
+      api: componentApiMd(model, c),
       // In llms-full.txt these bullets appear once, with all the others, on the level index.
       choices: c.indexPath ? c.choices.map((x) => rewriteRepoLinks(x, model)) : [],
       labelled: c.blocks,
       keyboard: c.keyboard.length ? keyboardTable(c.keyboard, false) : "",
-      a11y,
+      a11y: componentA11yMd(model, c),
       specs: c.specs.length ? specListMd(c.specs) : "",
       seeAlso,
     }),
@@ -238,7 +262,7 @@ export function componentPage(model, c) {
     title: c.title,
     heading: c.title,
     description: plainMd(summaryMd(c)),
-    source: edit(c.overridePath ?? (c.group === "base" ? (c.files[0]?.path ?? "css/base/document.css") : c.ownCss ? c.cssPath : (c.indexPath ?? c.cssPath))),
+    source: edit(editPath(c)),
     blocks,
     snippets: c.snippets,
     diagram,
