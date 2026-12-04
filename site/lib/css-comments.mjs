@@ -32,7 +32,7 @@
  *
  *   https://…                       every URL = a spec link
  */
-import { firstSentence } from "./util.mjs";
+import { firstSentence, capitalize } from "./util.mjs";
 
 /**
  * @typedef {object} HeaderDoc
@@ -127,7 +127,7 @@ export function parseHeader(text, others = []) {
     else if (/^Specs:?(?:\s|$)/.test(head)) continue; // its URLs are collected below
     else if (/^Accessibility:?(?:\s|$)/.test(head)) {
       const text = lines.map((l) => l.trim()).join(" ").replace(/^Accessibility:?\s*/, "").trim();
-      a11y.push(...sentences(text.charAt(0).toUpperCase() + text.slice(1)));
+      a11y.push(...sentences(capitalize(text)));
     }
     else if (block && lines.length > 1 && lines.slice(1).every((l) => !l.trim() || /^\s/.test(l))) blocks.push({ label: block[1], text: dedent(lines.slice(1)).text });
     else if (inlineBlock && lines[0] !== label) blocks.push({ label: inlineBlock[1], text: [inlineBlock[2], ...lines.slice(1)].join("\n") });
@@ -222,7 +222,7 @@ export function specName(url) {
     return segment.includes("_") ? `${name} ${segment.replace(/_+/g, " ")}` : `${name} \`${segment}\``;
   }
   const words = segment.replace(/[-_]+/g, " ");
-  return `${name} ${host === "WCAG" ? words.charAt(0).toUpperCase() + words.slice(1) : words}`;
+  return `${name} ${host === "WCAG" ? capitalize(words) : words}`;
 }
 
 /** The declared layer order in css/domestic.css. @param {string} css */

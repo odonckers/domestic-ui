@@ -23,10 +23,11 @@
  * One network request, to this site's own search-index.json, on first search.
  */
 
-const THEME_KEY = "dui-docs-theme";
 const themeMenu = document.querySelector("[data-docs-theme]");
 const themeSelect = document.getElementById("docs-theme-select");
 if (themeMenu instanceof HTMLElement && themeSelect instanceof HTMLSelectElement) {
+  // The localStorage key, written by the build (site/lib/util.mjs THEME_KEY) so the head restore script and this menu share it.
+  const themeKey = themeMenu.dataset.docsTheme ?? "";
   const known = [...themeSelect.options].map((o) => o.value);
   const current = document.documentElement.getAttribute("data-theme") ?? "";
   themeSelect.value = known.includes(current) ? current : "";
@@ -36,8 +37,8 @@ if (themeMenu instanceof HTMLElement && themeSelect instanceof HTMLSelectElement
     if (theme) document.documentElement.setAttribute("data-theme", theme);
     else document.documentElement.removeAttribute("data-theme");
     try {
-      if (theme) localStorage.setItem(THEME_KEY, theme);
-      else localStorage.removeItem(THEME_KEY);
+      if (theme) localStorage.setItem(themeKey, theme);
+      else localStorage.removeItem(themeKey);
     } catch {
       // Storage blocked: the choice lasts for this page only.
     }
