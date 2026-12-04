@@ -7,7 +7,7 @@ domestic-ui has no React, Vue or Svelte package, and it does not need one. Every
 ## The pattern
 
 1. **Write the markup first.** Copy it from the docs (every example comes from [`examples/`](https://github.com/odonckers/domestic-ui/tree/main/examples)) as plain HTML. It renders correctly with no script.
-2. **Load the stylesheet once.** Link or import [`css/domestic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/domestic.css). Bundlers keep its [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer), so your own CSS, if you write any, wins without a specificity fight.
+2. **Load the stylesheet once.** Link or import [`css/domestic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/domestic.css). Bundlers keep its [cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer), so your own CSS, if you write any, wins with no specificity tricks.
 3. **Import the web components you use.** Each `dui-*` element is a [custom element](https://html.spec.whatwg.org/multipage/custom-elements.html) in light DOM, so the framework renders its children like any other markup and the element upgrades it in place.
 4. **Bind state to attributes and text.** The framework decides *what* is true (which order is selected, whether the table is compact). The markup says it the standard way: `aria-current="page"`, `hidden`, `data-density="compact"`, a `role="status"` message.
 
@@ -30,10 +30,10 @@ The source of each view in each app is listed under [Views](site:demos.html#view
 
 ## What the framework should not do
 
-- **Restyle.** No component library wrapper, no class soup, no inline styles beyond setting a documented custom property such as `--stack-gap`. Theme through the [tokens](site:tokens/index.html).
+- **Restyle.** No component library wrapper, no long strings of utility classes, no inline styles beyond setting a documented custom property such as `--stack-gap`. Theme through the [tokens](site:tokens/index.html).
 - **Replace a native element.** Keep `<button>`, `<a href>`, `<form>`, `<dialog>`, `<details>` and `<table>`, so focus, keyboard and form behavior come from the browser.
 - **Fight the web components.** `<dui-table>` sorts and selects rows in place, so the framework keeps every row rendered and hides filtered rows with `hidden` instead of removing them. Our choice: hiding over removing, because it keeps the row nodes the web component already enhanced.
-- **Break forms without script.** Give forms a real `method` and `action`. The framework's submit handler improves them; it does not make them work.
+- **Break forms without script.** Give forms a real `method` and `action`. The framework's submit handler improves them. It does not make them work.
 
 ## Why this matters
 
