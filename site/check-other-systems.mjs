@@ -48,6 +48,12 @@ export const titleOf = (html) => {
   return m ? unescapeHtml(m[1]).replace(/\s+/g, " ").trim() : null;
 };
 
+/** @param {Error & { cause?: { code?: string, message?: string } }} err @param {number} timeoutMs */
+function describeError(err, timeoutMs) {
+  if (err.name === "TimeoutError" || err.name === "AbortError") return `timeout after ${timeoutMs} ms`;
+  return `network error: ${err.cause?.code ?? err.cause?.message ?? err.message}`;
+}
+
 /**
  * One request; on timeout or network error, one retry.
  * @param {string} url
@@ -65,18 +71,39 @@ async function request(url, method, timeoutMs, readBody) {
       if (!readBody) await res.body?.cancel();
       return { status: res.status, body };
     } catch (e) {
-      const err = /** @type {Error & { cause?: { code?: string, message?: string } }} */ (e);
-      error = err.name === "TimeoutError" || err.name === "AbortError" ? `timeout after ${timeoutMs} ms` : `network error: ${err.cause?.code ?? err.cause?.message ?? err.message}`;
+      error = describeError(/** @type {Error & { cause?: { code?: string, message?: string } }} */ (e), timeoutMs);
     }
   }
   return { error };
+}
+
+/** @typedef {{ kind: "ok" | "failure" | "warning", status: number | null, reason: string }} Verdict */
+
+/**
+ * The verdict for a final HTTP status, per the table above.
+ * @param {number} status
+ * @param {string} body the response body, "" unless it was read
+ * @param {string | null} soft404Title
+ * @returns {Verdict}
+ */
+function verdictFor(status, body, soft404Title) {
+  if (status >= 200 && status < 300) {
+    if (soft404Title && titleOf(body) === soft404Title) return { kind: "failure", status, reason: `soft 404: <title> is "${soft404Title}"` };
+    return { kind: "ok", status, reason: "" };
+  }
+  if (status === 403) return { kind: "warning", status, reason: "forbidden (may be a bot wall)" };
+  if (status === 429) return { kind: "warning", status, reason: "rate limited" };
+  if (status >= 500) return { kind: "warning", status, reason: "server error" };
+  if (status === 404 || status === 410) return { kind: "failure", status, reason: "not found" };
+  if (status >= 400) return { kind: "failure", status, reason: "client error" };
+  return { kind: "warning", status, reason: "unexpected status" };
 }
 
 /**
  * Check one URL against the rules above.
  * @param {string} url
  * @param {{ soft404Title: string | null, timeoutMs: number }} options
- * @returns {Promise<{ kind: "ok" | "failure" | "warning", status: number | null, reason: string }>}
+ * @returns {Promise<Verdict>}
  */
 export async function checkUrl(url, { soft404Title, timeoutMs }) {
   let res;
@@ -87,44 +114,43 @@ export async function checkUrl(url, { soft404Title, timeoutMs }) {
     if ("status" in res && res.status >= 400 && res.status !== 404 && res.status !== 410) res = await request(url, "GET", timeoutMs, false);
   }
   if ("error" in res) return { kind: "warning", status: null, reason: res.error };
-  const { status } = res;
-  if (status >= 200 && status < 300) {
-    if (soft404Title && titleOf(res.body) === soft404Title) return { kind: "failure", status, reason: `soft 404: <title> is "${soft404Title}"` };
-    return { kind: "ok", status, reason: "" };
+  return verdictFor(res.status, res.body, soft404Title);
+}
+
+/** @typedef {Map<string, { soft404Title: string | null, usedBy: string[] }>} UrlMap */
+
+/** @param {UrlMap} urls @param {string} url @param {string | null} soft404Title @param {string} usedBy */
+function addUrl(urls, url, soft404Title, usedBy) {
+  const entry = urls.get(url) ?? { soft404Title: null, usedBy: [] };
+  entry.soft404Title ??= soft404Title;
+  entry.usedBy.push(usedBy);
+  urls.set(url, entry);
+}
+
+/** The title a system's missing pages answer with, if any. @param {any} data @param {string} system @returns {string | null} */
+const soft404Of = (data, system) => data.systems?.[system]?.soft404Title ?? null;
+
+/** Every unique URL in the data file with the pages that use it. @param {any} data @returns {UrlMap} */
+function collectUrls(data) {
+  /** @type {UrlMap} */
+  const urls = new Map();
+  for (const [key, system] of Object.entries(data.systems ?? {})) if (system?.home) addUrl(urls, system.home, null, `systems.${key}.home`);
+  for (const [page, entry] of Object.entries(data.pages ?? {})) {
+    for (const [key, value] of Object.entries(entry ?? {})) {
+      for (const link of linksOf(value).filter((l) => l?.url)) addUrl(urls, link.url, soft404Of(data, key), `${page} (${key})`);
+    }
   }
-  if (status === 403 || status === 429) return { kind: "warning", status, reason: status === 403 ? "forbidden (may be a bot wall)" : "rate limited" };
-  if (status >= 500) return { kind: "warning", status, reason: "server error" };
-  if (status >= 400) return { kind: "failure", status, reason: status === 404 || status === 410 ? "not found" : "client error" };
-  return { kind: "warning", status, reason: "unexpected status" };
+  return urls;
 }
 
 /**
- * Check every unique URL in the data file.
- * @param {{ file?: string, timeoutMs?: number, concurrency?: number }} [options]
- * @returns {Promise<Report>}
+ * Check every URL with `concurrency` workers.
+ * @param {UrlMap} urls
+ * @param {number} timeoutMs
+ * @param {number} concurrency
  */
-export async function checkOtherSystems({ file = DEFAULT_FILE, timeoutMs = 10000, concurrency = 4 } = {}) {
-  const data = JSON.parse(readFileSync(file, "utf8"));
-  /** @type {Map<string, { soft404Title: string | null, usedBy: string[] }>} */
-  const urls = new Map();
-  const add = (/** @type {string} */ url, /** @type {string | null} */ soft404Title, /** @type {string} */ usedBy) => {
-    const entry = urls.get(url) ?? { soft404Title: null, usedBy: [] };
-    entry.soft404Title ??= soft404Title;
-    entry.usedBy.push(usedBy);
-    urls.set(url, entry);
-  };
-  for (const [key, system] of Object.entries(data.systems ?? {})) if (system?.home) add(system.home, null, `systems.${key}.home`);
-  for (const [page, entry] of Object.entries(data.pages ?? {})) {
-    for (const [key, value] of Object.entries(entry ?? {})) {
-      for (const link of linksOf(value)) {
-        if (link?.url) add(link.url, data.systems?.[key]?.soft404Title ?? null, `${page} (${key})`);
-      }
-    }
-  }
-
+async function checkAll(urls, timeoutMs, concurrency) {
   const queue = [...urls.entries()];
-  /** @type {Report} */
-  const report = { failures: [], warnings: [], ok: [] };
   /** @type {Map<string, Result & { kind: string }>} */
   const results = new Map();
   const worker = async () => {
@@ -134,6 +160,19 @@ export async function checkOtherSystems({ file = DEFAULT_FILE, timeoutMs = 10000
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
+  return results;
+}
+
+/**
+ * Check every unique URL in the data file.
+ * @param {{ file?: string, timeoutMs?: number, concurrency?: number }} [options]
+ * @returns {Promise<Report>}
+ */
+export async function checkOtherSystems({ file = DEFAULT_FILE, timeoutMs = 10000, concurrency = 4 } = {}) {
+  const urls = collectUrls(JSON.parse(readFileSync(file, "utf8")));
+  const results = await checkAll(urls, timeoutMs, concurrency);
+  /** @type {Report} */
+  const report = { failures: [], warnings: [], ok: [] };
   // Report in data-file order, whatever order requests finished in.
   for (const url of urls.keys()) {
     const { kind, ...result } = /** @type {Result & { kind: string }} */ (results.get(url));

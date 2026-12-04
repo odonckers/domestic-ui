@@ -25,18 +25,7 @@ const DEMO_VIEWS_PATH = "site/data/demo-views.json";
 export function loadDemoViews(repo) {
   if (!repo.exists(DEMO_VIEWS_PATH)) return null;
   const data = /** @type {DemoViews} */ (repo.json(DEMO_VIEWS_PATH));
-  const problems = [];
-  if (!Array.isArray(data.apps) || !data.apps.length) problems.push("apps: a non-empty list is required");
-  if (!Array.isArray(data.views) || !data.views.length) problems.push("views: a non-empty list is required");
-  for (const v of data.views ?? []) {
-    for (const key of /** @type {const} */ (["id", "title", "description"])) if (typeof v[key] !== "string" || !v[key]) problems.push(`views["${v.id}"].${key}: a string is required`);
-    if (!Array.isArray(v.pages)) problems.push(`views["${v.id}"].pages: a list is required`);
-    for (const app of data.apps ?? []) {
-      const path = v.paths?.[app.id];
-      if (!path) problems.push(`views["${v.id}"].paths.${app.id}: missing`);
-      else if (!repo.exists(path)) problems.push(`views["${v.id}"].paths.${app.id}: ${path} does not exist`);
-    }
-  }
+  const problems = demoViewProblems(repo, data);
   if (problems.length) throw new Error(`${DEMO_VIEWS_PATH} is invalid:\n  ${problems.join("\n  ")}`);
   // GitHub links a directory with /tree/ and a file with /blob/.
   const url = (/** @type {string} */ path) => `${REPO_URL}/${repo.isDir(path) ? "tree" : "blob"}/main/${path}`;
@@ -51,6 +40,32 @@ export function loadDemoViews(repo) {
       };
     }),
   };
+}
+
+/** @param {DemoViews["views"][number]} v @returns {string[]} */
+function viewShapeProblems(v) {
+  const problems = [];
+  for (const key of /** @type {const} */ (["id", "title", "description"])) if (typeof v[key] !== "string" || !v[key]) problems.push(`views["${v.id}"].${key}: a string is required`);
+  if (!Array.isArray(v.pages)) problems.push(`views["${v.id}"].pages: a list is required`);
+  return problems;
+}
+
+/** Every app has an existing source path in every view. @param {Repo} repo @param {DemoViews["views"][number]} v @param {DemoViews["apps"]} apps @returns {string[]} */
+function viewPathProblems(repo, v, apps) {
+  return apps.flatMap((app) => {
+    const path = v.paths?.[app.id];
+    if (!path) return [`views["${v.id}"].paths.${app.id}: missing`];
+    return repo.exists(path) ? [] : [`views["${v.id}"].paths.${app.id}: ${path} does not exist`];
+  });
+}
+
+/** @param {Repo} repo @param {DemoViews} data @returns {string[]} */
+function demoViewProblems(repo, data) {
+  const problems = [];
+  if (!Array.isArray(data.apps) || !data.apps.length) problems.push("apps: a non-empty list is required");
+  if (!Array.isArray(data.views) || !data.views.length) problems.push("views: a non-empty list is required");
+  for (const v of data.views ?? []) problems.push(...viewShapeProblems(v), ...viewPathProblems(repo, v, data.apps ?? []));
+  return problems;
 }
 
 /**

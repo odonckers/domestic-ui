@@ -22,6 +22,7 @@ import { edit, md } from "./page.mjs";
  * @typedef {import("./page.mjs").HtmlContext} HtmlContext
  * @typedef {import("./page.mjs").Block} Block
  * @typedef {import("./page.mjs").Page} Page
+ * @typedef {import("../css-comments.mjs").HeaderDoc} HeaderDoc
  */
 
 /**
@@ -215,6 +216,25 @@ function editPath(c) {
   return c.ownCss ? c.cssPath : (c.indexPath ?? c.cssPath);
 }
 
+/** The "Source:" line: the CSS file or folder, then each example page. @param {Component} c */
+function componentSources(c) {
+  const cssLink = `[\`${c.cssPath}\`](${BLOB_URL}${c.cssPath})`;
+  const css = c.group === "base" ? `[\`css/base/\`](${REPO_URL}/tree/main/css/base)` : `${cssLink}${c.ownCss ? "" : " (base layer; no CSS file of its own)"}`;
+  return [css, ...[...new Set(c.snippets.map((s) => s.source))].map((src) => `[\`${src}\`](${BLOB_URL}${src})`)];
+}
+
+/** @param {Model} model @param {Component} c */
+function componentSeeAlso(model, c) {
+  const level = parentOf(model, c);
+  return [
+    ...(level ? [`[${level.title}](site:${level.path})`] : []),
+    ...(c.group === "base" ? [] : [`[Component API convention](site:${CONVENTION_LINK})`]),
+    `[Accessibility baseline](site:${principleLink(model, "accessibility-baseline-wcag-22-aa")})`,
+    `Source: ${componentSources(c).join(", ")}`,
+    ...demosLine(model, c.sitePath),
+  ];
+}
+
 /**
  * @param {Model} model
  * @param {Component} c
@@ -229,17 +249,7 @@ export function componentPage(model, c) {
   blocks.push(...leadDiagram(model, diagram));
 
   const isClass = c.group === "layouts" || c.group === "utilities";
-  const cssLink = `[\`${c.cssPath}\`](${BLOB_URL}${c.cssPath})`;
-  const level = parentOf(model, c);
-  const sources = [c.group === "base" ? `[\`css/base/\`](${REPO_URL}/tree/main/css/base)` : `${cssLink}${c.ownCss ? "" : " (base layer; no CSS file of its own)"}`];
-  for (const src of new Set(c.snippets.map((s) => s.source))) sources.push(`[\`${src}\`](${BLOB_URL}${src})`);
-  const seeAlso = [
-    ...(level ? [`[${level.title}](site:${level.path})`] : []),
-    ...(c.group === "base" ? [] : [`[Component API convention](site:${CONVENTION_LINK})`]),
-    `[Accessibility baseline](site:${principleLink(model, "accessibility-baseline-wcag-22-aa")})`,
-    `Source: ${sources.join(", ")}`,
-    ...demosLine(model, c.sitePath),
-  ];
+  const seeAlso = componentSeeAlso(model, c);
   blocks.push(
     ...referenceBlocks({
       live: liveExampleBlocks(model, c.snippets, c.usedIn),
@@ -269,6 +279,28 @@ export function componentPage(model, c) {
   };
 }
 
+/** The CSS header's API block as tables, then its inline API lines. @param {HeaderDoc | null} doc */
+function patternApiMd(doc) {
+  if (!doc) return "";
+  const parts = [...(doc.api ? [apiMd(doc.api, commentMd)] : []), ...(doc.apiInline.length ? [doc.apiInline.map((l) => `- ${mdCode(l)}`).join("\n")] : [])];
+  return parts.join("\n\n");
+}
+
+/** The registry body is the accessibility notes; without one, the CSS header's. @param {Model} model @param {Pattern} p @param {HeaderDoc | null} doc */
+function patternA11yMd(model, p, doc) {
+  if (!p.available) return "";
+  if (p.body) return rewriteRepoLinks(p.body, model);
+  const derived = (doc?.a11y ?? []).flatMap(sentences).map(withoutUrls).filter((s) => s.split(/\s+/).length > 3 && !/[<>]/.test(s));
+  return derived.map((s) => `- ${commentMd(s)}`).join("\n");
+}
+
+/** Standards, specs, then CSS header URLs the page does not already link. @param {Pattern} p @param {HeaderDoc | null} doc */
+function patternSpecs(p, doc) {
+  const known = new Set([...p.standards, ...p.specs].map((s) => s.url));
+  const fromCss = (doc?.urls ?? []).filter((u) => !known.has(u) && !p.body.includes(`(${u})`)).map((url) => ({ label: specName(url), url }));
+  return [...p.standards, ...p.specs, ...fromCss];
+}
+
 /**
  * A pattern page. Until an example page or CSS file exists it shows only
  * the summary, the standard (or Our choice line) and when it is planned.
@@ -286,18 +318,7 @@ export function patternPage(model, p) {
   blocks.push(...leadDiagram(model, diagram));
 
   const doc = p.available ? p.doc : null;
-  const api = doc ? [...(doc.api ? [apiMd(doc.api, commentMd)] : []), ...(doc.apiInline.length ? [doc.apiInline.map((l) => `- ${mdCode(l)}`).join("\n")] : [])] : [];
-  // The registry body is the accessibility notes; without one, the CSS header's.
-  const derived = (doc?.a11y ?? []).flatMap(sentences).map(withoutUrls).filter((s) => s.split(/\s+/).length > 3 && !/[<>]/.test(s));
-  const derivedMd = derived.map((s) => `- ${commentMd(s)}`).join("\n");
-  const a11yBody = p.body ? rewriteRepoLinks(p.body, model) : derivedMd;
-  const a11y = p.available ? a11yBody : "";
-
-  // CSS header URLs, less those the page already links (standards, specs, the accessibility notes).
-  const known = new Set([...p.standards, ...p.specs].map((s) => s.url));
-  const fromCss = (doc?.urls ?? []).filter((u) => !known.has(u) && !p.body.includes(`(${u})`)).map((url) => ({ label: specName(url), url }));
-  const specs = [...p.standards, ...p.specs, ...fromCss];
-
+  const specs = patternSpecs(p, doc);
   const seeAlso = [
     `[${level.title}](site:${sectionPath(p.level)})`,
     ...p.seeAlso,
@@ -308,11 +329,11 @@ export function patternPage(model, p) {
     ...referenceBlocks({
       live: p.available ? liveExampleBlocks(model, p.snippets) : [],
       apiTitle: "Attributes",
-      api: api.join("\n\n"),
+      api: patternApiMd(doc),
       choices: [],
       labelled: doc?.blocks ?? [],
       keyboard: p.available ? keyboardMd(p) : "",
-      a11y,
+      a11y: patternA11yMd(model, p, doc),
       specs: specs.length ? specListMd(specs) : "None: no native element or WAI-ARIA APG pattern covers this.",
       seeAlso,
     }),

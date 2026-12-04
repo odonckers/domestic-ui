@@ -167,11 +167,9 @@ function expandGuide(model, g) {
         return p;
       });
     const coming = list.filter((p) => !p.available).map((p) => `${p.title} (${p.milestone})`);
-    const status = !coming.length
-      ? "All of these are available."
-      : coming.length === list.length
-        ? `None of these are available yet: ${coming.join(", ")}.`
-        : `Not available yet: ${coming.join(", ")}.`;
+    let status = `Not available yet: ${coming.join(", ")}.`;
+    if (!coming.length) status = "All of these are available.";
+    else if (coming.length === list.length) status = `None of these are available yet: ${coming.join(", ")}.`;
     return `${list.map(patternLine).join("\n")}\n\n${status}`;
   });
 }
