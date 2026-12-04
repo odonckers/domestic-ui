@@ -191,6 +191,7 @@ test.describe("prebuilt themes (css/themes/)", () => {
         p.remove();
         return out;
       };
+      /** @type {Record<string, { theme: { muted: string, border: string }, knob: { muted: string, border: string } }>} */
       const out = {};
       for (const theme of ["neutral", "soft"]) {
         const scope = /** @type {Element} */ (document.querySelector(`[data-theme="${theme}"]`));
