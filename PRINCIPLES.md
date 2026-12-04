@@ -287,14 +287,14 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | `--dui-font-size-ui` | Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells | `--dui-step--1` (14px) |
 | `--dui-font-size-field` | Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer | `--dui-font-size-ui`; `max(--dui-font-size-ui, --dui-step-0)` under `pointer: coarse` |
 | `--dui-font-size-badge` | Badge text, as shadcn/ui sets its badge | `font-size-0-75` (0.75rem, 12px) |
-| `--dui-font-size-page-title` | The `h1` of a page header or an app shell | `--dui-step-3` (1.875rem at most) |
+| `--dui-font-size-page-title` | The `h1` of a page header or an app shell | `--dui-step-4` (2.375rem at most, one step above h2) |
 | `--dui-font-size-code` | code, kbd, samp, pre (relative) | `font-size-relative-90` (0.9em) |
 | `--dui-line-height-body` | Body text | `leading-150` (1.5) |
 | `--dui-line-height-heading` | Headings, buttons, pre | `leading-120` (1.2) |
 | `--dui-line-height-display` | h1 | `leading-110` (1.1) |
 | `--dui-letter-spacing-heading` | h2, h3 | `tracking-tight` (-0.02em) |
 | `--dui-letter-spacing-display` | h1 | `tracking-tighter` (-0.03em) |
-| `--dui-measure` | Max line length for prose | `size-65ch` (65ch) |
+| `--dui-measure` | Max line length for prose | `size-60ch` (60ch) |
 | `--dui-space-3xs` | Space scale | `space-1` (0.125rem) |
 | `--dui-space-2xs` | Space scale | `space-2` (0.25rem) |
 | `--dui-space-xs` | Space scale | `space-3` (0.5rem) |
@@ -306,7 +306,7 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | `--dui-space-3xl` | Space scale | `space-9` (4rem) |
 | `--dui-size-target` | Comfortable control height (WCAG 2.5.8 needs 24px; this gives 36px) | `size-2-25` (2.25rem); `size-2-75` (2.75rem) under `pointer: coarse` |
 | `--dui-size-target-compact` | Compact control height | `size-2` (2rem); `size-2-75` under `pointer: coarse` |
-| `--dui-size-target-small` | Small buttons (32px at every pointer, over the 24px minimum) | `size-2` (2rem) |
+| `--dui-size-target-small` | Small buttons (32px, 44px under a coarse pointer) | `size-2` (2rem) |
 | `--dui-size-target-large` | Large buttons | `size-2-5` (2.5rem); `size-3-25` (3.25rem) under `pointer: coarse` |
 | `--dui-size-target-row` | Comfortable row height of nav, menu, listbox and list items | `size-2` (2rem); `size-2-75` under `pointer: coarse` |
 | `--dui-size-target-row-compact` | Compact row height | `size-1-75` (1.75rem); `size-2-75` under `pointer: coarse` |
@@ -573,13 +573,13 @@ Each of these is a choice between valid options, not a standard.
   and everything respects the user's font size ([1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
 - **Our choice:** interface text (buttons, fields, nav, menus, tabs, badges, tooltips, table cells) is 14px
   (`--dui-font-size-ui`), as in Primer, Fluent 2, Radix Themes and shadcn/ui, for comparison; prose stays 16px.
-  An app page title (`--dui-font-size-page-title`) is 30px at most; steps 4 and 5 are for docs and marketing heroes.
+  An app page title (`--dui-font-size-page-title`) is step 4, 38px at most, one step above h2; step 5 is for docs and marketing heroes.
 - **Our choice:** text fields, selects and text areas use `--dui-font-size-field`: the UI size on a fine pointer and at
   least 16px under a coarse one ([`pointer`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/pointer),
   [`max()`](https://developer.mozilla.org/en-US/docs/Web/CSS/max)), because iOS Safari zooms the page into a focused
   field with smaller text. The 44px coarse-pointer field height already fits it. The viewport meta never limits zoom
   ([1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
-- **Our choice:** a 65ch measure for prose, near the commonly cited 45 to 75 characters per line
+- **Our choice:** a 60ch measure for prose, near the commonly cited 45 to 75 characters per line
   ([WCAG 1.4.8 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) asks for 80 or fewer).
 - **Our choice:** rhythm from the "lobotomized owl" selector (`* + *`) inside flow containers
   ([Heydon Pickering](https://alistapart.com/article/axiomatic-css-and-lobotomized-owls/)), wrapped in

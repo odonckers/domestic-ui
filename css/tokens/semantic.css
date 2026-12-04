@@ -70,23 +70,24 @@
   --dui-font-weight-heading: var(--dui-font-weight-600);
   --dui-font-weight-display: var(--dui-font-weight-500); /* h1 to h3: medium, because a serif carries its own weight */
   --dui-step--1: var(--dui-font-size-0-875); /* 14px: small text, captions, and the UI text size */
-  --dui-step-0: var(--dui-font-size-1); /* 16px: body text, h6 */
-  --dui-step-1: var(--dui-font-size-1-125); /* 18px: h5 */
-  --dui-step-2: var(--dui-font-size-1-375); /* 22px: h4 */
-  --dui-step-3: var(--dui-font-size-fluid-3); /* 24px to 30px: h3, page titles */
-  --dui-step-4: var(--dui-font-size-fluid-4); /* 28px to 38px: h2 */
+  --dui-step-0: var(--dui-font-size-1); /* 16px: body text, h5 and h6 */
+  --dui-step-1: var(--dui-font-size-1-125); /* 18px: h4 */
+  --dui-step-2: var(--dui-font-size-1-375); /* 22px: h3 */
+  --dui-step-3: var(--dui-font-size-fluid-3); /* 24px to 30px: h2 */
+  --dui-step-4: var(--dui-font-size-fluid-4); /* 28px to 38px: page titles, one step above h2 */
   --dui-step-5: var(--dui-font-size-fluid-5); /* 32px to 48px: h1, docs and marketing heroes */
   --dui-step-6: var(--dui-font-size-fluid-6); /* 40px to 64px: the h2 of a hero band */
   --dui-step-7: var(--dui-font-size-fluid-7); /* 44px to 76px: the h1 of a hero band */
   --dui-font-size-code: var(--dui-font-size-relative-90);
   --dui-line-height-body: var(--dui-leading-150);
   --dui-line-height-heading: var(--dui-leading-120);
+  --dui-line-height-snug: var(--dui-leading-140); /* Lines that run long but are not body text: code blocks and lead paragraphs */
   --dui-line-height-display: var(--dui-leading-110);
   --dui-letter-spacing-heading: var(--dui-tracking-tight); /* h1 to h3 */
   --dui-letter-spacing-display: var(--dui-tracking-tighter); /* h1 and page titles */
   --dui-letter-spacing-hero: var(--dui-tracking-tightest); /* The h1 of a hero band: very tight, because large type looks loose */
   --dui-line-height-hero: var(--dui-leading-100); /* The h1 of a hero band: solid, so two lines read as one title */
-  --dui-measure: var(--dui-size-65ch);
+  --dui-measure: var(--dui-size-60ch); /* Longest line of running text: 60 characters, inside the 45 to 75 range that reads well */
 
   /* Page pattern: a backdrop drawn on the page surface and an app shell's frame, under every panel and card */
   --dui-pattern-size: var(--dui-space-l); /* Spacing of the page pattern's grid: 24px */
@@ -106,7 +107,7 @@
   /* Sizes */
   --dui-size-target: var(--dui-size-2-25); /* Comfortable control height: 36px, 44px under a coarse pointer */
   --dui-size-target-compact: var(--dui-size-2); /* Compact control height: 32px, 44px under a coarse pointer */
-  --dui-size-target-small: var(--dui-size-2); /* Small buttons: 32px at every pointer */
+  --dui-size-target-small: var(--dui-size-2); /* Small buttons: 32px, 44px under a coarse pointer */
   --dui-size-target-large: var(--dui-size-2-5); /* Large buttons: 40px, 52px under a coarse pointer */
   --dui-size-target-row: var(--dui-size-2); /* Comfortable row height of nav, menu, listbox and list items: 32px, 44px under a coarse pointer */
   --dui-size-target-row-compact: var(--dui-size-1-75); /* Compact row height: 28px, 44px under a coarse pointer */
@@ -214,7 +215,7 @@
   --dui-font-size-ui: var(--dui-step--1); /* Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells. 14px at the default font size */
   --dui-font-size-field: var(--dui-font-size-ui); /* Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer (section 2a) */
   --dui-font-size-badge: var(--dui-font-size-0-75); /* Badge text: 12px, as shadcn/ui sets its badge (text-xs) */
-  --dui-font-size-page-title: var(--dui-step-3); /* The h1 of a page header or an app shell: 30px at most */
+  --dui-font-size-page-title: var(--dui-step-4); /* The h1 of a page header or an app shell: 38px at most, one step above h2 */
   --dui-radius-control: calc(var(--dui-radius-2) * var(--dui-radius-scale)); /* Controls, buttons, inline code: 8px times the radius scale */
   --dui-radius-surface: calc(var(--dui-radius-3) * var(--dui-radius-scale)); /* Panels, cards, pre, dialogs, details, media: 12px times the radius scale */
   --dui-radius-check: calc(var(--dui-radius-1-5) * var(--dui-radius-scale)); /* Checkbox corners: 4px times the radius scale */
@@ -319,6 +320,7 @@
   :root {
     --dui-size-target: var(--dui-size-2-75);
     --dui-size-target-compact: var(--dui-size-2-75);
+    --dui-size-target-small: var(--dui-size-2-75);
     --dui-size-target-large: var(--dui-size-3-25);
     --dui-size-target-row: var(--dui-size-2-75);
     --dui-size-target-row-compact: var(--dui-size-2-75);
