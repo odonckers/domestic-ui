@@ -48,6 +48,7 @@ export const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organis
  * @property {boolean} head   the region is inside <head> (a <style>): printed, rendered by the page's other snippets
  * @property {string} [owner] site path of the one docs page it is shown and rendered on
  * @property {string} [live]  site path of its render page (live/…), "" for a head snippet
+ * @property {string} [note]  prose shown under its name, Markdown, from site/data/snippet-notes.json ("" for none)
  * @typedef {{ label: string, url: string }} Spec
  * @typedef {{ key: string, action: string }} Key
  * @typedef {object} Component
@@ -646,6 +647,15 @@ export function loadModel(root) {
       snippets.push({ ...s, owner, live });
     }
   }
+  // Snippet notes (site/data/snippet-notes.json): prose about a snippet, shown under its name, since snippets hold working code only.
+  /** @type {Record<string, Record<string, string>>} { "<example path>": { "<snippet name>": "Markdown" } } */
+  const notes = exists(SNIPPET_NOTES_PATH) ? JSON.parse(read(SNIPPET_NOTES_PATH)) : {};
+  for (const [source, byName] of Object.entries(notes)) {
+    for (const name of Object.keys(byName)) {
+      if (!snippets.some((s) => s.source === source && s.name === name)) throw new Error(`${SNIPPET_NOTES_PATH}: no snippet "${name}" in ${source}`);
+    }
+  }
+  for (const s of snippets) s.note = notes[s.source]?.[s.name] ?? "";
   /** A page's snippets in the order shown: source order, a head snippet right after the first render of its example. */
   const ownedBy = (/** @type {string} */ sitePath) => {
     const mine = snippets.filter((s) => s.owner === sitePath);
@@ -710,6 +720,8 @@ export function loadModel(root) {
     exampleTargets,
   };
 }
+
+const SNIPPET_NOTES_PATH = "site/data/snippet-notes.json";
 
 /** The Themes page (site/lib/pages.mjs), under Principles after Theming: it shows the snippets with page="principles/themes". */
 export const THEMES_PAGE = "principles/themes.html";
