@@ -320,7 +320,7 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-split`: bare, or `1:1`, `1:2`, `2:1` ([docs](https://odonckers.github.io/domestic-ui/patterns/split.md))
 - `data-table`: bare, or `number`, `sortable`, `sticky` ([docs](https://odonckers.github.io/domestic-ui/patterns/data-table.md))
 - `data-text`: `lead`, `muted`, `small` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/text.md))
-- `data-theme`: `calm`, `compact`, `soft` ([docs](https://odonckers.github.io/domestic-ui/principles/themes.md))
+- `data-theme`: `calm`, `compact`, `ivory`, `soft` ([docs](https://odonckers.github.io/domestic-ui/principles/themes.md))
 
 Classes: `cluster`, `grid`, `stack`, `visually-hidden`.
 
@@ -618,7 +618,7 @@ Check your theme's contrast in both schemes; `tests/tokens.spec.js` shows how.
 
 ### Prebuilt themes
 
-Three opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them, so the default ships no
+Four opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them, so the default ships no
 extra bytes. Link one after `css/domestic.css` and put its name in `data-theme` on `:root` or any element
 ([`examples/themes.html`](https://odonckers.github.io/domestic-ui/principles/themes.md)). Each file sets semantic tokens only (`npm run lint:tokens`
 checks it), with light and dark values, so scopes nest, and forced colors keep the base behavior.
@@ -628,6 +628,7 @@ checks it), with light and dark values, so scopes nest, and forced colors keep t
 | Calm | `calm` | `--dui-color-accent` is `--dui-color-accent-indigo`, and `--dui-color-primary`, `-primary-hover` and `-primary-contrast` follow it (white text), so links and focus are indigo too; `--dui-color-shadow` tinted with the accent hue. Radius and density stay the default. |
 | Soft | `soft` | Warm neutrals (hue 70, chroma 0.02 at most) for every surface, text and border token; `--dui-color-accent` terracotta `oklch(55% 0.15 40)` as the primary with white text; `--dui-radius-scale` 1.5 (12 / 18px); `--dui-density-scale` 1.25 (roomier padding); `--dui-elevation-strength` 80% and a warm `--dui-color-shadow`. |
 | Compact | `compact` | `--dui-color-accent` blue `oklch(53% 0.15 250)`; `--dui-radius-scale` 0.25 (2 / 3px); `--dui-density-scale` 0 (32px controls, 44px under a coarse pointer); `--dui-elevation-strength` 35%, so hairlines carry the edges. |
+| Ivory | `ivory` | Ivory paper (hue 85) for the page and frame, with brighter cards and content panels (`--dui-elevation-raised-surface`, `--dui-elevation-panel-surface`); deep brown ink (hue 45) for text and the primary fill; `--dui-color-accent` clay `oklch(57% 0.17 42)` for links, focus and checks; h1 to h3 in the transitional serif stack at weight 500 (`--dui-font-display`, `--dui-font-weight-display`); the dotted page pattern on (`--dui-pattern-image`). |
 
 To write your own, copy one of these files: keep the `@layer` statement and the `@layer tokens` block,
 set only semantic tokens, give each color a light and a dark value, and add your scope to
@@ -1014,7 +1015,7 @@ In the `<head>` of the live example above.
 
 Page: https://odonckers.github.io/domestic-ui/principles/themes.html
 
-Three opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them. Link one after `css/domestic.css` and set `data-theme` to its name on `:root` or any element; scopes nest. Each file sets semantic tokens only, with light and dark values. How themes work and how to write your own: [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
+Four opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them. Link one after `css/domestic.css` and set `data-theme` to its name on `:root` or any element; scopes nest. Each file sets semantic tokens only, with light and dark values. How themes work and how to write your own: [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
 
 ```html
 <html lang="en" data-theme="soft">
@@ -1216,6 +1217,65 @@ The theme menu in the app bar of these docs applies a theme to every page and re
       <p>Two bug fixes and a new <code>--dui-color-success</code> token.</p>
     </details>
   </section>
+  <section class="panel stack" data-theme="ivory" aria-labelledby="ivory-title">
+    <nav aria-label="Breadcrumb, ivory theme" data-breadcrumb>
+      <ol>
+        <li><a href="#ivory-title">Home</a></li>
+        <li><a href="#ivory-title">Releases</a></li>
+        <li><a href="#ivory-title" aria-current="page">Release notes</a></li>
+      </ol>
+    </nav>
+    <h2 id="ivory-title">Ivory theme</h2>
+    <p>Release notes are ready for review. <a href="#ivory-title">Read the summary</a> before the meeting.</p>
+    <p class="cluster">
+      <span data-badge>Draft</span>
+      <span data-badge="accent">New</span>
+      <span data-badge="success">Passing</span>
+      <span data-badge="warning">Review</span>
+      <span data-badge="danger">Blocked</span>
+    </p>
+    <form action="#ivory-title" class="stack">
+      <div data-field>
+        <label for="ivory-email">Email</label>
+        <input id="ivory-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="ivory-email-hint ivory-email-error">
+        <p id="ivory-email-hint" data-field="hint">Release notes go to this address.</p>
+        <p id="ivory-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+      </div>
+      <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
+      <div class="cluster">
+        <button type="submit">Publish</button>
+        <button type="button" data-button="secondary">Save draft</button>
+        <button type="button" data-button="quiet">Discard</button>
+      </div>
+    </form>
+    <div data-alert="warning">
+      <p><strong>Warning:</strong> Two checks are still running.</p>
+    </div>
+    <dui-tabs>
+      <nav aria-label="Release, ivory theme">
+        <ul>
+          <li><a href="#ivory-tab-notes">Notes</a></li>
+          <li><a href="#ivory-tab-checks">Checks</a></li>
+        </ul>
+      </nav>
+      <section id="ivory-tab-notes">
+        <h3>Notes</h3>
+        <p>Two bug fixes and a new token.</p>
+      </section>
+      <section id="ivory-tab-checks">
+        <h3>Checks</h3>
+        <p>Lint passed. Tests are running.</p>
+      </section>
+    </dui-tabs>
+    <article data-card="link">
+      <h3><a href="#ivory-title">Upgrade guide</a></h3>
+      <p>What to change when you update.</p>
+    </article>
+    <details>
+      <summary>What changed?</summary>
+      <p>Two bug fixes and a new <code>--dui-color-success</code> token.</p>
+    </details>
+  </section>
   <section class="panel stack" data-theme="compact" aria-labelledby="compact-title">
     <nav aria-label="Breadcrumb, compact theme" data-breadcrumb>
       <ol>
@@ -1330,6 +1390,37 @@ Generated from the theme files and `css/tokens/semantic.css`.
 | `--dui-radius-scale` | `var(--dui-factor-1)` | `0.25` |
 | `--dui-density-scale` | `var(--dui-factor-1)` | `0` |
 | `--dui-elevation-strength` | `var(--dui-mix-100)` | `35%` |
+
+#### Ivory
+
+[`css/themes/ivory.css`](https://github.com/odonckers/domestic-ui/blob/main/css/themes/ivory.css), `data-theme="ivory"`.
+
+| Token | Default | Ivory |
+| --- | --- | --- |
+| `--dui-color-surface` | `light-dark(var(--dui-color-neutral-1), var(--dui-color-neutral-dark-1))` | `light-dark(oklch(96.6% 0.012 85deg), oklch(18.5% 0.012 55deg))` |
+| `--dui-color-surface-raised` | `light-dark(var(--dui-color-neutral-2), var(--dui-color-neutral-dark-2))` | `light-dark(oklch(98.8% 0.006 85deg), oklch(21.5% 0.014 55deg))` |
+| `--dui-color-surface-sunken` | `light-dark(var(--dui-color-neutral-3), var(--dui-color-neutral-dark-3))` | `light-dark(oklch(93.8% 0.014 82deg), oklch(24% 0.015 55deg))` |
+| `--dui-color-surface-hover` | `light-dark(var(--dui-color-neutral-4), var(--dui-color-neutral-dark-4))` | `light-dark(oklch(92.4% 0.016 80deg), oklch(27% 0.016 55deg))` |
+| `--dui-color-surface-active` | `light-dark(var(--dui-color-neutral-5), var(--dui-color-neutral-dark-5))` | `light-dark(oklch(89.8% 0.018 78deg), oklch(31% 0.018 55deg))` |
+| `--dui-color-surface-frame` | `var(--dui-color-surface-raised)` | `var(--dui-color-surface)` |
+| `--dui-color-text` | `light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12))` | `light-dark(oklch(28% 0.035 45deg), oklch(95% 0.012 85deg))` |
+| `--dui-color-text-muted` | `color-mix(in oklab, var(--dui-color-text) clamp(0%, (var(--dui-contrast) - 1) * 100%, 100%), light-dark(var(--dui-color-neutral-11), var(--dui-color-neutral-dark-11)))` | `light-dark(oklch(49% 0.03 55deg), oklch(75% 0.02 70deg))` |
+| `--dui-color-border` | `light-dark(oklch(from var(--dui-color-neutral-12-a11) l c h / calc(alpha * var(--dui-contrast))), oklch(from var(--dui-color-neutral-dark-12-a10) l c h / calc(alpha * var(--dui-contrast))))` | `light-dark(oklch(28% 0.035 45deg / 14%), oklch(95% 0.012 85deg / 12%))` |
+| `--dui-color-border-control` | `light-dark(var(--dui-color-neutral-8), var(--dui-color-neutral-dark-8))` | `light-dark(oklch(57% 0.03 60deg), oklch(57% 0.025 60deg))` |
+| `--dui-color-border-control-hover` | `light-dark(var(--dui-color-neutral-9), var(--dui-color-neutral-dark-9))` | `light-dark(oklch(50% 0.03 55deg), oklch(66% 0.022 65deg))` |
+| `--dui-color-border-button` | `light-dark(var(--dui-color-neutral-6), var(--dui-color-neutral-dark-6))` | `light-dark(oklch(86% 0.02 75deg), oklch(35% 0.02 55deg))` |
+| `--dui-color-shadow` | `light-dark(var(--dui-color-neutral-shadow), var(--dui-color-neutral-dark-shadow))` | `light-dark(oklch(30% 0.04 45deg / 10%), oklch(10% 0.02 45deg / 50%))` |
+| `--dui-color-accent` | `light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12))` | `oklch(57% 0.17 42deg)` |
+| `--dui-color-primary` | `light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12))` | `var(--dui-color-text)` |
+| `--dui-color-primary-contrast` | `light-dark(var(--dui-color-white), var(--dui-color-neutral-dark-1))` | `var(--dui-color-surface-raised)` |
+| `--dui-color-mark` | `light-dark(var(--dui-color-yellow-3), var(--dui-color-yellow-dark-9))` | `light-dark(oklch(91% 0.06 75deg), oklch(42% 0.08 60deg))` |
+| `--dui-color-mark-text` | `var(--dui-color-neutral-12)` | `var(--dui-color-text)` |
+| `--dui-elevation-raised-surface` | `var(--dui-elevation-1-surface)` | `var(--dui-color-surface-raised)` |
+| `--dui-elevation-panel-surface` | `var(--dui-color-surface)` | `var(--dui-color-surface-raised)` |
+| `--dui-elevation-strength` | `var(--dui-mix-100)` | `80%` |
+| `--dui-font-display` | `var(--dui-font-heading)` | `charter, "Bitstream Charter", "Sitka Text", cambria, serif` |
+| `--dui-font-weight-display` | `var(--dui-font-weight-heading)` | `500` |
+| `--dui-pattern-image` | `none` | `var(--dui-pattern-dots)` |
 
 ## Motion
 
@@ -2561,7 +2652,7 @@ A theme is an override of these tokens on `:root` or on a scoped element. No reb
 
 Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), which picks a value from the used color-scheme of the element where the token is read.
 
-181 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
+188 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
 
 ### Surfaces and text
 
@@ -2631,6 +2722,7 @@ Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/col
 | `--dui-font-weight-strong` | `600` | `600` | strong, legends, th † |
 | `--dui-font-weight-ui` | `500` | `500` | Interface labels: buttons, nav rows and field labels. Between body and strong, as Radix and shadcn set them |
 | `--dui-font-weight-heading` | `600` | `600` | h1–h6 † |
+| `--dui-font-weight-display` | `600` | `600` | h1 to h3. A theme with a display serif lowers it, because serifs carry their own weight |
 | `--dui-step--1` | `0.875rem` | `0.875rem` | 14px: small text, captions, and the UI text size |
 | `--dui-step-0` | `1rem` | `1rem` | 16px: body text, h6 |
 | `--dui-step-1` | `1.125rem` | `1.125rem` | 18px: h5 |
@@ -2645,6 +2737,15 @@ Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/col
 | `--dui-letter-spacing-heading` | `-0.02em` | `-0.02em` | h1 to h3 |
 | `--dui-letter-spacing-display` | `-0.03em` | `-0.03em` | h1 and page titles |
 | `--dui-measure` | `65ch` | `65ch` | Max line length for prose † |
+
+### Page pattern
+
+A backdrop drawn on the page surface and an app shell's frame, under every panel and card.
+
+| Token | Light | Dark | Description |
+| --- | --- | --- | --- |
+| `--dui-pattern-size` | `1.5rem` | `1.5rem` | Spacing of the page pattern's grid: 24px |
+| `--dui-pattern-dot` | `1px` | `1px` | Radius of each dot in the dotted page pattern: 1px |
 
 ### Space
 
@@ -2780,6 +2881,10 @@ Defined in terms of other semantic tokens.
 | `--dui-color-accent-hover` | `oklch(from oklch(14.5% 0 0deg) calc(l - 0.02) c h)` | `oklch(from oklch(98.5% 0 0deg) calc(l - 0.02) c h)` | Accent solid hover. Our choice: 0.02 darker in OKLCH lightness, so white text stays 4.5:1 |
 | `--dui-color-primary-hover` | `oklch(from oklch(14.5% 0 0deg) 26% calc(c + 0.002) h)` | `oklch(from oklch(98.5% 0 0deg) 90% calc(c + 0.004) h)` | Primary fill hover, same hue as the primary |
 | `--dui-font-heading` | `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", roboto, "Noto Sans", "Helvetica Neue", arial, sans-serif` | `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", roboto, "Noto Sans", "Helvetica Neue", arial, sans-serif` | Heading font stack † |
+| `--dui-font-display` | `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", roboto, "Noto Sans", "Helvetica Neue", arial, sans-serif` | `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", roboto, "Noto Sans", "Helvetica Neue", arial, sans-serif` | h1 to h3: the heading font by default. A theme can set a display face here, such as the transitional serif stack |
+| `--dui-color-pattern` | `oklch(from oklch(14.5% 0 0deg / 11%) l c h / calc(alpha * 1))` | `oklch(from oklch(98.5% 0 0deg / 10%) l c h / calc(alpha * 1))` | Dots or lines of the page pattern: the hairline color, so it follows --dui-contrast |
+| `--dui-pattern-dots` | `radial-gradient(circle, oklch(from oklch(14.5% 0 0deg / 11%) l c h / calc(alpha * 1)) 1px, transparent 0)` | `radial-gradient(circle, oklch(from oklch(98.5% 0 0deg / 10%) l c h / calc(alpha * 1)) 1px, transparent 0)` | A dotted grid, one dot per --dui-pattern-size cell. Set --dui-pattern-image to it to turn it on |
+| `--dui-pattern-image` | `none` | `none` | The page pattern: none by default. var(--dui-pattern-dots) draws a dotted grid behind the page and an app shell's frame |
 | `--dui-font-size-ui` | `0.875rem` | `0.875rem` | Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells. 14px at the default font size |
 | `--dui-font-size-field` | `0.875rem` | `0.875rem` | Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer (section 2a) With `@media (pointer: coarse)`: `max(var(--dui-font-size-ui), var(--dui-step-0))`, resolves to `max(0.875rem, 1rem)`. |
 | `--dui-font-size-badge` | `0.75rem` | `0.75rem` | Badge text: 12px, as shadcn/ui sets its badge (text-xs) |

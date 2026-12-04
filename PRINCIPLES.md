@@ -197,7 +197,7 @@ Check your theme's contrast in both schemes; `tests/tokens.spec.js` shows how.
 
 ### Prebuilt themes
 
-Three opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them, so the default ships no
+Four opt-in themes ship in `css/themes/`. `css/domestic.css` imports none of them, so the default ships no
 extra bytes. Link one after `css/domestic.css` and put its name in `data-theme` on `:root` or any element
 ([`examples/themes.html`](examples/themes.html)). Each file sets semantic tokens only (`npm run lint:tokens`
 checks it), with light and dark values, so scopes nest, and forced colors keep the base behavior.
@@ -207,6 +207,7 @@ checks it), with light and dark values, so scopes nest, and forced colors keep t
 | Calm | `calm` | `--dui-color-accent` is `--dui-color-accent-indigo`, and `--dui-color-primary`, `-primary-hover` and `-primary-contrast` follow it (white text), so links and focus are indigo too; `--dui-color-shadow` tinted with the accent hue. Radius and density stay the default. |
 | Soft | `soft` | Warm neutrals (hue 70, chroma 0.02 at most) for every surface, text and border token; `--dui-color-accent` terracotta `oklch(55% 0.15 40)` as the primary with white text; `--dui-radius-scale` 1.5 (12 / 18px); `--dui-density-scale` 1.25 (roomier padding); `--dui-elevation-strength` 80% and a warm `--dui-color-shadow`. |
 | Compact | `compact` | `--dui-color-accent` blue `oklch(53% 0.15 250)`; `--dui-radius-scale` 0.25 (2 / 3px); `--dui-density-scale` 0 (32px controls, 44px under a coarse pointer); `--dui-elevation-strength` 35%, so hairlines carry the edges. |
+| Ivory | `ivory` | Ivory paper (hue 85) for the page and frame, with brighter cards and content panels (`--dui-elevation-raised-surface`, `--dui-elevation-panel-surface`); deep brown ink (hue 45) for text and the primary fill; `--dui-color-accent` clay `oklch(57% 0.17 42)` for links, focus and checks; h1 to h3 in the transitional serif stack at weight 500 (`--dui-font-display`, `--dui-font-weight-display`); the dotted page pattern on (`--dui-pattern-image`). |
 
 To write your own, copy one of these files: keep the `@layer` statement and the `@layer tokens` block,
 set only semantic tokens, give each color a light and a dark value, and add your scope to

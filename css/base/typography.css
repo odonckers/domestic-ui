@@ -18,6 +18,12 @@ h6 {
   overflow-wrap: break-word;
 }
 
+/* Our choice: h1 to h3 take the display face and weight, so a theme can set a serif for titles while h4 to h6 and card titles keep the heading face. */
+:is(h1, h2, h3) {
+  font-family: var(--dui-font-display);
+  font-weight: var(--dui-font-weight-display);
+}
+
 h1 {
   font-size: var(--dui-step-5);
   line-height: var(--dui-line-height-display);
