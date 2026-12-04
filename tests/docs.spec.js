@@ -5,12 +5,15 @@ import { HtmlValidate } from "html-validate";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
-import { GENERATED, NAV, ROOT, build, extractSnippets, generate } from "../site/build.mjs";
+import { GENERATED, ROOT, build, generate } from "../site/build.mjs";
+import { extractSnippets } from "../site/lib/discovery/snippets.mjs";
 import { parseTokenFile, resolveTokens, resolveValue } from "../site/lib/tokens.mjs";
 import { linksOf, validateOtherSystems } from "../site/lib/other-systems.mjs";
-import { DIAGRAM_DIR, checkDiagrams, diagramProblems, loadDiagrams } from "../site/lib/diagrams.mjs";
+import { DIAGRAM_DIR, checkDiagrams, diagramProblems } from "../site/lib/diagrams.mjs";
 import { navLabel } from "../site/lib/nav.mjs";
-import { markdownToHtml } from "../site/lib/markdown.mjs";
+import { NAV } from "../site/lib/taxonomy.mjs";
+import { markdownToHtml } from "../site/lib/markdown-html.mjs";
+import { shiftHeadings, splitSections } from "../site/lib/markdown.mjs";
 import { escapeHtml, unescapeHtml } from "../site/lib/util.mjs";
 import { SITE_DIR, WCAG_TAGS, builtPages, livePages, redirectPages, summarize } from "./docs-helpers.js";
 import { blockExternalRequests, examples, schemes, withoutMotion } from "./helpers.js";
@@ -150,11 +153,11 @@ test.describe("docs build", () => {
     // Missing and orphan files, through checkDiagrams() as build.mjs calls it.
     const pages = [{ path: "components/atoms/demo.html", heading: "Demo", diagram: "demo" }];
     const one = (/** @type {string} */ name, /** @type {string} */ svg) => new Map([[name, { name, path: `${DIAGRAM_DIR}/${name}.svg`, svg: svg.trim(), ...titleDesc(svg) }]]);
-    expect(() => checkDiagrams(pages, one("demo", good), navLabel, ROOT)).not.toThrow();
-    expect(() => checkDiagrams(pages, new Map(), navLabel, ROOT)).toThrow(`${DIAGRAM_DIR} is invalid (see site/README.md, "Diagrams"):\n  ${DIAGRAM_DIR}/demo.svg: missing; components/atoms/demo.html needs a diagram`);
-    expect(() => checkDiagrams([], one("demo", good), navLabel, ROOT)).toThrow(`${DIAGRAM_DIR}/demo.svg: no element or pattern page is named demo`);
+    expect(() => checkDiagrams(pages, one("demo", good), navLabel, tokens)).not.toThrow();
+    expect(() => checkDiagrams(pages, new Map(), navLabel, tokens)).toThrow(`${DIAGRAM_DIR} is invalid (see site/README.md, "Diagrams"):\n  ${DIAGRAM_DIR}/demo.svg: missing; components/atoms/demo.html needs a diagram`);
+    expect(() => checkDiagrams([], one("demo", good), navLabel, tokens)).toThrow(`${DIAGRAM_DIR}/demo.svg: no element or pattern page is named demo`);
     // The real files: one per page, and every file is used.
-    expect([...loadDiagrams(ROOT).keys()].sort()).toEqual(diagramPages.map((p) => p.diagram).sort());
+    expect([...site.model.diagrams.keys()].sort()).toEqual(diagramPages.map((p) => p.diagram).sort());
   });
 
   test("search-index.json: one record per page; every heading is an article heading with an id that resolves", () => {
@@ -350,6 +353,14 @@ test.describe("markdown parser", () => {
     expect(markdownToHtml("Each of these:\n- one\n- two", {})).toBe("<p>Each of these:</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>");
     expect(markdownToHtml("- item, the main ones:\n  - nested", {})).toBe("<ul>\n<li>item, the main ones:\n<ul>\n<li>nested</li>\n</ul>\n</li>\n</ul>");
     expect(read(join(SITE_DIR, "principles/opinions-we-hold.html"))).not.toMatch(/^\s*- /m);
+  });
+
+  test("a fence closes only on a bare fence line, the same for rendering, splitting and shifting headings", () => {
+    // CommonMark 4.5: a closing fence has no info string, so "```js" inside a ```md block is code.
+    const md = "## A\n\n```md\n```js\n## Not a heading\n```\n\n## B\n\n~~~ sh\n## Also code\n~~~";
+    expect(splitSections(md, 2).sections.map((s) => s.heading)).toEqual(["A", "B"]);
+    expect([...markdownToHtml(md).matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1])).toEqual(["a", "b"]);
+    expect(shiftHeadings(md, 1).split("\n").filter((l) => l.startsWith("#"))).toEqual(["### A", "## Not a heading", "### B", "## Also code"]);
   });
 
   test("reference links resolve and their definitions render as nothing (Changelog)", () => {

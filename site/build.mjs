@@ -11,20 +11,17 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadModel } from "./lib/discovery.mjs";
+import { loadModel } from "./lib/discovery/index.mjs";
 import { checkDiagrams } from "./lib/diagrams.mjs";
-import { NAV, navEntryOf, navLabel, navTree } from "./lib/nav.mjs";
+import { navEntryOf, navLabel, navTree } from "./lib/nav.mjs";
+import { NAV } from "./lib/taxonomy.mjs";
 import { generateLlms, generateLlmsFull, generateReadme, searchIndex } from "./lib/outputs.mjs";
 import { redirectMarkdown, redirectPage, renderPage } from "./lib/live.mjs";
-import { addOtherSystems, loadOtherSystems } from "./lib/other-systems.mjs";
-import { LIVE_DEMO, buildPages } from "./lib/pages.mjs";
+import { LIVE_DEMO } from "./lib/demo-views.mjs";
+import { addOtherSystems } from "./lib/other-systems.mjs";
+import { buildPages } from "./lib/pages/index.mjs";
 import { renderHtml, renderMarkdown } from "./lib/templates.mjs";
-
-export { extractSnippets, loadModel } from "./lib/discovery.mjs";
-export { markdownToHtml } from "./lib/markdown.mjs";
-export { generateLlms, generateLlmsFull, generateReadme } from "./lib/outputs.mjs";
-export { buildPages } from "./lib/pages.mjs";
-export { NAV } from "./lib/nav.mjs";
+import { twinPath } from "./lib/util.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..");
@@ -37,7 +34,7 @@ export const GENERATED = /** @type {const} */ (["README.md", "llms.txt", "llms-f
  * Titles must be unique per page (<title>, llms.txt). On a clash, the
  * sidebar entry is appended, e.g. "Grid (Layout)"; the sidebar link keeps
  * the short title.
- * @param {import("./lib/pages.mjs").Page[]} pages
+ * @param {import("./lib/pages/page.mjs").Page[]} pages
  */
 function dedupeTitles(pages) {
   const count = new Map();
@@ -56,10 +53,10 @@ function dedupeTitles(pages) {
 export function generate(root = ROOT) {
   const model = loadModel(root);
   // Throws on invalid site/data/other-systems.json; warns about comparable pages with no entry.
-  const { pages: withOthers, warnings } = addOtherSystems(buildPages(model), model, loadOtherSystems(root));
+  const { pages: withOthers, warnings } = addOtherSystems(buildPages(model), model);
   const pages = dedupeTitles(withOthers);
   // Every element and pattern page has a valid header diagram, and every diagram a page.
-  checkDiagrams(pages, model.diagrams, navLabel, root);
+  checkDiagrams(pages, model.diagrams, navLabel, model.vocabulary.tokens);
   for (const entry of NAV) if (!pages.some((p) => p.path === entry.path)) throw new Error(`The Docs sidebar entry "${entry.title}" links ${entry.path}, which no page builds`);
   // Every snippet is shown and rendered on exactly one docs page.
   for (const s of model.snippets) {
@@ -98,9 +95,9 @@ export function generate(root = ROOT) {
       "llms.txt": generateLlms(model, pages),
       "llms-full.txt": generateLlmsFull(model, pages, twins),
     },
-    /** @param {import("./lib/pages.mjs").Page} page */
+    /** @param {import("./lib/pages/page.mjs").Page} page */
     html: (page) => renderHtml(page, tree),
-    /** @param {import("./lib/pages.mjs").Page} page */
+    /** @param {import("./lib/pages/page.mjs").Page} page */
     markdown: (page) => renderMarkdown(page, twins),
   };
 }
@@ -135,7 +132,7 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
     mkdirSync(dirname(file), { recursive: true });
     html[page.path] = result.html(page);
     writeFileSync(file, html[page.path]);
-    writeFileSync(file.replace(/\.html$/, ".md"), result.markdown(page));
+    writeFileSync(join(out, twinPath(page.path)), result.markdown(page));
   }
   // Render pages (live/), then redirects at the old example URLs (see ./lib/live.mjs).
   const put = (/** @type {string} */ path, /** @type {string} */ text) => {
@@ -153,10 +150,10 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
 
 /**
  * Generated root files that differ from what is on disk.
+ * @param {ReturnType<typeof generate>["files"]} files from generate()
  * @param {string} [root]
  */
-export function stale(root = ROOT) {
-  const { files } = generate(root);
+function stale(files, root = ROOT) {
   return GENERATED.filter((name) => !existsSync(join(root, name)) || readFileSync(join(root, name), "utf8") !== files[name]);
 }
 
@@ -164,8 +161,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   /** @param {string[]} warnings */
   const warn = (warnings) => warnings.forEach((w) => console.warn(`Warning: ${w}`));
   if (process.argv.includes("--check")) {
-    warn(generate().warnings);
-    const files = stale();
+    const { files: generated, warnings } = generate();
+    warn(warnings);
+    const files = stale(generated);
     if (files.length) {
       for (const name of files) console.error(`${name} is stale; run node site/build.mjs`);
       process.exit(1);

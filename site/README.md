@@ -23,20 +23,23 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 
 | File | Does |
 | --- | --- |
-| `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `stale(root)` powers `--check`. |
-| `site/lib/discovery.mjs` | Reads the repository into one model: principles, token files, components, examples, demos, overrides, snippets. |
+| `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
+| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). the data files, diagrams and themes (`data.mjs`), and the markup vocabulary (`vocabulary.mjs`). `repo.mjs` is the one memoized file reader: nothing else in `site/lib/` touches the filesystem. |
+| `site/lib/taxonomy.mjs` | One table, `NAV`: the sidebar entries in order. A page's `section`, the app bar's top sections, the levels and the component groups all derive from it. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
-| `site/lib/markdown.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use). |
-| `site/lib/nav.mjs` | The Docs sidebar: its fixed entries and how pages are listed under them (see [Sidebar](#sidebar)). |
-| `site/lib/pages.mjs` | Defines every page as blocks of Markdown, or custom HTML plus its Markdown equivalent. |
+| `site/lib/markdown.mjs`, `site/lib/markdown-html.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use): block parsing and inline Markdown, then the block renderer. |
+| `site/lib/nav.mjs` | Renders the Docs sidebar, app bar sections, breadcrumb and previous and next links (see [Sidebar](#sidebar)). |
+| `site/lib/pages/` | Defines every page as blocks of Markdown, or custom HTML plus its Markdown equivalent: `page.mjs` (the `Page` type), `index.mjs` (`buildPages()`, in sidebar order), `reference.mjs` (element and pattern pages), `tokens.mjs` (token pages and Themes), `indexes.mjs` and `content.mjs` (the rest). No page module reads a file. |
+| `site/lib/fragments.mjs` | Markdown shared by the pages, `README.md` and `llms*.txt`. |
+| `site/lib/prose.mjs` | Comment prose to Markdown, and repo-relative links rewritten to their docs page. |
 | `site/lib/templates.mjs` | The HTML page frame (skip link, header, sidebar, main, footer) and the Markdown twin. |
 | `site/lib/outputs.mjs` | `README.md`, `llms.txt`, `llms-full.txt` and `_site/search-index.json`. |
 | `site/lib/live.mjs` | Render pages (`live/`) and the redirects at old example URLs (see [Render pages and redirects](#render-pages-and-redirects)). |
 | `site/lib/other-systems.mjs` | Validates `site/data/other-systems.json` and adds its section to each page (see [How other systems do it](#how-other-systems-do-it)). |
 | `site/check-other-systems.mjs` | Dead-link check for that file; run by `npm test`. |
-| `site/lib/demo-views.mjs` | Reads and validates `site/data/demo-views.json` (see [Demo views](#demo-views)). |
-| `site/lib/diagrams.mjs` | Reads and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
+| `site/lib/demo-views.mjs` | The demo views from `site/data/demo-views.json` as Markdown (see [Demo views](#demo-views)). |
+| `site/lib/diagrams.mjs` | Parses and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
 | `site/assets/diagrams/<slug>.svg` | One header diagram per element and pattern page, inlined into the page (not copied as a file). |
 | `site/assets/site.css` | Docs layout only, with semantic `--dui-*` tokens and the layout primitives. |
 | `site/assets/site.js` | Progressive enhancement only: scrolls the current sidebar link into view, fits live frames, runs the token filter. |
@@ -56,7 +59,7 @@ compare bytes.
 ## Page structure
 
 Element, component, layout and pattern pages share one outline, built by `referenceBlocks()` in
-`site/lib/pages.mjs` (the order of an MDN reference page). Empty sections are left out; nothing is
+`site/lib/pages/reference.mjs` (the order of an MDN reference page). Empty sections are left out; nothing is
 added to fill one. A new page type follows it too:
 
 1. **H1 and a one-sentence summary.** An **Our choice:** line under it only when no native element
@@ -96,7 +99,7 @@ The frame of every page is the app shell (`css/layout/app-shell.css`, `<dui-app-
 link, then `<header>` (the app bar), `<nav id="docs-nav" aria-label="Docs">` (the sidebar), `<main
 id="main">`, an optional `<aside>` "On this page" and `<footer>`, in that source order.
 
-- **App bar:** the site name, the top sections (`TOP` in `site/lib/nav.mjs`) as a
+- **App bar:** the site name, the top sections (`TOP`, derived from `NAV` in `site/lib/taxonomy.mjs`) as a
   `data-nav="horizontal"` list (`aria-current="page"` on a section's own page, `"true"` on the pages
   under it), the Search button (`command="show-modal"` for the search dialog, `hidden` until
   `site/assets/site.js` shows it; icon only below `30rem` of shell width), the theme menu, a GitHub
@@ -107,9 +110,9 @@ id="main">`, an optional `<aside>` "On this page" and `<footer>`, in that source
   On first open `site.js` fetches `search-index.json` (the URL is in `data-search-index`, relative to
   the page) and adds one option per page, then one per heading ("Page › Heading"), each hinted with
   its sidebar entry. Accepting an option goes to the page or `page#id`.
-- **Sidebar:** the Docs entries. Its top-level entries are fixed in `NAV` in `site/lib/nav.mjs`, in
+- **Sidebar:** the Docs entries. Its top-level entries are fixed in `NAV` in `site/lib/taxonomy.mjs`, in
   this order; each links its index page ("Atoms overview") and lists the
-pages of its sections below it, in the order `buildPages()` returns them.
+pages of its section below it, in the order `buildPages()` returns them.
 
 | Entry | Links | Lists |
 | --- | --- | --- |
@@ -135,7 +138,7 @@ Controls, Alert, Density); the page title keeps the README's or registry's wordi
 There is no examples section: each example is on its element's page, and the old example URLs
 redirect there.
 
-A new page goes where its `section` says (`Page["section"]` in `site/lib/pages.mjs`); there is no
+A new page goes where its `section` says (`Page["section"]` in `site/lib/pages/page.mjs`, one of the `NAV` ids in `site/lib/taxonomy.mjs`); there is no
 per-page nav to edit. The build fails if an entry links a page that is not built.
 
 The sidebar is `data-nav="vertical"` (`css/components/molecules/nav.css`) on the
@@ -159,7 +162,7 @@ closed except the current one.
 `llms.txt` has one H2 per sidebar entry, in the same order. `README.md` is short: the intro, links,
 install and use, the principles list, one components table (Base, Layout and the component levels),
 the patterns table, demos, contributing and license. `llms-full.txt` has every reference page; pages
-built with `inFull: false` (`Page` in `site/lib/pages.mjs`) are only linked from `llms.txt`: the
+built with `inFull: false` (`Page` in `site/lib/pages/page.mjs`) are only linked from `llms.txt`: the
 demos, patterns and guides indexes, the tokens and layouts indexes, level indexes with no group
 README, guides, Contributing and Changelog. A block with `inFull: false` (`Block`) is on the page and
 its twin but not in `llms-full.txt`, so nothing is there twice: a level index's list of pages (each
@@ -271,7 +274,7 @@ To link a demo view from a page, add the page to the view's `pages` after readin
 list only the patterns the markup really uses. The page's See also then gets one line, "Demos:
 Orders view (Plain HTML, React, Angular, Astro, Vue, Svelte)", each app linking its source; a page several views
 use gets them on the same line, separated by semicolons. The plain HTML demo (`LIVE_DEMO` in
-`site/lib/pages.mjs`) needs no build, so `site/build.mjs` copies it to `_site/demos/vanilla/` and the
+`site/lib/demo-views.mjs`) needs no build, so `site/build.mjs` copies it to `_site/demos/vanilla/` and the
 Views list on `demos.html` gives each view an **Open live** link. The framework apps need a build
 and are not published.
 
@@ -399,7 +402,7 @@ relative links are repo-root paths, rewritten as above. Layout overrides live at
 `site/content/components/layouts/<name>.md`, whichever CSS directory the layout is in. The atoms
 and `scroll` have overrides because their comments mix usage, accessibility and URLs in one paragraph.
 A layout comment's sentence "Live examples are in examples/base.html#layout." is dropped from its
-page (`STALE_LAYOUT_NOTE` in `site/lib/pages.mjs`): `examples/` is not published, and the live
+page (`STALE_LAYOUT_NOTE` in `site/lib/pages/reference.mjs`): `examples/` is not published, and the live
 example is on the page itself.
 
 `our-choice` is rendered under the summary as "**Our choice:** …". Use it only where no native

@@ -18,11 +18,12 @@
  *   [data-scroll="inline"] region (site.css).
  * - Visible focus, color-scheme and forced colors come from the base CSS.
  */
-import { markdownToHtml, uniqueId } from "./markdown.mjs";
+import { inline } from "./markdown.mjs";
+import { markdownToHtml, uniqueId } from "./markdown-html.mjs";
 import { renderBreadcrumb, renderNav, renderPrevNext, renderSections } from "./nav.mjs";
-import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_RESTORE, escapeHtml, relativeUrl } from "./util.mjs";
+import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 
-/** @typedef {import("./pages.mjs").Page} Page */
+/** @typedef {import("./pages/page.mjs").Page} Page */
 
 /** The data-scroll="inline" API is an element with role="region" (css/layout/scroll.css), which html-validate would have be a <section>. */
 const REGIONS_NOTE = '<!-- [html-validate-disable-block prefer-native-element: data-scroll="inline" regions (code blocks, wide tables) are elements with role="region", the css/layout/scroll.css API] -->';
@@ -35,8 +36,10 @@ export function renderHtml(page, tree) {
   const link = (/** @type {string} */ target) => relativeUrl(page.path, target);
   const resolveLink = (/** @type {string} */ href) => (href.startsWith("site:") ? link(href.slice(5)) : href);
   const ids = new Set(["main"]);
+  /** @type {import("./pages/page.mjs").HtmlContext} */
   const ctx = {
     link,
+    inline: (text) => inline(text, { resolveLink }),
     heading: (/** @type {number} */ level, /** @type {string} */ text) => `<h${level} id="${uniqueId(text, ids)}">${escapeHtml(text)}</h${level}>`,
   };
   const body = page.blocks.map((b) => (b.html ? b.html(ctx) : markdownToHtml(b.md, { resolveLink, ids, caption: page.heading }))).join("\n");
@@ -55,7 +58,7 @@ export function renderHtml(page, tree) {
 ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}.css`)}">`).join("\n")}
     <script>${THEME_RESTORE}</script>
     <link rel="stylesheet" href="${link("site.css")}">
-    <link rel="alternate" type="text/markdown" href="${link(page.path.replace(/\.html$/, ".md"))}">
+    <link rel="alternate" type="text/markdown" href="${link(twinPath(page.path))}">
     <script type="module" src="${link("web-components/dui-app-shell.js")}"></script>
     <script type="module" src="${link("web-components/dui-tooltip.js")}"></script>
     <script type="module" src="${link("web-components/dui-combobox.js")}"></script>
@@ -66,7 +69,34 @@ ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}
     <a class="skip-link visually-hidden" href="#main">Skip to content</a>
 
     <dui-app-shell data-app-shell class="docs-shell">
-      <header>
+      ${appBarHtml(page, link)}
+      ${renderNav(page, tree, link)}
+      <main id="main" tabindex="-1">
+        <article class="docs-content"${page.wide ? " data-wide" : ""}>
+${/role="region"/.test(body) ? `${REGIONS_NOTE}\n` : ""}${renderBreadcrumb(page, link)}
+<h1>${escapeHtml(page.heading)}</h1>
+${body}
+        </article>
+        <footer class="docs-footer">
+${renderPrevNext(page, tree, link)}
+          <p><small>domestic-ui is <a href="${BLOB_URL}LICENSE">MIT licensed</a>. <a href="${REPO_URL}">Source on GitHub</a>. <a href="${escapeHtml(page.source.href)}">${escapeHtml(page.source.label)}</a>. <a href="${link("llms.txt")}">llms.txt</a></small></p>
+        </footer>
+      </main>${toc}
+    </dui-app-shell>
+${searchDialogHtml(link)}
+  </body>
+</html>
+`;
+}
+
+/**
+ * The app bar: the Menu toggle, the site name, the section links, Search,
+ * the theme menu and GitHub.
+ * @param {Page} page
+ * @param {(target: string) => string} link
+ */
+function appBarHtml(page, link) {
+  return `<header>
         <dui-tooltip>
           <button type="button" data-button="quiet icon" aria-controls="docs-nav" aria-expanded="true" hidden>
             <svg data-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path></svg>
@@ -85,7 +115,7 @@ ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}
             <kbd class="docs-search-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         </div>
-        <div class="docs-theme" data-docs-theme hidden>
+        <div class="docs-theme" data-docs-theme="${THEME_KEY}" hidden>
           <label for="docs-theme-select">Theme</label>
           <select id="docs-theme-select">
             <option value="">Default</option>
@@ -100,24 +130,7 @@ ${THEMES.map((t) => `            <option value="${t.id}">${t.title}</option>`).j
           </a>
           <span popover="hint" role="tooltip" aria-hidden="true">GitHub</span>
         </dui-tooltip>
-      </header>
-      ${renderNav(page, tree, link)}
-      <main id="main" tabindex="-1">
-        <article class="docs-content"${page.wide ? " data-wide" : ""}>
-${/role="region"/.test(body) ? `${REGIONS_NOTE}\n` : ""}${renderBreadcrumb(page, link)}
-<h1>${escapeHtml(page.heading)}</h1>
-${body}
-        </article>
-        <footer class="docs-footer">
-${renderPrevNext(page, tree, link)}
-          <p><small>domestic-ui is <a href="${BLOB_URL}LICENSE">MIT licensed</a>. <a href="${REPO_URL}">Source on GitHub</a>. <a href="${escapeHtml(page.source.href)}">${escapeHtml(page.source.label)}</a>. <a href="${link("llms.txt")}">llms.txt</a></small></p>
-        </footer>
-      </main>${toc}
-    </dui-app-shell>
-${searchDialogHtml(link)}
-  </body>
-</html>
-`;
+      </header>`;
 }
 
 /**
@@ -174,7 +187,7 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${h.text}</a></li>`).join("\n
 export function resolveSiteLinks(md, twins) {
   return md.replace(/\]\(site:([^)\s]*)\)/g, (_, target) => {
     const [path, hash = ""] = target.split(/(?=#)/);
-    const url = twins?.has(path) ? path.replace(/\.html$/, ".md") : path;
+    const url = twins?.has(path) ? twinPath(path) : path;
     return `](${SITE_URL}${url}${hash})`;
   });
 }
