@@ -6,13 +6,14 @@
 import { COMPONENT_GROUPS, NAV } from "./taxonomy.mjs";
 import { shiftHeadings } from "./markdown.mjs";
 import { navEntryOf } from "./nav.mjs";
-import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, principleListMd, rewriteRepoLinks, sortedPatterns } from "./pages.mjs";
+import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, principleListMd, sortedPatterns } from "./fragments.mjs";
+import { rewriteRepoLinks } from "./prose.mjs";
 import { resolveSiteLinks, renderMarkdown } from "./templates.mjs";
 import { BLOB_URL, RAW_URL, REPO_URL, SITE_URL, releaseUrl, escapeMdCell, mdCode, unescapeHtml, twinPath } from "./util.mjs";
 
 /**
  * @typedef {import("./discovery/index.mjs").Model} Model
- * @typedef {import("./pages.mjs").Page} Page
+ * @typedef {import("./pages/page.mjs").Page} Page
  */
 
 const README_HEADER =

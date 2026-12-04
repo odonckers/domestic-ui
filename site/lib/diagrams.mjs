@@ -123,9 +123,9 @@ export function diagramProblems(d, names, tokens) {
 /**
  * Throw when a page that needs a diagram has none, a file has no page, or
  * a file breaks the rules. Pages that need one have `diagram` set.
- * @param {import("./pages.mjs").Page[]} pages
+ * @param {import("./pages/page.mjs").Page[]} pages
  * @param {Map<string, Diagram>} diagrams
- * @param {(page: import("./pages.mjs").Page) => string} label the page's sidebar label
+ * @param {(page: import("./pages/page.mjs").Page) => string} label the page's sidebar label
  * @param {Set<string>} tokens semantic token names (css/tokens/semantic.css)
  */
 export function checkDiagrams(pages, diagrams, label, tokens) {

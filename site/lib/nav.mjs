@@ -28,7 +28,7 @@ import { navIcon } from "./icons.mjs";
 import { NAV, TOP } from "./taxonomy.mjs";
 import { escapeHtml } from "./util.mjs";
 
-/** @typedef {import("./pages.mjs").Page} Page */
+/** @typedef {import("./pages/page.mjs").Page} Page */
 
 /**
  * Sidebar link text, where a page's title is not the element's name: named

@@ -56,7 +56,10 @@ import { loadVocabulary } from "./vocabulary.mjs";
  * @property {import("../vocabulary.mjs").Vocabulary} vocabulary  every documented attribute, word, class, element and knob
  */
 
-/** The Themes page (site/lib/pages.mjs), under Principles after Theming: it shows the snippets with page="principles/themes". */
+/** Every component-like page, in docs order. @param {Model} model @returns {Component[]} */
+export const allComponents = (model) => [model.base, ...COMPONENT_GROUPS.flatMap(({ group }) => model.components[group]), ...model.layouts, ...model.utilities];
+
+/** The Themes page (site/lib/pages/tokens.mjs), under Principles after Theming: it shows the snippets with page="principles/themes". */
 export const THEMES_PAGE = "principles/themes.html";
 
 /**

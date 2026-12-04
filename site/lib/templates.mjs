@@ -22,7 +22,7 @@ import { inline, markdownToHtml, uniqueId } from "./markdown.mjs";
 import { renderBreadcrumb, renderNav, renderPrevNext, renderSections } from "./nav.mjs";
 import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 
-/** @typedef {import("./pages.mjs").Page} Page */
+/** @typedef {import("./pages/page.mjs").Page} Page */
 
 /** The data-scroll="inline" API is an element with role="region" (css/layout/scroll.css), which html-validate would have be a <section>. */
 const REGIONS_NOTE = '<!-- [html-validate-disable-block prefer-native-element: data-scroll="inline" regions (code blocks, wide tables) are elements with role="region", the css/layout/scroll.css API] -->';
@@ -35,7 +35,7 @@ export function renderHtml(page, tree) {
   const link = (/** @type {string} */ target) => relativeUrl(page.path, target);
   const resolveLink = (/** @type {string} */ href) => (href.startsWith("site:") ? link(href.slice(5)) : href);
   const ids = new Set(["main"]);
-  /** @type {import("./pages.mjs").HtmlContext} */
+  /** @type {import("./pages/page.mjs").HtmlContext} */
   const ctx = {
     link,
     inline: (text) => inline(text, { resolveLink }),

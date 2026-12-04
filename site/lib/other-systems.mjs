@@ -119,9 +119,9 @@ function otherSystemsMd(data, entry) {
 /**
  * Append the section to every page with an entry, as its last block.
  * Throws on invalid data; returns warnings for comparable pages with no entry.
- * @param {import("./pages.mjs").Page[]} pages
+ * @param {import("./pages/page.mjs").Page[]} pages
  * @param {import("./discovery/index.mjs").Model} model its otherSystems, null in a fixture root without the file
- * @returns {{ pages: import("./pages.mjs").Page[], warnings: string[] }}
+ * @returns {{ pages: import("./pages/page.mjs").Page[], warnings: string[] }}
  */
 export function addOtherSystems(pages, model) {
   const data = model.otherSystems;

@@ -19,7 +19,7 @@ import { generateLlms, generateLlmsFull, generateReadme, searchIndex } from "./l
 import { redirectMarkdown, redirectPage, renderPage } from "./lib/live.mjs";
 import { LIVE_DEMO } from "./lib/demo-views.mjs";
 import { addOtherSystems } from "./lib/other-systems.mjs";
-import { buildPages } from "./lib/pages.mjs";
+import { buildPages } from "./lib/pages/index.mjs";
 import { renderHtml, renderMarkdown } from "./lib/templates.mjs";
 import { twinPath } from "./lib/util.mjs";
 
@@ -34,7 +34,7 @@ export const GENERATED = /** @type {const} */ (["README.md", "llms.txt", "llms-f
  * Titles must be unique per page (<title>, llms.txt). On a clash, the
  * sidebar entry is appended, e.g. "Grid (Layout)"; the sidebar link keeps
  * the short title.
- * @param {import("./lib/pages.mjs").Page[]} pages
+ * @param {import("./lib/pages/page.mjs").Page[]} pages
  */
 function dedupeTitles(pages) {
   const count = new Map();
@@ -95,9 +95,9 @@ export function generate(root = ROOT) {
       "llms.txt": generateLlms(model, pages),
       "llms-full.txt": generateLlmsFull(model, pages, twins),
     },
-    /** @param {import("./lib/pages.mjs").Page} page */
+    /** @param {import("./lib/pages/page.mjs").Page} page */
     html: (page) => renderHtml(page, tree),
-    /** @param {import("./lib/pages.mjs").Page} page */
+    /** @param {import("./lib/pages/page.mjs").Page} page */
     markdown: (page) => renderMarkdown(page, twins),
   };
 }
