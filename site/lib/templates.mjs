@@ -20,7 +20,7 @@
  */
 import { markdownToHtml, uniqueId } from "./markdown.mjs";
 import { renderBreadcrumb, renderNav, renderPrevNext, renderSections } from "./nav.mjs";
-import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_RESTORE, escapeHtml, relativeUrl } from "./util.mjs";
+import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl } from "./util.mjs";
 
 /** @typedef {import("./pages.mjs").Page} Page */
 
@@ -85,7 +85,7 @@ ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}
             <kbd class="docs-search-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
         </div>
-        <div class="docs-theme" data-docs-theme hidden>
+        <div class="docs-theme" data-docs-theme="${THEME_KEY}" hidden>
           <label for="docs-theme-select">Theme</label>
           <select id="docs-theme-select">
             <option value="">Default</option>
