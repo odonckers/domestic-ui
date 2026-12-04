@@ -23,6 +23,7 @@ import { parseFrontMatter, readMarkdownDoc, rootLinks, str, titleFromName } from
  * @property {string} summary
  * @property {string} body       Markdown, with {{patterns: …}}, {{layouts}}, {{vocabulary}} and {{page: …}} lines
  * @property {boolean} full      front matter "full: true": also in llms-full.txt (a reference, not a walkthrough)
+ * @property {Record<string, string>} embeds  the example page each {{page: …}} line names: repo path → its text
  * @property {string} contentPath
  * @property {string} sitePath
  *
@@ -91,13 +92,23 @@ export function loadPrinciples(repo) {
  */
 export const loadTokenFiles = (repo, purposes) => resolveTokens(repo.list("css/tokens", ".css").map((f) => parseTokenFile(repo.read(`css/tokens/${f}`), `css/tokens/${f}`, purposes)));
 
+/** A guide line that embeds a whole example page: {{page: examples/pages/x.html}}. */
+const GUIDE_PAGE_RE = /^\{\{\s*page\s*(?::\s*([^}]*))?\}\}[ \t]*$/gm;
+
 /** @param {Repo} repo @returns {Guide[]} */
 export function loadGuides(repo) {
   return repo.list("site/content/guides", ".md").map((f) => {
     const path = `site/content/guides/${f}`;
     const slug = f.replace(/\.md$/, "");
     const { data, body } = parseFrontMatter(repo.read(path));
-    return { slug, title: str(data.title) || titleFromName(slug), summary: str(data.summary), body, full: str(data.full) === "true", contentPath: path, sitePath: `guides/${slug}.html` };
+    /** @type {Record<string, string>} */
+    const embeds = {};
+    for (const [, arg = ""] of body.matchAll(GUIDE_PAGE_RE)) {
+      const file = arg.trim();
+      if (!/^examples\/[\w/-]+\.html$/.test(file) || !repo.exists(file)) throw new Error(`${path}: no example "${file}"`);
+      embeds[file] = repo.read(file);
+    }
+    return { slug, title: str(data.title) || titleFromName(slug), summary: str(data.summary), body, full: str(data.full) === "true", embeds, contentPath: path, sitePath: `guides/${slug}.html` };
   });
 }
 

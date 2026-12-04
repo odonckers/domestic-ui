@@ -4,15 +4,15 @@
  * per component, token group or principle; adding a file under css/ or
  * examples/ is enough for it to appear (see site/README.md).
  */
-import { loadDemoViews } from "../demo-views.mjs";
-import { loadDiagrams } from "../diagrams.mjs";
 import { COMPONENT_GROUPS } from "../taxonomy.mjs";
 import { loadBase, loadComponentGroups, loadLayoutsAndUtilities } from "./components.mjs";
+import { loadDemoViews, loadDiagrams, loadOtherSystems, loadThemes } from "./data.mjs";
 import { loadDemos, loadExamples, loadExplainers, loadGuides, loadLayers, loadPrinciples, loadTokenFiles, readOptional, releasedVersion } from "./content.mjs";
 import { loadPatternFiles, loadPatterns } from "./patterns.mjs";
 import { createRepo } from "./repo.mjs";
 import { SNIPPET_NOTES_PATH, ownSnippets, ownedBy } from "./snippets.mjs";
 import { readMarkdownDoc } from "./text.mjs";
+import { loadVocabulary } from "./vocabulary.mjs";
 
 /**
  * @typedef {import("./components.mjs").Component} Component
@@ -26,7 +26,6 @@ import { readMarkdownDoc } from "./text.mjs";
  * @typedef {import("../tokens.mjs").TokenFile} TokenFile
  *
  * @typedef {object} Model
- * @property {string} root               repository root
  * @property {string} intro              site/content/readme-intro.md
  * @property {string} version            the released version (package.json), or "" before the first release
  * @property {string[]} layers           the cascade layer order in css/domestic.css
@@ -52,6 +51,9 @@ import { readMarkdownDoc } from "./text.mjs";
  * @property {Snippet[]} snippets        every snippet, each on exactly one page
  * @property {Record<string, Snippet[]>} principleSnippets  snippets shown on a principle page or the Themes page, by site path
  * @property {Record<string, string>} exampleTargets  where each old example URL now lives: example path → site path
+ * @property {import("./data.mjs").ThemeDiff[]} themes  each prebuilt theme's tokens against their defaults
+ * @property {import("../other-systems.mjs").OtherSystems | null} otherSystems  site/data/other-systems.json, null in a fixture root without it
+ * @property {import("../vocabulary.mjs").Vocabulary} vocabulary  every documented attribute, word, class, element and knob
  */
 
 /** The Themes page (site/lib/pages.mjs), under Principles after Theming: it shows the snippets with page="principles/themes". */
@@ -89,7 +91,6 @@ export function loadModel(root) {
   const { demos, demosIntro } = loadDemos(repo);
 
   return {
-    root,
     intro: repo.read("site/content/readme-intro.md").trim(),
     version: releasedVersion(repo),
     layers: loadLayers(repo),
@@ -107,14 +108,18 @@ export function loadModel(root) {
     webComponentsReadme: readMarkdownDoc(repo, "web-components/README.md").body,
     demos,
     demosIntro,
-    demoViews: demos.length ? loadDemoViews(root) : null,
+    // Only with demo apps present: a fixture root without demos/ has no views to link.
+    demoViews: demos.length ? loadDemoViews(repo) : null,
     contributing: readOptional(repo, "CONTRIBUTING.md"),
     changelog: readOptional(repo, "CHANGELOG.md"),
-    diagrams: loadDiagrams(root),
+    diagrams: loadDiagrams(repo),
     examples,
     snippets,
     principleSnippets: Object.fromEntries([...principles.sections.map((s) => s.sitePath), THEMES_PAGE].map((path) => [path, ownedBy(snippets, path)])),
     exampleTargets: exampleTargets(examples, snippets, exampleOwner),
+    themes: loadThemes(repo),
+    otherSystems: loadOtherSystems(repo),
+    vocabulary: loadVocabulary(repo),
   };
 }
 

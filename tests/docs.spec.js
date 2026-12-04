@@ -9,7 +9,7 @@ import { GENERATED, ROOT, build, generate } from "../site/build.mjs";
 import { extractSnippets } from "../site/lib/discovery/snippets.mjs";
 import { parseTokenFile, resolveTokens, resolveValue } from "../site/lib/tokens.mjs";
 import { linksOf, validateOtherSystems } from "../site/lib/other-systems.mjs";
-import { DIAGRAM_DIR, checkDiagrams, diagramProblems, loadDiagrams } from "../site/lib/diagrams.mjs";
+import { DIAGRAM_DIR, checkDiagrams, diagramProblems } from "../site/lib/diagrams.mjs";
 import { NAV, navLabel } from "../site/lib/nav.mjs";
 import { markdownToHtml, shiftHeadings, splitSections } from "../site/lib/markdown.mjs";
 import { escapeHtml, unescapeHtml } from "../site/lib/util.mjs";
@@ -151,11 +151,11 @@ test.describe("docs build", () => {
     // Missing and orphan files, through checkDiagrams() as build.mjs calls it.
     const pages = [{ path: "components/atoms/demo.html", heading: "Demo", diagram: "demo" }];
     const one = (/** @type {string} */ name, /** @type {string} */ svg) => new Map([[name, { name, path: `${DIAGRAM_DIR}/${name}.svg`, svg: svg.trim(), ...titleDesc(svg) }]]);
-    expect(() => checkDiagrams(pages, one("demo", good), navLabel, ROOT)).not.toThrow();
-    expect(() => checkDiagrams(pages, new Map(), navLabel, ROOT)).toThrow(`${DIAGRAM_DIR} is invalid (see site/README.md, "Diagrams"):\n  ${DIAGRAM_DIR}/demo.svg: missing; components/atoms/demo.html needs a diagram`);
-    expect(() => checkDiagrams([], one("demo", good), navLabel, ROOT)).toThrow(`${DIAGRAM_DIR}/demo.svg: no element or pattern page is named demo`);
+    expect(() => checkDiagrams(pages, one("demo", good), navLabel, tokens)).not.toThrow();
+    expect(() => checkDiagrams(pages, new Map(), navLabel, tokens)).toThrow(`${DIAGRAM_DIR} is invalid (see site/README.md, "Diagrams"):\n  ${DIAGRAM_DIR}/demo.svg: missing; components/atoms/demo.html needs a diagram`);
+    expect(() => checkDiagrams([], one("demo", good), navLabel, tokens)).toThrow(`${DIAGRAM_DIR}/demo.svg: no element or pattern page is named demo`);
     // The real files: one per page, and every file is used.
-    expect([...loadDiagrams(ROOT).keys()].sort()).toEqual(diagramPages.map((p) => p.diagram).sort());
+    expect([...site.model.diagrams.keys()].sort()).toEqual(diagramPages.map((p) => p.diagram).sort());
   });
 
   test("search-index.json: one record per page; every heading is an article heading with an id that resolves", () => {

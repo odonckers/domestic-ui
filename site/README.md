@@ -24,7 +24,7 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | File | Does |
 | --- | --- |
 | `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
-| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). `repo.mjs` is the one memoized file reader. |
+| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). the data files, diagrams and themes (`data.mjs`), and the markup vocabulary (`vocabulary.mjs`). `repo.mjs` is the one memoized file reader: nothing else in `site/lib/` touches the filesystem. |
 | `site/lib/taxonomy.mjs` | The component groups and levels the docs are organized by. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
@@ -36,8 +36,8 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | `site/lib/live.mjs` | Render pages (`live/`) and the redirects at old example URLs (see [Render pages and redirects](#render-pages-and-redirects)). |
 | `site/lib/other-systems.mjs` | Validates `site/data/other-systems.json` and adds its section to each page (see [How other systems do it](#how-other-systems-do-it)). |
 | `site/check-other-systems.mjs` | Dead-link check for that file; run by `npm test`. |
-| `site/lib/demo-views.mjs` | Reads and validates `site/data/demo-views.json` (see [Demo views](#demo-views)). |
-| `site/lib/diagrams.mjs` | Reads and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
+| `site/lib/demo-views.mjs` | The demo views from `site/data/demo-views.json` as Markdown (see [Demo views](#demo-views)). |
+| `site/lib/diagrams.mjs` | Parses and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
 | `site/assets/diagrams/<slug>.svg` | One header diagram per element and pattern page, inlined into the page (not copied as a file). |
 | `site/assets/site.css` | Docs layout only, with semantic `--dui-*` tokens and the layout primitives. |
 | `site/assets/site.js` | Progressive enhancement only: scrolls the current sidebar link into view, fits live frames, runs the token filter. |

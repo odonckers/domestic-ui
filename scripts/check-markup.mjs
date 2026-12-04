@@ -26,7 +26,9 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadVocabulary, undocumentedWords } from "../site/lib/vocabulary.mjs";
+import { createRepo } from "../site/lib/discovery/repo.mjs";
+import { loadVocabulary } from "../site/lib/discovery/vocabulary.mjs";
+import { undocumentedWords } from "../site/lib/vocabulary.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -146,7 +148,7 @@ export function checkPage(vocab, file, strict) {
 
 /** @param {string[]} args */
 export function run(args) {
-  const vocab = loadVocabulary(ROOT);
+  const vocab = loadVocabulary(createRepo(ROOT));
   const problems = undocumentedWords(vocab).map((w) => `css: ${w} is used in a selector but no API block documents it`);
   /** @type {[string, boolean][]} */
   const files = args.length

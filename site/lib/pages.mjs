@@ -15,9 +15,7 @@ import { THEMES_PAGE } from "./discovery/index.mjs";
 import { COMPONENT_GROUPS, LEVELS } from "./taxonomy.mjs";
 import { inline, plainText, shiftHeadings, tokenize } from "./markdown.mjs";
 import { previewKind } from "./tokens.mjs";
-import { loadVocabulary, vocabularyMd } from "./vocabulary.mjs";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { vocabularyMd } from "./vocabulary.mjs";
 import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify, capitalize } from "./util.mjs";
 
 /**
@@ -430,25 +428,6 @@ function principlePage(model, s) {
 
 
 /**
- * Each token a theme file overrides, with the default value from
- * css/tokens/semantic.css and the theme's value, read from the files at
- * build time so the table cannot drift.
- * @param {string} root repository root
- */
-function themeDiffs(root) {
-  const strip = (/** @type {string} */ css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const semanticPath = join(root, "css/tokens/semantic.css");
-  const semantic = existsSync(semanticPath) ? strip(readFileSync(semanticPath, "utf8")) : "";
-  const defaultOf = (/** @type {string} */ name) => semantic.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))?.[1].trim() ?? "";
-  return THEMES.filter((t) => existsSync(join(root, `css/themes/${t.id}.css`))).map((t) => {
-    const file = `css/themes/${t.id}.css`;
-    const css = strip(readFileSync(join(root, file), "utf8"));
-    const tokens = [...css.matchAll(/(--dui-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => ({ name: m[1], value: m[2].trim(), default: defaultOf(m[1]) }));
-    return { ...t, file, tokens };
-  });
-}
-
-/**
  * The Themes page: how to load a theme, a radio group for the preview,
  * the themes side by side (snippets from examples/themes.html), and one
  * generated table per theme of the tokens it changes.
@@ -457,8 +436,7 @@ function themeDiffs(root) {
  */
 function themesPage(model) {
   const snippets = model.principleSnippets[THEMES_PAGE] ?? [];
-  const diffs = themeDiffs(model.root);
-  const tables = diffs.map(
+  const tables = model.themes.map(
     (d) => `### ${d.title}
 
 [\`${d.file}\`](${BLOB_URL}${d.file}), \`data-theme="${d.id}"\`.
@@ -957,7 +935,7 @@ function demosLine(model, sitePath) {
   if (!data) return [];
   const page = sitePath.replace(/\.html$/, "");
   const views = data.views.filter((v) => v.pages.includes(page));
-  return views.length ? [`Demos: ${views.map((v) => demoViewMd(model.root, data, v, page)).join("; ")}`] : [];
+  return views.length ? [`Demos: ${views.map((v) => demoViewMd(data, v, page)).join("; ")}`] : [];
 }
 
 /**
@@ -969,12 +947,9 @@ function demosLine(model, sitePath) {
 function demoViewsBlocks(model) {
   const data = model.demoViews;
   if (!data) return [];
-  const live = (/** @type {typeof data.views[number]} */ v) => {
-    const path = v.paths?.vanilla;
-    return path?.startsWith(`${LIVE_DEMO}/`) && existsSync(join(model.root, path)) ? `[Open live](site:${path}). ` : "";
-  };
+  const live = (/** @type {typeof data.views[number]} */ v) => (v.livePath ? `[Open live](site:${v.livePath}). ` : "");
   const note = `The plain HTML views run live on this site (each **Open live** link). The framework apps need a build; run them locally as [\`demos/README.md\`](${BLOB_URL}demos/README.md) explains.`;
-  const items = data.views.map((v) => `- **${v.title}**: ${v.description} ${live(v)}Source: ${demoAppLinksMd(model.root, data, v)}.`);
+  const items = data.views.map((v) => `- **${v.title}**: ${v.description} ${live(v)}Source: ${demoAppLinksMd(data, v)}.`);
   return [md(`## Views\n\n${note}\n\n${items.join("\n")}`)];
 }
 
@@ -1215,12 +1190,12 @@ function expandGuide(model, g) {
       for (const p of model.patterns) for (const css of p.cssPaths) if (!pages.has(css)) pages.set(css, p.sitePath);
       // Scopes set on any element are documented with the tokens, not on a component page.
       const fallback = (/** @type {string} */ file) => (file.startsWith("themes/") ? "principles/themes.html" : /^(tokens|base)\//.test(file) ? "principles/theming.html" : null);
-      return vocabularyMd(loadVocabulary(model.root), (file) => pages.get(`css/${file}`) ?? fallback(file));
+      return vocabularyMd(model.vocabulary, (file) => pages.get(`css/${file}`) ?? fallback(file));
     }
     if (kind === "page") {
+      // Read and checked by discovery (./discovery/content.mjs).
       const file = args.trim();
-      if (!/^examples\/[\w/-]+\.html$/.test(file) || !existsSync(join(model.root, file))) throw new Error(`${g.contentPath}: no example "${file}"`);
-      const html = readFileSync(join(model.root, file), "utf8").trimEnd();
+      const html = g.embeds[file].trimEnd();
       return `[\`${file}\`](${BLOB_URL}${file}):\n\n${fence(html, "html")}`;
     }
     const list = args
@@ -1255,9 +1230,6 @@ function guidePage(model, g) {
     blocks: [md(rewriteRepoLinks(expandGuide(model, g), model))],
   };
 }
-
-/** The demo app published with the docs: it needs no build (site/build.mjs copies it). */
-export const LIVE_DEMO = "demos/vanilla";
 
 /** Site path of the Web components page. */
 const WEB_COMPONENTS_PATH = "components/web-components.html";

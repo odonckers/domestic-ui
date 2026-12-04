@@ -10,9 +10,7 @@
  * var(--dui-…) token. No scripts, styles, classes or links, so the file
  * is safe to inline.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { byString, unescapeHtml } from "./util.mjs";
+import { unescapeHtml } from "./util.mjs";
 
 /** Where the files are, relative to the repository root. */
 export const DIAGRAM_DIR = "site/assets/diagrams";
@@ -64,21 +62,15 @@ const FORBIDDEN = [
 export const diagramName = (sitePath) => sitePath.split("/").pop()?.replace(/\.html$/, "") ?? "";
 
 /**
- * Read every diagram file. Never throws for content; see checkDiagrams().
- * @param {string} root
- * @returns {Map<string, Diagram>}
+ * One diagram file. Never throws for content; see checkDiagrams().
+ * @param {string} file its name in DIAGRAM_DIR, "button.svg"
+ * @param {string} text its content
+ * @returns {Diagram}
  */
-export function loadDiagrams(root) {
-  const dir = join(root, DIAGRAM_DIR);
-  /** @type {Map<string, Diagram>} */
-  const diagrams = new Map();
-  if (!existsSync(dir)) return diagrams;
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".svg")).sort(byString)) {
-    const svg = readFileSync(join(dir, file), "utf8").trim();
-    const text = (/** @type {string} */ tag) => unescapeHtml(svg.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? "").replace(/\s+/g, " ").trim();
-    diagrams.set(file.slice(0, -4), { name: file.slice(0, -4), path: `${DIAGRAM_DIR}/${file}`, svg, title: text("title"), desc: text("desc") });
-  }
-  return diagrams;
+export function parseDiagram(file, text) {
+  const svg = text.trim();
+  const plain = (/** @type {string} */ tag) => unescapeHtml(svg.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? "").replace(/\s+/g, " ").trim();
+  return { name: file.slice(0, -4), path: `${DIAGRAM_DIR}/${file}`, svg, title: plain("title"), desc: plain("desc") };
 }
 
 /**
@@ -134,11 +126,9 @@ export function diagramProblems(d, names, tokens) {
  * @param {import("./pages.mjs").Page[]} pages
  * @param {Map<string, Diagram>} diagrams
  * @param {(page: import("./pages.mjs").Page) => string} label the page's sidebar label
- * @param {string} root
+ * @param {Set<string>} tokens semantic token names (css/tokens/semantic.css)
  */
-export function checkDiagrams(pages, diagrams, label, root) {
-  const semantic = join(root, "css/tokens/semantic.css");
-  const tokens = new Set(existsSync(semantic) ? [...readFileSync(semantic, "utf8").matchAll(/^\s*(--dui-[a-z0-9-]+)\s*:/gm)].map((m) => m[1]) : []);
+export function checkDiagrams(pages, diagrams, label, tokens) {
   const errors = [];
   /** @type {Map<string, typeof pages[number]>} */
   const wanted = new Map();
