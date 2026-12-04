@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Discovery: read the repository and return the model every page,
  * README.md and llms*.txt are generated from. Nothing here is hard-coded

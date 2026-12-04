@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Page templates: the HTML document around each page, and its Markdown twin.
  *

@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * A minimal Markdown to HTML converter for PRINCIPLES.md and the
  * handwritten pages under site/content/. It covers the subset those use,
@@ -45,7 +44,15 @@ const DEFINITION = /^ {0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'
 /** Labels match case-insensitively with runs of whitespace collapsed (CommonMark). @param {string} label */
 const normalizeLabel = (label) => label.trim().replace(/\s+/g, " ").toLowerCase();
 
+/**
+ * @param {string[]} lines
+ * @param {number} i
+ */
 const isTableStart = (lines, i) => lines[i].trim().startsWith("|") && i + 1 < lines.length && TABLE_DELIMITER.test(lines[i + 1]);
+/**
+ * @param {string[]} lines
+ * @param {number} i
+ */
 const startsBlock = (lines, i) => FENCE.test(lines[i]) || HEADING.test(lines[i]) || isTableStart(lines, i) || LIST_ITEM.test(lines[i]);
 
 /** Split a pipe-table row into raw cells. `\|` is a literal pipe (GFM). @param {string} line */
@@ -163,6 +170,7 @@ export function inline(text, options = {}) {
   const resolve = options.resolveLink ?? ((href) => href);
   /** @type {string[]} */
   const slots = [];
+  /** @param {string} html */
   const hold = (html) => `\u0000${slots.push(html) - 1}\u0000`;
 
   let s = text.replace(/(?<!`)(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => {
@@ -378,7 +386,9 @@ export function shiftHeadings(md, delta) {
  */
 export function splitSections(md, level) {
   const marker = new RegExp(`^${"#".repeat(level)}\\s+(.*?)\\s*$`);
+  /** @type {{ heading: string, lines: string[] }[]} */
   const sections = [];
+  /** @type {string[]} */
   const intro = [];
   /** @type {string[]} */
   let current = intro;

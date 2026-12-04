@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 
+/** @type {Record<string, string>} */
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -29,6 +30,11 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+/**
+ * @param {import("node:http").ServerResponse} res
+ * @param {number} status
+ * @param {string} body
+ */
 const send = (res, status, body) => {
   res.writeHead(status, { "content-type": "text/plain; charset=utf-8" });
   res.end(body);
@@ -39,7 +45,7 @@ createServer(async (req, res) => {
 
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    pathname = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
   } catch {
     return send(res, 400, "Bad Request");
   }
