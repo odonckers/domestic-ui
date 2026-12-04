@@ -9,7 +9,7 @@
  * narrow screens.
  *
  * Our choice: the bar is the last child of the <form> it submits, so its
- * buttons submit and reset that form with no form="…" attribute, and the
+ * submit button needs no form="…" attribute, and the
  * sticky bar stops at the form's end instead of covering what follows.
  * Buttons sit at the inline end in source order, never reversed with CSS,
  * so the Tab order follows the visual order (WCAG 2.4.3); put the primary
@@ -41,7 +41,7 @@
  *     …fields…
  *     <footer data-action-bar>
  *       <button type="submit">Save customer</button>
- *       <button type="reset">Cancel</button>
+ *       <a href="…" data-button="secondary">Cancel</a>
  *     </footer>
  *   </form>
  *
@@ -66,6 +66,9 @@
   justify-content: flex-end;
   gap: var(--dui-space-xs);
   padding: var(--dui-space-s) var(--dui-space-m);
+
+  /* Clear of a phone's home bar when the page uses viewport-fit=cover. */
+  padding-block-end: max(var(--dui-space-s), env(safe-area-inset-bottom, 0));
   background-color: var(--dui-elevation-overlay-surface);
   border: var(--dui-border-width) solid transparent;
   border-radius: var(--dui-radius-surface);

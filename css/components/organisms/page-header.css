@@ -73,7 +73,7 @@
   overflow-wrap: break-word;
 }
 
-/* An app page title, not a display heading: 30px at most (--dui-font-size-page-title). */
+/* An app page title, not a display heading: 38px at most (--dui-font-size-page-title). */
 [data-page-header] > h1 {
   font-size: var(--dui-font-size-page-title);
 }

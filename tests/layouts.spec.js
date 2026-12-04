@@ -265,6 +265,7 @@ test.describe("action bar", () => {
 test.describe("plain document page", () => {
   const CONTENT = "examples/pages/content-page.html";
   const SIGN_IN = "examples/pages/sign-in.html";
+  const LANDING = "examples/pages/landing-page.html";
 
   test("header, main and footer share one centered column with a gutter", async ({ page }) => {
     for (const viewport of [WIDE, NARROW]) {
@@ -302,6 +303,39 @@ test.describe("plain document page", () => {
       expect(Math.abs(card.x - (viewport.width - card.x - card.width))).toBeLessThan(1);
       if (viewport === WIDE) expect(Math.abs(card.y - (viewport.height - card.y - card.height))).toBeLessThan(2);
     }
+  });
+
+  test("bands run the full width, keep their content in the column and touch each other", async ({ page }) => {
+    for (const viewport of [WIDE, NARROW]) {
+      await page.setViewportSize(viewport);
+      await page.goto(LANDING);
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const header = await box(page.locator("body > header"));
+      const bands = await Promise.all([0, 1, 2].map((i) => box(page.locator("main > [data-band]").nth(i))));
+      for (const band of bands) {
+        expect(band.x).toBeLessThanOrEqual(0);
+        expect(band.x + band.width).toBeGreaterThanOrEqual(width);
+      }
+      // The hero meets the header, and each band starts where the last one ends.
+      expect(Math.abs(bands[0].y - (header.y + header.height))).toBeLessThan(1);
+      expect(Math.abs(bands[1].y - (bands[0].y + bands[0].height))).toBeLessThan(1);
+      expect(Math.abs(bands[2].y - (bands[1].y + bands[1].height))).toBeLessThan(1);
+      // Content lines up with the header's column.
+      const h1 = await box(page.locator("main h1"));
+      const h2 = await box(page.locator("main > [data-band] > h2").first());
+      expect(Math.abs(h1.x - header.x)).toBeLessThan(1);
+      expect(Math.abs(h2.x - header.x)).toBeLessThan(1);
+    }
+  });
+
+  test("the hero title is larger than a page title", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await page.goto(LANDING);
+    const hero = await page.locator("main h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    await page.goto(CONTENT);
+    const title = await page.locator("main h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(hero).toBeGreaterThan(title);
   });
 
   test("an app shell page is left alone", async ({ page }) => {

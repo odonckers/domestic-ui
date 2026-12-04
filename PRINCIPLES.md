@@ -62,7 +62,7 @@ Every example must pass, and every token pair is tested against, these criteria:
   ([W3C forms tutorial](https://www.w3.org/WAI/tutorials/forms/)).
 - Tables: a `<caption>` and `th` with `scope` ([W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/)).
 - Images: meaningful `alt` text ([W3C images tutorial](https://www.w3.org/WAI/tutorials/images/)).
-- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`.
+- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`, or flip a band to the other scheme from the page around it with `data-surface="inverse"`. Use these, not hand-set color tokens, for a dark band on a light page: tokens derived from the text color (muted text, hairlines, links) follow the scheme, not a hand-set `--dui-color-text`.
 
 ## 4. Cascade layers
 
@@ -132,11 +132,11 @@ On a Display P3 screen ([`@media (color-gamut: p3)`](https://developer.mozilla.o
 
 Red, green, amber and blue have steps 3, 9 and 11. [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) numbers a scale the same way; [Tailwind v4](https://tailwindcss.com/docs/colors) and [Geist](https://vercel.com/geist/colors) also ship OKLCH ramps. Those are other systems, for comparison.
 
-**Our choice:** the default is monochrome. `--dui-color-primary` is neutral step 12 (near-black on a light page, near-white on a dark page). `--dui-color-primary-contrast` is the text on that fill (white, or the dark page color). `--dui-color-primary-hover` is a [relative color](https://www.w3.org/TR/css-color-5/#relative-colors) of the primary ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors)), so it keeps the primary's hue. Primary buttons and `type="submit"` read these three. The accent is neutral step 12 too, so links read as underlined text and checks, switches and selection are near-black (near-white in dark), as in [shadcn/ui's neutral theme](https://ui.shadcn.com/docs/theming). `--dui-color-accent-indigo` keeps an indigo solid for themes such as calm. A theme that painted primary buttons with `--dui-color-accent` sets `--dui-color-primary` (and `--dui-color-primary-contrast` when the fill needs different text).
+**Our choice:** the default is warm paper. Neutrals are ivory on the pale steps and brown ink on step 12 (hue 85 toward 45, chroma 0.035 at most), and step 2 (raised) is lighter than step 1 (the page), so cards and panels sit on the page like brighter paper. `--dui-color-primary` is neutral step 12, the ink (brown on a light page, ivory on a dark one), and `--dui-color-primary-contrast` is the paper on that fill. `--dui-color-primary-hover` is a [relative color](https://www.w3.org/TR/css-color-5/#relative-colors) of the primary ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors)), so it keeps the primary's hue. Primary buttons and `type="submit"` read these three. The accent is clay, `oklch(57% 0.17 42)`, the same in both schemes: links (as the accent text), focus, checks, switches and selection. Titles (h1 to h3) use the transitional serif stack (`--dui-font-display`), and a dotted grid (`--dui-pattern-image`) sits on the page and an app shell's frame. The earlier achromatic look, closer to [shadcn/ui's neutral theme](https://ui.shadcn.com/docs/theming), is the opt-in `neutral` theme. `--dui-color-accent-indigo` keeps an indigo solid for themes such as calm.
 
 `--dui-color-accent-text` is a relative color of `--dui-color-accent`: the same hue, with lightness and chroma set for [1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). `--dui-color-link` points at it. `--dui-color-focus` is the accent solid in light and the accent text in dark, so the ring meets [1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) on a dark page. **Our choice:** an achromatic accent (chroma 0, fading in up to 0.02) instead gives the text color for `--dui-color-accent-text` and a mid gray at 3:1 for the focus ring, so the neutral default looks like shadcn/ui's while a hued accent behaves as before. The ring is 3px and hugs the edge, like shadcn/ui's, but opaque rather than a translucent halo, so it keeps 3:1. `--dui-color-accent-hover` and `--dui-color-accent-surface` are derived from the accent too, so a theme that sets only `--dui-color-accent` still gets a matching link, hover and tint. `--dui-color-accent-contrast` is white, except on the neutral dark accent, where it is the dark page color.
 
-`--dui-color-border` is the text color at about 11% alpha, a neutral hairline. `--dui-color-border-control` stays an opaque step at 3:1 for fields, selects, checkboxes, radios and switches, whose boundary is what shows where to click or type. **Our choice:** the secondary button's border, `--dui-color-border-button`, is a softer step, because its visible text label identifies it and [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) asks for 3:1 only for the visual information needed to identify a component. `--dui-color-shadow` is black at low alpha.
+`--dui-color-border` is the ink at about 14% alpha, a warm hairline. `--dui-color-border-control` stays an opaque step at 3:1 for fields, selects, checkboxes, radios and switches, whose boundary is what shows where to click or type. **Our choice:** the secondary button's border, `--dui-color-border-button`, is a softer step, because its visible text label identifies it and [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) asks for 3:1 only for the visual information needed to identify a component. `--dui-color-shadow` is a warm brown at low alpha.
 
 Light and dark values use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark) ([CSS Color 5](https://www.w3.org/TR/css-color-5/)). `tests/contrast.js` checks the pairs below, and the status and code colors, against these thresholds. It takes a theme scope, so another theme can reuse it.
 
@@ -207,7 +207,7 @@ checks it), with light and dark values, so scopes nest, and forced colors keep t
 | Calm | `calm` | `--dui-color-accent` is `--dui-color-accent-indigo`, and `--dui-color-primary`, `-primary-hover` and `-primary-contrast` follow it (white text), so links and focus are indigo too; `--dui-color-shadow` tinted with the accent hue. Radius and density stay the default. |
 | Soft | `soft` | Warm neutrals (hue 70, chroma 0.02 at most) for every surface, text and border token; `--dui-color-accent` terracotta `oklch(55% 0.15 40)` as the primary with white text; `--dui-radius-scale` 1.5 (12 / 18px); `--dui-density-scale` 1.25 (roomier padding); `--dui-elevation-strength` 80% and a warm `--dui-color-shadow`. |
 | Compact | `compact` | `--dui-color-accent` blue `oklch(53% 0.15 250)`; `--dui-radius-scale` 0.25 (2 / 3px); `--dui-density-scale` 0 (32px controls, 44px under a coarse pointer); `--dui-elevation-strength` 35%, so hairlines carry the edges. |
-| Ivory | `ivory` | Ivory paper (hue 85) for the page and frame, with brighter cards and content panels (`--dui-elevation-raised-surface`, `--dui-elevation-panel-surface`); deep brown ink (hue 45) for text and the primary fill; `--dui-color-accent` clay `oklch(57% 0.17 42)` for links, focus and checks; h1 to h3 in the transitional serif stack at weight 500 (`--dui-font-display`, `--dui-font-weight-display`); the dotted page pattern on (`--dui-pattern-image`). |
+| Neutral | `neutral` | The achromatic look that was the default before ivory: white page (chroma 0) and near-black text for every surface, text and border token; `--dui-color-accent` and `--dui-color-primary` are the text color, so links read as underlined text; `--dui-color-surface-frame` raised; cards and the content panel on the page color; sans titles (`--dui-font-display` is `--dui-font-heading`); no page pattern (`--dui-pattern-image: none`). Muted text and hairlines still follow `--dui-contrast`. |
 
 To write your own, copy one of these files: keep the `@layer` statement and the `@layer tokens` block,
 set only semantic tokens, give each color a light and a dark value, and add your scope to
@@ -237,21 +237,21 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 
 | Token | Purpose | Default (primitive, light / dark) |
 | --- | --- | --- |
-| `--dui-color-surface` | Page and control background (neutral step 1) | light: `neutral-1` (`oklch(100% 0 0)`)<br>dark: `neutral-dark-1` (`oklch(14.5% 0 0)`) |
-| `--dui-color-surface-raised` | Slightly lifted areas: neutral buttons, table row hover, cards (step 2) | light: `neutral-2` (`oklch(98.5% 0 0)`)<br>dark: `neutral-dark-2` (`oklch(20.5% 0 0)`) |
-| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(97% 0 0)`)<br>dark: `neutral-dark-3` (`oklch(22% 0 0)`) |
-| `--dui-color-surface-hover` | Hover fill of quiet buttons, nav, menu and listbox rows (step 4) | light: `neutral-4` (`oklch(96% 0 0)`)<br>dark: `neutral-dark-4` (`oklch(26.9% 0 0)`) |
-| `--dui-color-surface-active` | Pressed fill of quiet buttons (step 5) | light: `neutral-5` (`oklch(93.5% 0 0)`)<br>dark: `neutral-dark-5` (`oklch(31% 0 0)`) |
-| `--dui-color-surface-frame` | Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel | `--dui-color-surface-raised` |
-| `--dui-color-text` | Body text (step 12) | light: `neutral-12` (`oklch(14.5% 0 0)`)<br>dark: `neutral-dark-12` (`oklch(98.5% 0 0)`) |
-| `--dui-color-text-muted` | Secondary text, captions, list markers (step 11, still 4.5:1). Above `--dui-contrast` 1 it moves toward `--dui-color-text` | light: `neutral-11` (`oklch(50.5% 0 0)`)<br>dark: `neutral-dark-11` (`oklch(70.8% 0 0)`) |
-| `--dui-color-border` | Decorative hairline: the text color at about 11% alpha, times `--dui-contrast` | light: `neutral-12` at 11% (`oklch(14.5% 0 0 / 11%)`)<br>dark: `neutral-dark-12` at 10% (`oklch(98.5% 0 0 / 10%)`) |
-| `--dui-color-border-control` | Boundaries of fields, selects, checkboxes, radios and switches (step 8, 3:1) | light: `neutral-8` (`oklch(60% 0 0)`)<br>dark: `neutral-dark-8` (`oklch(58% 0 0)`) |
-| `--dui-color-border-control-hover` | Field border on hover (step 9) | light: `neutral-9` (`oklch(55.6% 0 0)`)<br>dark: `neutral-dark-9` (`oklch(65% 0 0)`) |
-| `--dui-color-border-button` | Secondary button border (step 6): softer, because the visible label identifies the button | light: `neutral-6` (`oklch(92.2% 0 0)`)<br>dark: `neutral-dark-6` (`oklch(37.1% 0 0)`) |
-| `--dui-color-primary` | Primary action fill (neutral step 12) | light: `neutral-12` (`oklch(14.5% 0 0)`)<br>dark: `neutral-dark-12` (`oklch(98.5% 0 0)`) |
-| `--dui-color-primary-contrast` | Text on the primary fill | light: `white` (`oklch(100% 0 0)`)<br>dark: `neutral-dark-1` (`oklch(14.5% 0 0)`) |
-| `--dui-color-accent` | Accent solid for selection, checks, switches and focus (neutral step 12, so the default is monochrome) | light: `neutral-12` (`oklch(14.5% 0 0)`)<br>dark: `neutral-dark-12` (`oklch(98.5% 0 0)`) |
+| `--dui-color-surface` | Page and control background: ivory paper (neutral step 1) | light: `neutral-1` (`oklch(96.6% 0.012 85)`)<br>dark: `neutral-dark-1` (`oklch(18.5% 0.012 55)`) |
+| `--dui-color-surface-raised` | Brighter paper on the page: cards, panels, neutral buttons, table row hover (step 2) | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-2` (`oklch(21.5% 0.014 55)`) |
+| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(22% 0.015 55)`) |
+| `--dui-color-surface-hover` | Hover fill of quiet buttons, nav, menu and listbox rows (step 4) | light: `neutral-4` (`oklch(92.4% 0.016 80)`)<br>dark: `neutral-dark-4` (`oklch(27% 0.016 55)`) |
+| `--dui-color-surface-active` | Pressed fill of quiet buttons (step 5) | light: `neutral-5` (`oklch(89.8% 0.018 78)`)<br>dark: `neutral-dark-5` (`oklch(31% 0.018 55)`) |
+| `--dui-color-surface-frame` | Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel | `--dui-color-surface` |
+| `--dui-color-text` | Body text: the ink (step 12) | light: `neutral-12` (`oklch(28% 0.035 45)`)<br>dark: `neutral-dark-12` (`oklch(95% 0.012 85)`) |
+| `--dui-color-text-muted` | Secondary text, captions, list markers (step 11, still 4.5:1). Above `--dui-contrast` 1 it moves toward `--dui-color-text` | light: `neutral-11` (`oklch(49% 0.03 55)`)<br>dark: `neutral-dark-11` (`oklch(75% 0.02 70)`) |
+| `--dui-color-border` | Decorative hairline: the ink at about 14% alpha, times `--dui-contrast` | light: `neutral-12` at 14% (`oklch(28% 0.035 45 / 14%)`)<br>dark: `neutral-dark-12` at 12% (`oklch(95% 0.012 85 / 12%)`) |
+| `--dui-color-border-control` | Boundaries of fields, selects, checkboxes, radios and switches (step 8, 3:1) | light: `neutral-8` (`oklch(57% 0.03 60)`)<br>dark: `neutral-dark-8` (`oklch(57% 0.025 60)`) |
+| `--dui-color-border-control-hover` | Field border on hover (step 9) | light: `neutral-9` (`oklch(50% 0.03 55)`)<br>dark: `neutral-dark-9` (`oklch(66% 0.022 65)`) |
+| `--dui-color-border-button` | Secondary button border (step 6): softer, because the visible label identifies the button | light: `neutral-6` (`oklch(86% 0.02 75)`)<br>dark: `neutral-dark-6` (`oklch(35% 0.02 55)`) |
+| `--dui-color-primary` | Primary action fill: the ink (neutral step 12) | light: `neutral-12` (`oklch(28% 0.035 45)`)<br>dark: `neutral-dark-12` (`oklch(95% 0.012 85)`) |
+| `--dui-color-primary-contrast` | Text on the primary fill: paper on ink | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-1` (`oklch(18.5% 0.012 55)`) |
+| `--dui-color-accent` | Accent solid for selection, checks, switches and focus, and the hue of links: clay | `clay-9` (`oklch(57% 0.17 42)`) |
 | `--dui-color-accent-indigo` | An indigo accent solid, more vivid on a Display P3 screen; the calm theme's accent | light: `indigo-9` (`oklch(53% 0.215 272)`)<br>dark: `indigo-dark-9` (`oklch(53% 0.215 272)`) |
 | `--dui-color-accent-contrast` | Text on the accent fill, white in both schemes | `white` (`oklch(100% 0 0)`) |
 | `--dui-color-link-visited` | Visited links | light: `purple-11` (`oklch(46.2% 0.195 299)`)<br>dark: `purple-dark-11` (`oklch(80.1% 0.127 306)`) |
@@ -260,17 +260,17 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | `--dui-color-warning` | Warning badges and messages (amber step 11) | light: `amber-11` (`oklch(47% 0.098 75)`)<br>dark: `amber-dark-11` (`oklch(80% 0.12 75)`) |
 | `--dui-color-info` | Informational alerts and toasts (blue step 11, separate from the accent, so a brand color never reads as a status) | light: `blue-11` (`oklch(48% 0.12 245)`)<br>dark: `blue-dark-11` (`oklch(80% 0.108 245)`) |
 | `--dui-color-mark` | mark and ::selection background | light: `yellow-3` (`oklch(95.3% 0.093 99)`)<br>dark: `yellow-dark-9` (`oklch(83.4% 0.141 97)`) |
-| `--dui-color-mark-text` | Text on mark | `neutral-12` (`oklch(14.5% 0 0)`) |
+| `--dui-color-mark-text` | Text on mark | `neutral-12` (`oklch(28% 0.035 45)`) |
 | `--dui-color-backdrop` | dialog::backdrop | light: `black-a40` (`oklch(0% 0 0 / 40%)`)<br>dark: `black-a60` (`oklch(0% 0 0 / 60%)`) |
-| `--dui-color-shadow` | Shadow color: black at low alpha | light: `neutral-shadow` (`oklch(0% 0 0 / 10%)`)<br>dark: `neutral-dark-shadow` (`oklch(0% 0 0 / 46%)`) |
+| `--dui-color-shadow` | Shadow color: warm brown at low alpha | light: `neutral-shadow` (`oklch(30% 0.04 45 / 10%)`)<br>dark: `neutral-dark-shadow` (`oklch(10% 0.02 45 / 50%)`) |
 | `--dui-color-code-keyword` | JS keywords and CSS at-rules in highlighted code (4.5:1 on surface-sunken) | light: `purple-11` (`oklch(46.2% 0.195 299)`)<br>dark: `purple-dark-11` (`oklch(80.1% 0.127 306)`) |
 | `--dui-color-code-string` | Strings and HTML attribute values in highlighted code (4.5:1 on surface-sunken) | light: `green-11` (`oklch(47% 0.128 150)`)<br>dark: `green-dark-11` (`oklch(80% 0.12 150)`) |
-| `--dui-color-code-comment` | Comments in highlighted code (4.5:1 on surface-sunken) | light: `neutral-11` (`oklch(50.5% 0 0)`)<br>dark: `neutral-dark-11` (`oklch(70.8% 0 0)`) |
+| `--dui-color-code-comment` | Comments in highlighted code (4.5:1 on surface-sunken) | light: `neutral-11` (`oklch(49% 0.03 55)`)<br>dark: `neutral-dark-11` (`oklch(75% 0.02 70)`) |
 | `--dui-color-code-tag` | HTML tag names and CSS selectors in highlighted code (4.5:1 on surface-sunken) | light: `blue-11` (`oklch(48% 0.12 245)`)<br>dark: `blue-dark-11` (`oklch(80% 0.108 245)`) |
 | `--dui-color-code-attribute` | HTML attribute names in highlighted code (4.5:1 on surface-sunken) | light: `amber-11` (`oklch(47% 0.098 75)`)<br>dark: `amber-dark-11` (`oklch(80% 0.12 75)`) |
 | `--dui-color-code-property` | CSS and JS properties in highlighted code (4.5:1 on surface-sunken) | light: `teal-11` (`oklch(49.1% 0.081 203)`)<br>dark: `teal-dark-11` (`oklch(77.3% 0.099 203)`) |
 | `--dui-color-code-number` | Numbers and units in highlighted code (4.5:1 on surface-sunken) | light: `red-11` (`oklch(48% 0.16 27)`)<br>dark: `red-dark-11` (`oklch(80% 0.114 27)`) |
-| `--dui-color-code-punctuation` | Brackets, braces and separators in highlighted code (4.5:1 on surface-sunken) | light: `neutral-punctuation` (`oklch(37% 0 0)`)<br>dark: `neutral-dark-punctuation` (`oklch(83.5% 0 0)`) |
+| `--dui-color-code-punctuation` | Brackets, braces and separators in highlighted code (4.5:1 on surface-sunken) | light: `neutral-punctuation` (`oklch(37% 0.03 45)`)<br>dark: `neutral-dark-punctuation` (`oklch(84% 0.015 75)`) |
 | `--dui-font-body` | Body font stack | `--dui-font-stack-system-ui` (`system-ui`, `-apple-system`, `"Segoe UI Variable Text"`, `"Segoe UI"`, Roboto, `"Noto Sans"`, `"Helvetica Neue"`, Arial, `sans-serif`) |
 | `--dui-font-mono` | Code font stack | `--dui-font-stack-monospace` (`ui-monospace`, …, `monospace`) |
 | `--dui-font-weight-body` | Body weight | `font-weight-400` (400) |
@@ -287,14 +287,14 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | `--dui-font-size-ui` | Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells | `--dui-step--1` (14px) |
 | `--dui-font-size-field` | Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer | `--dui-font-size-ui`; `max(--dui-font-size-ui, --dui-step-0)` under `pointer: coarse` |
 | `--dui-font-size-badge` | Badge text, as shadcn/ui sets its badge | `font-size-0-75` (0.75rem, 12px) |
-| `--dui-font-size-page-title` | The `h1` of a page header or an app shell | `--dui-step-3` (1.875rem at most) |
+| `--dui-font-size-page-title` | The `h1` of a page header or an app shell | `--dui-step-4` (2.375rem at most, one step above h2) |
 | `--dui-font-size-code` | code, kbd, samp, pre (relative) | `font-size-relative-90` (0.9em) |
 | `--dui-line-height-body` | Body text | `leading-150` (1.5) |
 | `--dui-line-height-heading` | Headings, buttons, pre | `leading-120` (1.2) |
 | `--dui-line-height-display` | h1 | `leading-110` (1.1) |
 | `--dui-letter-spacing-heading` | h2, h3 | `tracking-tight` (-0.02em) |
 | `--dui-letter-spacing-display` | h1 | `tracking-tighter` (-0.03em) |
-| `--dui-measure` | Max line length for prose | `size-65ch` (65ch) |
+| `--dui-measure` | Max line length for prose | `size-60ch` (60ch) |
 | `--dui-space-3xs` | Space scale | `space-1` (0.125rem) |
 | `--dui-space-2xs` | Space scale | `space-2` (0.25rem) |
 | `--dui-space-xs` | Space scale | `space-3` (0.5rem) |
@@ -306,7 +306,7 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | `--dui-space-3xl` | Space scale | `space-9` (4rem) |
 | `--dui-size-target` | Comfortable control height (WCAG 2.5.8 needs 24px; this gives 36px) | `size-2-25` (2.25rem); `size-2-75` (2.75rem) under `pointer: coarse` |
 | `--dui-size-target-compact` | Compact control height | `size-2` (2rem); `size-2-75` under `pointer: coarse` |
-| `--dui-size-target-small` | Small buttons (32px at every pointer, over the 24px minimum) | `size-2` (2rem) |
+| `--dui-size-target-small` | Small buttons (32px, 44px under a coarse pointer) | `size-2` (2rem) |
 | `--dui-size-target-large` | Large buttons | `size-2-5` (2.5rem); `size-3-25` (3.25rem) under `pointer: coarse` |
 | `--dui-size-target-row` | Comfortable row height of nav, menu, listbox and list items | `size-2` (2rem); `size-2-75` under `pointer: coarse` |
 | `--dui-size-target-row-compact` | Compact row height | `size-1-75` (1.75rem); `size-2-75` under `pointer: coarse` |
@@ -573,13 +573,13 @@ Each of these is a choice between valid options, not a standard.
   and everything respects the user's font size ([1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
 - **Our choice:** interface text (buttons, fields, nav, menus, tabs, badges, tooltips, table cells) is 14px
   (`--dui-font-size-ui`), as in Primer, Fluent 2, Radix Themes and shadcn/ui, for comparison; prose stays 16px.
-  An app page title (`--dui-font-size-page-title`) is 30px at most; steps 4 and 5 are for docs and marketing heroes.
+  An app page title (`--dui-font-size-page-title`) is step 4, 38px at most, one step above h2; step 5 is for docs and marketing heroes.
 - **Our choice:** text fields, selects and text areas use `--dui-font-size-field`: the UI size on a fine pointer and at
   least 16px under a coarse one ([`pointer`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/pointer),
   [`max()`](https://developer.mozilla.org/en-US/docs/Web/CSS/max)), because iOS Safari zooms the page into a focused
   field with smaller text. The 44px coarse-pointer field height already fits it. The viewport meta never limits zoom
   ([1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
-- **Our choice:** a 65ch measure for prose, near the commonly cited 45 to 75 characters per line
+- **Our choice:** a 60ch measure for prose, near the commonly cited 45 to 75 characters per line
   ([WCAG 1.4.8 Visual Presentation](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html) asks for 80 or fewer).
 - **Our choice:** rhythm from the "lobotomized owl" selector (`* + *`) inside flow containers
   ([Heydon Pickering](https://alistapart.com/article/axiomatic-css-and-lobotomized-owls/)), wrapped in
@@ -942,7 +942,7 @@ domestic-ui applies nine of them:
 - **Aesthetic:** the default theme looks finished with zero CSS written by the consumer ([§ 5](PRINCIPLES.md#5-theming)).
 - **Understandable:** the markup is the API; a native element looks and behaves like itself
   ([§ 1](PRINCIPLES.md#1-native-element-first)).
-- **Unobtrusive:** neutral surfaces and a monochrome default leave room for the product's own content.
+- **Unobtrusive:** paper surfaces, brown ink and one accent leave room for the product's own content.
 - **Honest:** a control never looks like something it is not; links stay underlined, buttons look pressable
   ([§ 8](PRINCIPLES.md#8-opinions-we-hold)).
 - **Long-lasting:** we build on web standards, so the system ages with the platform rather than a framework.

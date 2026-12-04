@@ -23,7 +23,9 @@
 @layer reset, tokens, base, layout, components, utilities;
 
 @layer tokens {
-  [data-theme="calm"] {
+  /* Also on knob scopes inside the theme: semantic.css re-derives some of these tokens there and would otherwise drop the theme's values. */
+  [data-theme="calm"],
+  [data-theme="calm"] :where([data-motion], [data-density], [data-contrast]) {
     --dui-color-accent: var(--dui-color-accent-indigo);
     --dui-color-primary: var(--dui-color-accent);
     --dui-color-primary-hover: var(--dui-color-accent-hover);
