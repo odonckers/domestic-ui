@@ -90,16 +90,20 @@ body {
  * article always keep the rhythm, because they hold prose whatever their
  * class; class-free semantic HTML keeps it everywhere, and the layout
  * primitives (.stack, .cluster, .grid) set their own gap.
+ *
+ * Rendered Markdown from a framework or a CMS lands in a wrapper <div>
+ * (Astro's <Content />, MDX, an HTML field), which flow spacing skips.
+ * API: data-prose on that wrapper gives its children the same rhythm.
  */
-:where(body, main, article, section, aside, header, footer, nav, blockquote, figure, li, dd, details, dialog, fieldset, form, td, th):where(body, main, article, :not([class])) > * + * {
+:where(body, main, article, section, aside, header, footer, nav, blockquote, figure, li, dd, details, dialog, fieldset, form, td, th, [data-prose]):where(body, main, article, [data-prose], :not([class])) > * + * {
   margin-block-start: var(--dui-space-m);
 }
 
-:where(body, main, article, section, aside, details, dialog, form):where(body, main, article, :not([class])) > * + :where(h1, h2, h3) {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > * + :where(h1, h2, h3) {
   margin-block-start: var(--dui-space-xl);
 }
 
-:where(body, main, article, section, aside, details, dialog, form):where(body, main, article, :not([class])) > :where(h1, h2, h3, h4, h5, h6) + * {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > :where(h1, h2, h3, h4, h5, h6) + * {
   margin-block-start: var(--dui-space-xs);
 }
 
@@ -107,7 +111,7 @@ body {
  * A heading straight after a heading (an h2 then its first h3) keeps a
  * full step apart, so the two do not read as one double title.
  */
-:where(body, main, article, section, aside, details, dialog, form):where(body, main, article, :not([class])) > :where(h1, h2, h3, h4, h5, h6) + :where(h1, h2, h3, h4, h5, h6) {
+:where(body, main, article, section, aside, details, dialog, form, [data-prose]):where(body, main, article, [data-prose], :not([class])) > :where(h1, h2, h3, h4, h5, h6) + :where(h1, h2, h3, h4, h5, h6) {
   margin-block-start: var(--dui-space-m);
 }
 

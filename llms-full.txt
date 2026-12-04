@@ -316,6 +316,7 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-page-header`: bare ([docs](https://odonckers.github.io/domestic-ui/components/organisms/page-header.md))
 - `data-pagination`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/pagination.md))
 - `data-popover`: bare, or `block-start`, `inline-end`, `inline-start` ([docs](https://odonckers.github.io/domestic-ui/patterns/popover.md))
+- `data-prose`: bare ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-scroll`: `block`, `inline` ([docs](https://odonckers.github.io/domestic-ui/layouts/scroll.md))
 - `data-split`: bare, or `1:1`, `1:2`, `2:1` ([docs](https://odonckers.github.io/domestic-ui/patterns/split.md))
 - `data-surface`: `inverse` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
@@ -3057,6 +3058,19 @@ Native HTML elements styled by the base layer, with no classes.
 </blockquote>
 ```
 
+#### Rendered Markdown
+
+```html
+<div data-prose>
+  <p>Markdown from a framework or a CMS often arrives inside a wrapper element.</p>
+  <p><code>data-prose</code> on that wrapper spaces its paragraphs, lists and headings like an article.</p>
+  <ul>
+    <li>Astro's <code>&lt;Content /&gt;</code></li>
+    <li>MDX and CMS rich text</li>
+  </ul>
+</div>
+```
+
 #### Lists
 
 ```html
@@ -3187,6 +3201,7 @@ None: write semantic HTML.
 
 - `data-color-scheme="light" | "dark"`
 - `data-surface="inverse"`
+- `data-prose on that wrapper gives its children the same rhythm.`
 
 | File | Covers |
 | --- | --- |
