@@ -53,6 +53,8 @@
 
 input[type="checkbox"][role="switch"] {
   --_thumb-dir: 1;
+  --_track: var(--dui-color-border-control);
+  --_track-hover: var(--dui-color-border-control-hover);
 
   appearance: none;
   display: inline-flex;
@@ -62,7 +64,7 @@ input[type="checkbox"][role="switch"] {
   flex-shrink: 0;
   margin: 0;
   padding: 0;
-  background-color: var(--dui-color-border-control);
+  background-color: var(--_track);
   border: var(--dui-border-width) solid transparent;
   border-radius: var(--dui-radius-pill);
   box-shadow: var(--dui-elevation-control);
@@ -81,7 +83,8 @@ input[type="checkbox"][role="switch"]::before {
 }
 
 input[type="checkbox"][role="switch"]:checked {
-  background-color: var(--dui-color-accent);
+  --_track: var(--dui-color-accent);
+  --_track-hover: var(--dui-color-accent-hover);
 }
 
 input[type="checkbox"][role="switch"]:dir(rtl) {
@@ -98,13 +101,7 @@ input[type="checkbox"][role="switch"]:checked:focus-visible {
 
 @media (hover: hover) {
   input[type="checkbox"][role="switch"]:hover:not(:disabled) {
-    background-color: var(--dui-color-border-control-hover);
-  }
-}
-
-@media (hover: hover) {
-  input[type="checkbox"][role="switch"]:checked:hover:not(:disabled) {
-    background-color: var(--dui-color-accent-hover);
+    background-color: var(--_track-hover);
   }
 }
 
