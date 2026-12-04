@@ -22,7 +22,9 @@
 @layer reset, tokens, base, layout, components, utilities;
 
 @layer tokens {
-  [data-theme="soft"] {
+  /* Also on knob scopes inside the theme: semantic.css re-derives some of these tokens there and would otherwise drop the theme's values. */
+  [data-theme="soft"],
+  [data-theme="soft"] :where([data-motion], [data-density], [data-contrast]) {
     --dui-color-surface: light-dark(oklch(99.2% 0.004 70deg), oklch(17% 0.006 70deg));
     --dui-color-surface-raised: light-dark(oklch(98% 0.006 70deg), oklch(19.5% 0.008 70deg));
     --dui-color-surface-sunken: light-dark(oklch(96% 0.008 70deg), oklch(22.5% 0.01 70deg));

@@ -91,18 +91,22 @@
   color: var(--dui-color-link);
 }
 
-[data-pagination] a[href]:hover {
-  background-color: var(--dui-color-surface-sunken);
-  text-decoration-line: underline;
+@media (hover: hover) {
+  [data-pagination] a[href]:hover {
+    background-color: var(--dui-color-surface-sunken);
+    text-decoration-line: underline;
+  }
 }
 
-[data-pagination] a[aria-current="page"],
-[data-pagination] a[aria-current="page"]:hover {
-  background-color: var(--dui-color-accent);
-  color: var(--dui-color-accent-contrast);
-  border-color: var(--dui-color-accent);
-  font-weight: var(--dui-font-weight-strong);
-  text-decoration-line: none;
+@media (hover: hover) {
+  [data-pagination] a[aria-current="page"],
+  [data-pagination] a[aria-current="page"]:hover {
+    background-color: var(--dui-color-accent);
+    color: var(--dui-color-accent-contrast);
+    border-color: var(--dui-color-accent);
+    font-weight: var(--dui-font-weight-strong);
+    text-decoration-line: none;
+  }
 }
 
 [data-pagination] a[aria-current="page"]:focus-visible {

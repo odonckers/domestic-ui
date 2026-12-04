@@ -120,7 +120,7 @@ const appearances = /** @type {const} */ ([
 /** @type {ThemeScope[]} */
 const themeScopes = [
   { id: "default" },
-  ...["calm", "soft", "compact", "ivory"].map((theme) => ({ id: theme, theme, stylesheet: `css/themes/${theme}.css`, pages: ["button", "field", "card", "data-table", "app-shell", "themes-page"] })),
+  ...["calm", "soft", "compact", "neutral"].map((theme) => ({ id: theme, theme, stylesheet: `css/themes/${theme}.css`, pages: ["button", "field", "card", "data-table", "app-shell", "themes-page"] })),
 ];
 
 test.use({ locale: "en-US", timezoneId: "UTC" });

@@ -21,8 +21,10 @@ export const settleAnimations = (page) =>
     // Two frames first: under CI load WebKit can report no animations before an
     // @starting-style transition has started, and a read then sees mid-fade colors.
     for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+    // Only time-based animations: scroll-driven ones (css/layout/scroll.css edge fades) never finish.
     // An animation canceled while we wait rejects `finished`; that is settled too.
-    await Promise.all(document.getAnimations().map((a) => a.finished.then(noop, noop)));
+    const timed = document.getAnimations().filter((a) => a.timeline === document.timeline);
+    await Promise.all(timed.map((a) => a.finished.then(noop, noop)));
     function noop() {}
   });
 

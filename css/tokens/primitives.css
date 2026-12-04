@@ -29,52 +29,62 @@
  *   11 muted or accent text, 12 text.
  * Red, green, amber and blue have steps 3, 9 and 11 only. Purple, teal
  * and yellow keep the code-highlight and mark hues.
- * Our choice: the default is monochrome, like shadcn/ui's neutral theme
- * (https://ui.shadcn.com/docs/theming): the primary action and the accent
- * both use neutral 12 (near-black or near-white). Indigo stays as a
- * primitive for themes such as calm.
+ * Our choice: the default is ivory paper and brown ink with a clay accent.
+ * The primary action uses neutral 12 (the ink); links, focus, checks and
+ * selection use clay. The neutral theme (css/themes/neutral.css) keeps
+ * the earlier achromatic look. Indigo stays as a primitive for themes
+ * such as calm.
  *
  * Custom properties: https://developer.mozilla.org/en-US/docs/Web/CSS/--*
  */
 
 :root,
 ::backdrop {
-  /* Neutral, light. Achromatic (chroma 0), as shadcn/ui's neutral base. */
+  /*
+   * Neutral, light: ivory paper and brown ink. Hue 85 on the pale steps
+   * warms toward 45 on the ink, chroma 0.035 at most, so it reads as warm
+   * paper, not as a color. Our choice: step 2 (raised) is lighter than
+   * step 1 (page), so cards and panels sit on the page like brighter paper.
+   */
 
-  --dui-color-neutral-1: oklch(100% 0 0deg); /* Step 1, page: white */
-  --dui-color-neutral-2: oklch(98.5% 0 0deg); /* Step 2, raised */
-  --dui-color-neutral-3: oklch(97% 0 0deg); /* Step 3, sunken or element */
-  --dui-color-neutral-4: oklch(96% 0 0deg); /* Step 4, hover */
-  --dui-color-neutral-5: oklch(93.5% 0 0deg); /* Step 5, active or selected */
-  --dui-color-neutral-6: oklch(92.2% 0 0deg); /* Step 6, subtle border */
-  --dui-color-neutral-7: oklch(87% 0 0deg); /* Step 7, border */
-  --dui-color-neutral-8: oklch(60% 0 0deg); /* Step 8, control border, 3:1 on steps 1 to 3 */
-  --dui-color-neutral-9: oklch(55.6% 0 0deg); /* Step 9, solid */
-  --dui-color-neutral-10: oklch(50% 0 0deg); /* Step 10, solid hover */
-  --dui-color-neutral-11: oklch(50.5% 0 0deg); /* Step 11, muted text, 4.5:1 on steps 1 to 5 and on status tints */
-  --dui-color-neutral-12: oklch(14.5% 0 0deg); /* Step 12, text, and the light primary fill */
-  --dui-color-neutral-12-a11: oklch(14.5% 0 0deg / 11%); /* Hairline: the text color at 11% alpha */
-  --dui-color-neutral-punctuation: oklch(37% 0 0deg); /* Code punctuation, darker than muted text */
-  --dui-color-neutral-shadow: oklch(0% 0 0deg / 10%); /* Shadow: black at 10% */
+  --dui-color-neutral-1: oklch(96.6% 0.012 85deg); /* Step 1, page: ivory */
+  --dui-color-neutral-2: oklch(98.8% 0.006 85deg); /* Step 2, raised: brighter paper for cards and panels */
+  --dui-color-neutral-3: oklch(93.8% 0.014 82deg); /* Step 3, sunken or element */
+  --dui-color-neutral-4: oklch(92.4% 0.016 80deg); /* Step 4, hover */
+  --dui-color-neutral-5: oklch(89.8% 0.018 78deg); /* Step 5, active or selected */
+  --dui-color-neutral-6: oklch(86% 0.02 75deg); /* Step 6, subtle border */
+  --dui-color-neutral-7: oklch(80% 0.022 70deg); /* Step 7, border */
+  --dui-color-neutral-8: oklch(57% 0.03 60deg); /* Step 8, control border, 3:1 on steps 1 to 3 */
+  --dui-color-neutral-9: oklch(50% 0.03 55deg); /* Step 9, solid */
+  --dui-color-neutral-10: oklch(45% 0.032 52deg); /* Step 10, solid hover */
+  --dui-color-neutral-11: oklch(49% 0.03 55deg); /* Step 11, muted text, 4.5:1 on steps 1 to 5 and on status tints */
+  --dui-color-neutral-12: oklch(28% 0.035 45deg); /* Step 12, ink: text, and the light primary fill */
+  --dui-color-neutral-12-a11: oklch(28% 0.035 45deg / 14%); /* Hairline: the ink at 14% alpha */
+  --dui-color-neutral-punctuation: oklch(37% 0.03 45deg); /* Code punctuation, darker than muted text */
+  --dui-color-neutral-shadow: oklch(30% 0.04 45deg / 10%); /* Shadow: warm brown at 10% */
 
-  /* Neutral, dark. Achromatic. Lightness rises with the step. */
+  /* Neutral, dark: brown-black paper and ivory ink. Lightness rises with the step. */
 
-  --dui-color-neutral-dark-1: oklch(14.5% 0 0deg); /* Step 1, page */
-  --dui-color-neutral-dark-2: oklch(20.5% 0 0deg); /* Step 2, raised */
-  --dui-color-neutral-dark-3: oklch(22% 0 0deg); /* Step 3, sunken or element */
-  --dui-color-neutral-dark-4: oklch(26.9% 0 0deg); /* Step 4, hover */
-  --dui-color-neutral-dark-5: oklch(31% 0 0deg); /* Step 5, active or selected */
-  --dui-color-neutral-dark-6: oklch(37.1% 0 0deg); /* Step 6, subtle border */
-  --dui-color-neutral-dark-7: oklch(44% 0 0deg); /* Step 7, border */
-  --dui-color-neutral-dark-8: oklch(58% 0 0deg); /* Step 8, control border, 3:1 on steps 1 to 3 and every elevation surface */
-  --dui-color-neutral-dark-9: oklch(65% 0 0deg); /* Step 9, solid */
-  --dui-color-neutral-dark-10: oklch(70% 0 0deg); /* Step 10, solid hover */
-  --dui-color-neutral-dark-11: oklch(70.8% 0 0deg); /* Step 11, muted text */
-  --dui-color-neutral-dark-12: oklch(98.5% 0 0deg); /* Step 12, text, and the dark primary fill */
-  --dui-color-neutral-dark-12-a10: oklch(98.5% 0 0deg / 10%); /* Hairline: the text color at 10% alpha */
-  --dui-color-neutral-dark-punctuation: oklch(83.5% 0 0deg); /* Code punctuation, lighter than muted text */
-  --dui-color-neutral-dark-shadow: oklch(0% 0 0deg / 46%); /* Shadow: black at 46% */
-  --dui-color-neutral-dark-12-a6: oklch(98.5% 0 0deg / 6%); /* Top highlight on raised dark surfaces: the text color at 6% alpha */
+  --dui-color-neutral-dark-1: oklch(18.5% 0.012 55deg); /* Step 1, page */
+  --dui-color-neutral-dark-2: oklch(21.5% 0.014 55deg); /* Step 2, raised */
+  --dui-color-neutral-dark-3: oklch(22% 0.015 55deg); /* Step 3, sunken or element */
+  --dui-color-neutral-dark-4: oklch(27% 0.016 55deg); /* Step 4, hover */
+  --dui-color-neutral-dark-5: oklch(31% 0.018 55deg); /* Step 5, active or selected */
+  --dui-color-neutral-dark-6: oklch(35% 0.02 55deg); /* Step 6, subtle border */
+  --dui-color-neutral-dark-7: oklch(42% 0.022 58deg); /* Step 7, border */
+  --dui-color-neutral-dark-8: oklch(57% 0.025 60deg); /* Step 8, control border, 3:1 on steps 1 to 3 and every elevation surface */
+  --dui-color-neutral-dark-9: oklch(66% 0.022 65deg); /* Step 9, solid */
+  --dui-color-neutral-dark-10: oklch(71% 0.02 68deg); /* Step 10, solid hover */
+  --dui-color-neutral-dark-11: oklch(75% 0.02 70deg); /* Step 11, muted text */
+  --dui-color-neutral-dark-12: oklch(95% 0.012 85deg); /* Step 12, ivory ink: text, and the dark primary fill */
+  --dui-color-neutral-dark-12-a10: oklch(95% 0.012 85deg / 12%); /* Hairline: the ink at 12% alpha */
+  --dui-color-neutral-dark-punctuation: oklch(84% 0.015 75deg); /* Code punctuation, lighter than muted text */
+  --dui-color-neutral-dark-shadow: oklch(10% 0.02 45deg / 50%); /* Shadow: near-black brown at 50% */
+  --dui-color-neutral-dark-12-a6: oklch(95% 0.012 85deg / 6%); /* Top highlight on raised dark surfaces: the ink at 6% alpha */
+
+  /* Clay, the default accent. Hue 42. White text on it is 4.8:1. */
+
+  --dui-color-clay-9: oklch(57% 0.17 42deg); /* Clay solid: links (as accent text), focus, checks, switches and selection */
 
   /* Indigo, light. Hue 272. Used by the calm theme. */
 
@@ -191,14 +201,19 @@
   --dui-font-size-fluid-3: clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem); /* 24px to 30px */
   --dui-font-size-fluid-4: clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem); /* 28px to 38px */
   --dui-font-size-fluid-5: clamp(2rem, 1.6667rem + 1.6667vw, 3rem); /* 32px to 48px */
+  --dui-font-size-fluid-6: clamp(2.5rem, 2rem + 2.5vw, 4rem); /* 40px to 64px */
+  --dui-font-size-fluid-7: clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem); /* 44px to 76px */
   --dui-font-size-relative-90: 0.9em;
 
   /* Line heights and tracking */
+  --dui-leading-100: 1;
   --dui-leading-110: 1.1;
   --dui-leading-120: 1.2;
+  --dui-leading-140: 1.4;
   --dui-leading-150: 1.5;
   --dui-tracking-tight: -0.02em;
   --dui-tracking-tighter: -0.03em;
+  --dui-tracking-tightest: -0.045em;
   --dui-tracking-normal: normal;
 
   /* Spacing (rem, so it follows the user's font size setting) */
@@ -212,6 +227,7 @@
   --dui-space-7: 2rem;
   --dui-space-8: 3rem;
   --dui-space-9: 4rem;
+  --dui-space-fluid-section: clamp(3rem, 2rem + 5vw, 6rem); /* 48px on a phone to 96px on a wide screen */
 
   /* Sizes */
   --dui-size-1: 1rem;
@@ -226,9 +242,10 @@
   --dui-size-16: 16rem;
   --dui-size-20: 20rem;
   --dui-size-24: 24rem;
-  --dui-size-65ch: 65ch;
+  --dui-size-60ch: 60ch;
   --dui-size-72: 72rem;
   --dui-size-100svh: 100svh; /* The small viewport height: the viewport with the browser's toolbars shown */
+  --dui-size-100vw: 100vw; /* The window width, scrollbar included */
 
   /* Radii */
   --dui-radius-0: 0;
@@ -245,7 +262,7 @@
   --dui-border-1: 1px;
   --dui-border-2: 2px;
   --dui-border-3: 3px;
-  --dui-border-0: 0; /* No width: a focus ring that hugs the edge */
+  --dui-border-0: 0px; /* No width: a focus ring that hugs the edge. A length, not a bare 0, so it is valid inside calc() sums */
   --dui-border-4: 0.25rem;
 
   /* Underline metrics, relative to the font */

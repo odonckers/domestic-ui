@@ -292,7 +292,7 @@ test.describe("theme switcher and themes page", () => {
     const frame = page.frameLocator('iframe[title="Live example: Theme preview"]');
     await expect(frame.locator("html")).toHaveAttribute("data-theme", "compact");
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    for (const theme of ["calm", "soft", "compact", "ivory"]) {
+    for (const theme of ["calm", "soft", "compact", "neutral"]) {
       const css = readFileSync(join(ROOT, `css/themes/${theme}.css`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
       const names = [...css.matchAll(/(--dui-[\w-]+)\s*:/g)].map((m) => m[1]);
       expect(names.length).toBeGreaterThan(0);

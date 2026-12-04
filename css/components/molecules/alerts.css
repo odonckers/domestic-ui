@@ -88,7 +88,7 @@
 [data-alert~="toasts"] {
   position: fixed;
   z-index: 1;
-  inset-block-end: var(--dui-space-m);
+  inset-block-end: max(var(--dui-space-m), env(safe-area-inset-bottom, 0));
   inset-inline-end: var(--dui-space-m);
   display: flex;
   flex-direction: column;
@@ -96,6 +96,7 @@
   inline-size: min(var(--dui-size-drawer), 100% - var(--dui-space-m) * 2);
   max-block-size: calc(100% - var(--dui-space-m) * 2);
   overflow: auto;
+  overscroll-behavior: contain;
   pointer-events: none;
 }
 

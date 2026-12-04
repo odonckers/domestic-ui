@@ -22,6 +22,13 @@
  *   <body> > <main> with one data-card as its only child
  *                       a narrow, centered page (sign-in, sign-up, error);
  *                       vertically centered too when the page has no header
+ *   data-band           a <section> in <main> that runs the full window width
+ *                       on the sunken surface, with its content kept in the
+ *                       column; bands that follow each other touch
+ *   data-band="hero"    a band with no fill, so the page pattern shows, and a
+ *                       hero-size h1 (h2 one step down); as main's first child
+ *                       it meets the header with no gap
+ *   Combine with data-surface="inverse" for a dark band on a light page.
  *
  * Example
  *   <body>
@@ -38,6 +45,7 @@
  *   https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/
  *   https://html.spec.whatwg.org/multipage/sections.html
  *   https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
+ *   https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-x#clip
  */
 
 :where(body:not([data-app-shell])) > :where(header, nav, main, footer) {
@@ -103,4 +111,50 @@
   display: grid;
   align-content: center;
   min-block-size: var(--dui-size-pane);
+}
+
+/*
+ * Bands: full-bleed sections of a plain document page.
+ * Our choice: the band breaks out of the column with negative margins and pads its
+ * content back in, so authors write one <section> and no wrapper element.
+ * The window width counts the scrollbar, so the body clips the few pixels it adds
+ * (clip, not hidden, so position: sticky keeps working).
+ */
+:where(body:not([data-app-shell]):has(> main > [data-band])) {
+  overflow-x: clip;
+}
+
+:where(body:not([data-app-shell])) > :where(main) > :where([data-band]) {
+  margin-inline: calc(50% - var(--dui-size-window) / 2);
+  padding-block: var(--dui-space-section);
+  padding-inline: calc(var(--dui-size-window) / 2 - 50%);
+  background-color: var(--dui-color-surface-sunken);
+}
+
+:where(body:not([data-app-shell])) > :where(main) > :where([data-band] + [data-band]) {
+  margin-block-start: 0;
+}
+
+:where(body:not([data-app-shell])) > :where(main:has(> [data-band]:first-child)) {
+  padding-block-start: 0;
+}
+
+:where(body:not([data-app-shell])) > :where(main:has(> [data-band]:last-child)) {
+  padding-block-end: 0;
+}
+
+:where(body:not([data-app-shell])) > :where(main) > :where([data-band~="hero"]:not([data-surface])) {
+  background-color: transparent;
+}
+
+:where([data-band~="hero"]) > :where(h1, hgroup > h1) {
+  font-size: var(--dui-step-7);
+  line-height: var(--dui-line-height-hero);
+  letter-spacing: var(--dui-letter-spacing-hero);
+}
+
+:where([data-band~="hero"]) > :where(h2, hgroup > h2) {
+  font-size: var(--dui-step-6);
+  line-height: var(--dui-line-height-hero);
+  letter-spacing: var(--dui-letter-spacing-hero);
 }

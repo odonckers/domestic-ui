@@ -31,6 +31,16 @@
  * its table semantics in some browsers (Adrian Roselli, "Tables, CSS Display
  * Properties, and ARIA": https://adrianroselli.com/2018/02/tables-css-display-properties-and-aria.html).
  *
+ * Edge fades: where the browser supports scroll-driven animations, an
+ * inline scroller fades out its content at an edge that has more to
+ * scroll to, so a phone user sees that columns are hidden off to the
+ * side. The fade is a mask, so it shows over cells with their own
+ * background. A box with nothing to scroll has no active timeline and no
+ * fade. Our choice: a cue at the edge rather than a scrollbar that is
+ * always drawn, which phones and macOS hide until you scroll.
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline/scroll
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/mask-image
+ *
  * Live examples are in examples/base.html#layout.
  *
  * Specs
@@ -46,6 +56,74 @@
 [data-scroll~="block"] {
   max-block-size: var(--dui-size-pane);
   overflow-y: auto;
+}
+
+/*
+ * Two mask layers, intersected: one fades the start edge, one the end
+ * edge. Each layer is one fade-length wider than the box while its edge
+ * has nothing more to scroll to, which pushes its fade out of the box.
+ * The mask reads only alpha, so any opaque color works: canvastext is a
+ * system color, opaque in every theme and in forced colors.
+ */
+@supports (animation-timeline: scroll()) {
+  /*
+   * The mask lives in the keyframes only: a box with nothing to scroll has
+   * an inactive timeline, so it gets no mask and renders exactly as before.
+   */
+  [data-scroll~="inline"] {
+    mask-position: right, left;
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+    animation: dui-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  [data-scroll~="inline"]:dir(rtl) {
+    mask-position: left, right;
+    animation-name: dui-scroll-fade-rtl;
+  }
+}
+
+@keyframes dui-scroll-fade {
+  0% {
+    mask-image:
+      linear-gradient(to left, canvastext calc(100% - var(--dui-space-xl)), transparent),
+      linear-gradient(to right, canvastext calc(100% - var(--dui-space-xl)), transparent);
+    mask-size: calc(100% + var(--dui-space-xl)) 100%, 100% 100%;
+  }
+
+  5%,
+  95% {
+    mask-size: 100% 100%, 100% 100%;
+  }
+
+  100% {
+    mask-image:
+      linear-gradient(to left, canvastext calc(100% - var(--dui-space-xl)), transparent),
+      linear-gradient(to right, canvastext calc(100% - var(--dui-space-xl)), transparent);
+    mask-size: 100% 100%, calc(100% + var(--dui-space-xl)) 100%;
+  }
+}
+
+@keyframes dui-scroll-fade-rtl {
+  0% {
+    mask-image:
+      linear-gradient(to right, canvastext calc(100% - var(--dui-space-xl)), transparent),
+      linear-gradient(to left, canvastext calc(100% - var(--dui-space-xl)), transparent);
+    mask-size: calc(100% + var(--dui-space-xl)) 100%, 100% 100%;
+  }
+
+  5%,
+  95% {
+    mask-size: 100% 100%, 100% 100%;
+  }
+
+  100% {
+    mask-image:
+      linear-gradient(to right, canvastext calc(100% - var(--dui-space-xl)), transparent),
+      linear-gradient(to left, canvastext calc(100% - var(--dui-space-xl)), transparent);
+    mask-size: 100% 100%, calc(100% + var(--dui-space-xl)) 100%;
+  }
 }
 
 /* The focus ring is drawn inside, so the scroll box never clips it. */

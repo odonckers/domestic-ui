@@ -281,7 +281,7 @@ ${[{ id: "", title: "Default" }, ...THEMES].map((t) => `<label><input type="radi
     title: "Prebuilt themes",
     heading: "Prebuilt themes",
     navLabel: "Themes",
-    description: "Four opt-in themes, calm, soft, compact and ivory, each one CSS file of semantic token overrides, and the tokens each one changes.",
+    description: "Four opt-in themes, calm, soft, compact and neutral, each one CSS file of semantic token overrides, and the tokens each one changes.",
     source: edit("css/themes/README.md"),
     blocks: [
       md(`Four opt-in themes ship in \`css/themes/\`. \`css/domestic.css\` imports none of them. Link one after \`css/domestic.css\` and set \`data-theme\` to its name on \`:root\` or any element; scopes nest. Each file sets semantic tokens only, with light and dark values. How themes work and how to write your own: [Theming](site:${principleLink(model, "theming")}).
