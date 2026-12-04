@@ -17,11 +17,11 @@
 :root {
   /* Surfaces and text */
   --dui-color-surface: light-dark(var(--dui-color-neutral-1), var(--dui-color-neutral-dark-1)); /* Page background */
-  --dui-color-surface-raised: light-dark(var(--dui-color-neutral-2), var(--dui-color-neutral-dark-2)); /* Slightly lifted areas: neutral buttons, table row hover, cards */
+  --dui-color-surface-raised: light-dark(var(--dui-color-neutral-2), var(--dui-color-neutral-dark-2)); /* Brighter paper on the page: cards, panels, neutral buttons, table row hover */
   --dui-color-surface-sunken: light-dark(var(--dui-color-neutral-3), var(--dui-color-neutral-dark-3)); /* Recessed areas: code, button hover */
   --dui-color-surface-hover: light-dark(var(--dui-color-neutral-4), var(--dui-color-neutral-dark-4)); /* Hover fill of quiet buttons and rows (neutral step 4) */
   --dui-color-surface-active: light-dark(var(--dui-color-neutral-5), var(--dui-color-neutral-dark-5)); /* Pressed fill of quiet buttons (neutral step 5) */
-  --dui-color-surface-frame: var(--dui-color-surface-raised); /* Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel */
+  --dui-color-surface-frame: var(--dui-color-surface); /* Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel. The page color, so the brighter panel stands on it */
   --dui-color-text: light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12)); /* Body text */
 
   /* Borders */
@@ -30,11 +30,11 @@
   --dui-color-border-button: light-dark(var(--dui-color-neutral-6), var(--dui-color-neutral-dark-6)); /* Secondary button border: the subtle border step, softer than a field, because its visible label identifies it */
 
   /* Primary */
-  --dui-color-primary: light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12)); /* Primary fill */
-  --dui-color-primary-contrast: light-dark(var(--dui-color-white), var(--dui-color-neutral-dark-1)); /* Text on the primary fill */
+  --dui-color-primary: light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12)); /* Primary fill: the ink, brown in light and ivory in dark */
+  --dui-color-primary-contrast: light-dark(var(--dui-color-neutral-2), var(--dui-color-neutral-dark-1)); /* Text on the primary fill: paper on ink */
 
   /* Accent and status */
-  --dui-color-accent: light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12)); /* Accent solid for selection, checks, switches and focus: neutral 12 by default, so the look is monochrome. Themes set a hue here */
+  --dui-color-accent: var(--dui-color-clay-9); /* Accent solid for selection, checks, switches and focus, and the hue of links: clay, the same in both schemes. Themes set a hue here */
   --dui-color-accent-indigo: light-dark(var(--dui-color-indigo-9), var(--dui-color-indigo-dark-9)); /* An indigo accent solid, more vivid on a Display P3 screen. The calm theme points --dui-color-accent at it */
   --dui-color-link-visited: light-dark(var(--dui-color-purple-11), var(--dui-color-purple-dark-11)); /* Visited links */
   --dui-color-danger: light-dark(var(--dui-color-red-11), var(--dui-color-red-dark-11)); /* Errors and invalid borders */
@@ -68,7 +68,7 @@
   --dui-font-weight-strong: var(--dui-font-weight-600);
   --dui-font-weight-ui: var(--dui-font-weight-500); /* Interface labels: buttons, nav rows and field labels. Between body and strong, as Radix and shadcn set them */
   --dui-font-weight-heading: var(--dui-font-weight-600);
-  --dui-font-weight-display: var(--dui-font-weight-heading); /* h1 to h3. A theme with a display serif lowers it, because serifs carry their own weight */
+  --dui-font-weight-display: var(--dui-font-weight-500); /* h1 to h3: medium, because a serif carries its own weight */
   --dui-step--1: var(--dui-font-size-0-875); /* 14px: small text, captions, and the UI text size */
   --dui-step-0: var(--dui-font-size-1); /* 16px: body text, h6 */
   --dui-step-1: var(--dui-font-size-1-125); /* 18px: h5 */
@@ -201,10 +201,10 @@
   --dui-color-accent-hover: oklch(from var(--dui-color-accent) calc(l - 0.02) c h); /* Accent solid hover. Our choice: 0.02 darker in OKLCH lightness, so white text stays 4.5:1 */
   --dui-color-primary-hover: light-dark(oklch(from var(--dui-color-primary) 26% calc(c + 0.002) h), oklch(from var(--dui-color-primary) 90% calc(c + 0.004) h)); /* Primary fill hover, same hue as the primary */
   --dui-font-heading: var(--dui-font-body);
-  --dui-font-display: var(--dui-font-heading); /* h1 to h3: the heading font by default. A theme can set a display face here, such as the transitional serif stack */
+  --dui-font-display: var(--dui-font-stack-transitional); /* h1 to h3: the transitional serif stack (Charter, Cambria), so titles read like a printed page; set it to var(--dui-font-heading) for sans titles */
   --dui-color-pattern: var(--dui-color-border); /* Dots or lines of the page pattern: the hairline color, so it follows --dui-contrast */
   --dui-pattern-dots: radial-gradient(circle, var(--dui-color-pattern) var(--dui-pattern-dot), transparent 0); /* A dotted grid, one dot per --dui-pattern-size cell. Set --dui-pattern-image to it to turn it on */
-  --dui-pattern-image: none; /* The page pattern: none by default. var(--dui-pattern-dots) draws a dotted grid behind the page and an app shell's frame */
+  --dui-pattern-image: var(--dui-pattern-dots); /* The page pattern behind the page and an app shell's frame: the dotted grid by default; none turns it off */
   --dui-font-size-ui: var(--dui-step--1); /* Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells. 14px at the default font size */
   --dui-font-size-field: var(--dui-font-size-ui); /* Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer (section 2a) */
   --dui-font-size-badge: var(--dui-font-size-0-75); /* Badge text: 12px, as shadcn/ui sets its badge (text-xs) */
@@ -263,9 +263,9 @@
   --dui-elevation-flat: var(--dui-elevation-0); /* Shadow of content on the page */
   --dui-elevation-flat-surface: var(--dui-elevation-0-surface); /* Surface of content on the page */
   --dui-elevation-raised: var(--dui-elevation-1); /* Shadow of cards */
-  --dui-elevation-raised-surface: var(--dui-elevation-1-surface); /* Surface of cards */
+  --dui-elevation-raised-surface: var(--dui-color-surface-raised); /* Surface of cards: the brighter paper */
   --dui-elevation-panel: var(--dui-elevation-1); /* Shadow of floating panels: an app shell's main content panel on the frame. The ring and a 1px shadow */
-  --dui-elevation-panel-surface: var(--dui-color-surface); /* Surface of floating panels: the page surface, one step off the frame */
+  --dui-elevation-panel-surface: var(--dui-color-surface-raised); /* Surface of floating panels: the brighter paper, on the page-colored frame */
   --dui-elevation-overlay: var(--dui-elevation-2); /* Shadow of toasts and other non-modal layers over the page */
   --dui-elevation-overlay-surface: var(--dui-elevation-2-surface); /* Surface of non-modal layers over the page */
   --dui-elevation-popover: var(--dui-elevation-3); /* Shadow of popovers, menus, tooltips and nav dropdowns */
