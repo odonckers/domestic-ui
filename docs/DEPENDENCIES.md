@@ -12,10 +12,10 @@ Everything below is dev tooling, CI, or a demo app that shows the library inside
   scaffolding writes. Every `package-lock.json` is committed and CI installs with `npm ci`, so CI installs what
   was reviewed.
 - A dependency may never be imported by anything under `css/` or `web-components/`.
-- A review covers: who publishes it, licence, where it runs, install scripts (`hasInstallScript` in the
+- A review covers: who publishes it, license, where it runs, install scripts (`hasInstallScript` in the
   lockfile), known advisories (`npm audit`), and what it can touch when it runs. Transitive packages are not
   reviewed one by one, because the lockfiles pin them and `npm audit` covers them.
-- A high or critical advisory, a copyleft licence beyond MPL-2.0, or an install script that downloads code needs
+- A high or critical advisory, a copyleft license beyond MPL-2.0, or an install script that downloads code needs
   the maintainer's approval in the PR.
 
 `npm run lint:deps` (part of `npm test` and the CI `lint` job) enforces the inventory. It collects every direct
@@ -107,7 +107,7 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
 - **Maintainers:** the WebDX Community Group, with npm maintainers from browser vendors and the community
   (including Google's release bot). It is the data source MDN uses for its Baseline badges. Releases are
   frequent (weekly), so a stale pin only means older data.
-- **Licence:** Apache-2.0, compatible with our MIT licence for a development tool.
+- **License:** Apache-2.0, compatible with our MIT license for a development tool.
 - **What it pulls in:** nothing. It has no dependencies.
 - **Install scripts:** none run on install. Its only script is `prepare`, which npm runs when building from
   a git checkout, not when installing from the registry.

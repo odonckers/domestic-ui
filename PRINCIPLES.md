@@ -658,9 +658,9 @@ link's visited status "is not an author responsibility". The visited color still
 ### Icons
 
 - **Our choice:** [Lucide](https://lucide.dev) is the icon set, because its SVGs already use our 24px grid, 2px round
-  `currentColor` stroke and need no build. Credit: Lucide is under the [ISC licence](https://lucide.dev/license). The
+  `currentColor` stroke and need no build. Credit: Lucide is under the [ISC license](https://lucide.dev/license). The
   icons it took from [Feather](https://github.com/feathericons/feather) are under the
-  [MIT licence](https://github.com/feathericons/feather/blob/main/LICENSE). [Tabler](https://tabler.io/icons) and
+  [MIT license](https://github.com/feathericons/feather/blob/main/LICENSE). [Tabler](https://tabler.io/icons) and
   [Heroicons](https://heroicons.com) were the alternatives considered.
 - **Our choice:** icons are inline SVG, copied from the official set into the markup. The repository ships no icon
   files, sprite, font or package. The recipe: copy the icon from lucide.dev, replace its `class` with
