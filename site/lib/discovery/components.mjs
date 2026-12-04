@@ -17,7 +17,7 @@ import { MD_LINK_RE, parseFrontMatter, rootLinks, specsFrom, str, strList, title
  * @typedef {import("./snippets.mjs").Snippet} Snippet
  * @typedef {import("../css-comments.mjs").HeaderDoc} HeaderDoc
  * @typedef {{ key: string, action: string }} Key
- * @typedef {(typeof COMPONENT_GROUPS)[number]["group"]} ComponentGroup  atoms | molecules | organisms
+ * @typedef {import("../taxonomy.mjs").ComponentGroup} ComponentGroup
  * @typedef {ComponentGroup | "layouts" | "utilities" | "base"} ComponentKind
  * @typedef {{ path: string, html: string }} ExamplePage
  *

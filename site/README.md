@@ -25,11 +25,11 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | --- | --- |
 | `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
 | `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). the data files, diagrams and themes (`data.mjs`), and the markup vocabulary (`vocabulary.mjs`). `repo.mjs` is the one memoized file reader: nothing else in `site/lib/` touches the filesystem. |
-| `site/lib/taxonomy.mjs` | The component groups and levels the docs are organized by. |
+| `site/lib/taxonomy.mjs` | One table, `NAV`: the sidebar entries in order. A page's `section`, the app bar's top sections, the levels and the component groups all derive from it. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
 | `site/lib/markdown.mjs` | A small Markdown to HTML converter (the subset `PRINCIPLES.md` and `site/content/` use). |
-| `site/lib/nav.mjs` | The Docs sidebar: its fixed entries and how pages are listed under them (see [Sidebar](#sidebar)). |
+| `site/lib/nav.mjs` | Renders the Docs sidebar, app bar sections, breadcrumb and previous and next links (see [Sidebar](#sidebar)). |
 | `site/lib/pages.mjs` | Defines every page as blocks of Markdown, or custom HTML plus its Markdown equivalent. |
 | `site/lib/templates.mjs` | The HTML page frame (skip link, header, sidebar, main, footer) and the Markdown twin. |
 | `site/lib/outputs.mjs` | `README.md`, `llms.txt`, `llms-full.txt` and `_site/search-index.json`. |
@@ -97,7 +97,7 @@ The frame of every page is the app shell (`css/layout/app-shell.css`, `<dui-app-
 link, then `<header>` (the app bar), `<nav id="docs-nav" aria-label="Docs">` (the sidebar), `<main
 id="main">`, an optional `<aside>` "On this page" and `<footer>`, in that source order.
 
-- **App bar:** the site name, the top sections (`TOP` in `site/lib/nav.mjs`) as a
+- **App bar:** the site name, the top sections (`TOP`, derived from `NAV` in `site/lib/taxonomy.mjs`) as a
   `data-nav="horizontal"` list (`aria-current="page"` on a section's own page, `"true"` on the pages
   under it), the Search button (`command="show-modal"` for the search dialog, `hidden` until
   `site/assets/site.js` shows it; icon only below `30rem` of shell width), the theme menu, a GitHub
@@ -108,9 +108,9 @@ id="main">`, an optional `<aside>` "On this page" and `<footer>`, in that source
   On first open `site.js` fetches `search-index.json` (the URL is in `data-search-index`, relative to
   the page) and adds one option per page, then one per heading ("Page › Heading"), each hinted with
   its sidebar entry. Accepting an option goes to the page or `page#id`.
-- **Sidebar:** the Docs entries. Its top-level entries are fixed in `NAV` in `site/lib/nav.mjs`, in
+- **Sidebar:** the Docs entries. Its top-level entries are fixed in `NAV` in `site/lib/taxonomy.mjs`, in
   this order; each links its index page ("Atoms overview") and lists the
-pages of its sections below it, in the order `buildPages()` returns them.
+pages of its section below it, in the order `buildPages()` returns them.
 
 | Entry | Links | Lists |
 | --- | --- | --- |

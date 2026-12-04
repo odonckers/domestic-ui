@@ -3,9 +3,9 @@
  * llms.txt follows https://llmstxt.org/: an H1, a blockquote summary,
  * free text, then H2 sections of "- [title](url): note" links.
  */
-import { COMPONENT_GROUPS } from "./taxonomy.mjs";
+import { COMPONENT_GROUPS, NAV } from "./taxonomy.mjs";
 import { shiftHeadings } from "./markdown.mjs";
-import { NAV, navEntryOf } from "./nav.mjs";
+import { navEntryOf } from "./nav.mjs";
 import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, principleListMd, rewriteRepoLinks, sortedPatterns } from "./pages.mjs";
 import { resolveSiteLinks, renderMarkdown } from "./templates.mjs";
 import { BLOB_URL, RAW_URL, REPO_URL, SITE_URL, releaseUrl, escapeMdCell, mdCode, unescapeHtml, twinPath } from "./util.mjs";
@@ -134,7 +134,7 @@ export function generateLlms(model, pages) {
   );
   // One H2 per Docs sidebar entry, in its order.
   const sections = NAV.map((n) => {
-    const lines = pages.filter((p) => n.sections.includes(p.section)).map((p) => patterns.get(p.path) ?? entry(p));
+    const lines = pages.filter((p) => p.section === n.id).map((p) => patterns.get(p.path) ?? entry(p));
     if (n.path === "demos.html") lines.push(...demos);
     if (n.path === "demos.html" && model.demoViews) lines.push(`- [Views](${SITE_URL}demos.md): ${demoViewTitlesMd(model)}, with each app's source file.`);
     return `## ${n.title}\n\n${lines.join("\n")}`;

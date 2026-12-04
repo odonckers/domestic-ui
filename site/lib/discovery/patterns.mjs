@@ -12,7 +12,7 @@ import { parseFrontMatter, specsFrom, str, strList, titleFromName } from "./text
  * @typedef {import("./text.mjs").Spec} Spec
  * @typedef {import("./components.mjs").Key} Key
  * @typedef {import("./snippets.mjs").Snippet} Snippet
- * @typedef {(typeof LEVELS)[number]["level"]} Level
+ * @typedef {import("../taxonomy.mjs").Level} Level
  *
  * @typedef {object} Pattern
  * @property {string} slug

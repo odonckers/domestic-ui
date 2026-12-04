@@ -12,7 +12,7 @@ import { findUrls, specName } from "./css-comments.mjs";
 import { demoAppLinksMd, demoViewMd } from "./demo-views.mjs";
 import { diagramBlock, diagramName } from "./diagrams.mjs";
 import { THEMES_PAGE } from "./discovery/index.mjs";
-import { COMPONENT_GROUPS, LEVELS } from "./taxonomy.mjs";
+import { COMPONENT_GROUPS, LEVELS, sectionPath } from "./taxonomy.mjs";
 import { inline, plainText, shiftHeadings, tokenize } from "./markdown.mjs";
 import { previewKind } from "./tokens.mjs";
 import { vocabularyMd } from "./vocabulary.mjs";
@@ -30,7 +30,7 @@ import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml,
  * @property {(md: string) => string} inline    inline Markdown to HTML, "site:" links resolved
  * @property {(level: number, text: string) => string} heading  a heading with an id unique on the page
  * @typedef {{ md: string, html?: (ctx: HtmlContext) => string, inFull?: false }} Block  inFull false: on the page and its twin, not in llms-full.txt
- * @typedef {"home" | "principles" | "tokens" | "base" | "layouts" | "atoms" | "molecules" | "organisms" | "patterns" | "web-components" | "guides" | "explainers" | "demos" | "contributing" | "changelog"} Section
+ * @typedef {import("./taxonomy.mjs").Section} Section
  * @typedef {object} Page
  * @property {string} path         site path of the HTML page, e.g. "tokens/semantic.html"
  * @property {Section} section     where it is listed in the Docs sidebar (see ./nav.mjs)
@@ -100,7 +100,7 @@ function repoTarget(href, model) {
   if (path === "explainers/README.md" && model.explainersReadme) return `site:explainers/index.html${hash}`;
   const explainer = model.explainers.find((e) => e.path === path);
   if (explainer) return `site:${explainer.sitePath}${hash}`;
-  if (path === "web-components/README.md" && model.webComponentsReadme) return `site:${WEB_COMPONENTS_PATH}${hash}`;
+  if (path === "web-components/README.md" && model.webComponentsReadme) return `site:${sectionPath("web-components")}${hash}`;
   const tokenFile = model.tokenFiles.find((f) => f.path === path);
   if (tokenFile) return `site:${tokenFile.sitePath}${hash}`;
   if (path.startsWith("css/base/")) return "site:components/base.html";
@@ -244,19 +244,18 @@ const patternLine = (p) => `- [${p.title}](site:${p.sitePath}): ${p.summary}${p.
 
 /** @param {Model} model @returns {Page[]} */
 export function buildPages(model) {
-  // In the order of the Docs sidebar (./nav.mjs), which lists each section's pages in this order.
-  const as = (/** @type {Page} */ page, /** @type {Section} */ section) => ({ ...page, section });
+  // In the order of the Docs sidebar (./taxonomy.mjs), which lists each section's pages in this order.
   return [
     homePage(model),
     principlesIndex(model),
     ...model.principles.sections.flatMap((s) => (s.slug === "theming" ? [principlePage(model, s), themesPage(model)] : [principlePage(model, s)])),
     tokensIndex(model),
     ...model.tokenFiles.map((f) => tokenFilePage(model, f)),
-    as(componentPage(model, model.base), "base"),
-    ...model.utilities.map((c) => as(componentPage(model, c), "base")),
+    componentPage(model, model.base),
+    ...model.utilities.map((c) => componentPage(model, c)),
     layoutsIndex(model),
-    ...model.layouts.map((c) => as(componentPage(model, c), "layouts")),
-    ...COMPONENT_GROUPS.flatMap(({ group }) => [levelIndex(model, group), ...model.components[group].map((c) => as(componentPage(model, c), /** @type {Section} */ (group)))]),
+    ...model.layouts.map((c) => componentPage(model, c)),
+    ...COMPONENT_GROUPS.flatMap(({ group }) => [levelIndex(model, group), ...model.components[group].map((c) => componentPage(model, c))]),
     patternsIndex(model),
     ...sortedPatterns(model).map((p) => patternPage(model, p)),
     webComponentsPage(model),
@@ -279,7 +278,7 @@ const STALE_LAYOUT_NOTE = "Live examples are in examples/base.html#layout.";
 /** @param {Model} model @returns {Page} */
 function homePage(model) {
   return {
-    path: "index.html",
+    path: sectionPath("home"),
     section: "home",
     title: "Getting started",
     heading: "domestic-ui",
@@ -344,7 +343,7 @@ const ATOMIC_DESIGN_URL = "https://atomicdesign.bradfrost.com/";
 /** How the sidebar is organized, in one paragraph. @param {Model} model */
 const organizationMd = (model) => {
   const levels = COMPONENT_GROUPS.map(({ group, title }) => `[${title.toLowerCase()}](site:${group}/index.html)`);
-  return `The sidebar follows Brad Frost's [Atomic Design](${ATOMIC_DESIGN_URL}): [tokens](site:tokens/index.html), then [base elements](site:${model.base.sitePath}) and [layouts](site:layouts/index.html), then ${levels.slice(0, -1).join(", ")} and ${levels.at(-1)}. [Patterns](site:patterns/index.html) combine them, and [web components](site:${WEB_COMPONENTS_PATH}) add the behavior HTML lacks. The [principles](site:principles/index.html) explain each choice; [explainers](site:explainers/index.html) cover the patterns no standard does.`;
+  return `The sidebar follows Brad Frost's [Atomic Design](${ATOMIC_DESIGN_URL}): [tokens](site:tokens/index.html), then [base elements](site:${model.base.sitePath}) and [layouts](site:layouts/index.html), then ${levels.slice(0, -1).join(", ")} and ${levels.at(-1)}. [Patterns](site:patterns/index.html) combine them, and [web components](site:${sectionPath("web-components")}) add the behavior HTML lacks. The [principles](site:principles/index.html) explain each choice; [explainers](site:explainers/index.html) cover the patterns no standard does.`;
 };
 
 /** The principles as a numbered list of links. @param {Model} model */
@@ -396,7 +395,7 @@ const patternIntroMd = `Each pattern follows a native HTML element or a [WAI-ARI
 /** @param {Model} model @returns {Page} */
 function principlesIndex(model) {
   return {
-    path: "principles/index.html",
+    path: sectionPath("principles"),
     section: "principles",
     title: "Principles",
     heading: "Principles",
@@ -498,7 +497,7 @@ const resolvedMd = (model, fallbacks) =>
 function tokensIndex(model) {
   const all = model.tokenFiles.flatMap((f) => f.groups.flatMap((g) => g.tokens));
   return {
-    path: "tokens/index.html",
+    path: sectionPath("tokens"),
     inFull: false,
     section: "tokens",
     title: "Tokens",
@@ -729,9 +728,9 @@ function levelIndex(model, group) {
   if (details.choices) blocks.push(md(`## Our choices\n\n${details.choices}`));
   if (details.notShipped) blocks.push(md(details.notShipped));
   return {
-    path: `${group}/index.html`,
+    path: sectionPath(group),
     ...(details.choices || details.notShipped ? {} : { inFull: /** @type {const} */ (false) }),
-    section: /** @type {Section} */ (group),
+    section: group,
     title,
     heading: title,
     description: empty ? `${title} of domestic-ui: coming in ${milestone}.` : `Every ${title.toLowerCase().replace(/s$/, "")} in domestic-ui${patterns.length ? ", with the patterns planned at this level" : ""}.`,
@@ -744,7 +743,7 @@ function levelIndex(model, group) {
 function layoutsIndex(model) {
   const layoutPatterns = sortedPatterns(model).filter((p) => p.level === "layouts");
   return {
-    path: "layouts/index.html",
+    path: sectionPath("layouts"),
     inFull: false,
     section: "layouts",
     title: "Layouts",
@@ -764,6 +763,19 @@ function layoutsIndex(model) {
  * @param {string} why Markdown
  */
 const ourChoiceMd = (why) => `**Our choice:** ${why}`;
+
+/**
+ * The page a component page sits under, linked first under See also: its
+ * level's index, or Base elements for a utility; none for Base elements.
+ * @param {Model} model
+ * @param {Component} c
+ */
+function parentOf(model, c) {
+  if (c.group === "base") return null;
+  if (c.group === "utilities") return { title: "Base elements", path: model.base.sitePath };
+  const level = /** @type {(typeof LEVELS)[number]} */ (LEVELS.find((l) => l.level === c.group));
+  return { title: level.title, path: sectionPath(c.group) };
+}
 
 /** The title of a docs page by site path, for "Used in" links. @param {Model} model @param {string} path */
 const pageTitle = (model, path) =>
@@ -878,14 +890,7 @@ function componentPage(model, c) {
           .map((s) => `- ${commentMd(s)}`)
           .join("\n");
 
-  const group = COMPONENT_GROUPS.find((g) => g.group === c.group);
-  const level = group
-    ? { title: group.title, path: `${c.group}/index.html` }
-    : c.group === "layouts"
-      ? { title: "Layouts", path: "layouts/index.html" }
-      : c.group === "utilities"
-        ? { title: "Base elements", path: model.base.sitePath }
-        : null;
+  const level = parentOf(model, c);
   const sources = [c.group === "base" ? `[\`css/base/\`](${REPO_URL}/tree/main/css/base)` : `${cssLink}${c.ownCss ? "" : " (base layer; no CSS file of its own)"}`];
   for (const src of new Set(c.snippets.map((s) => s.source))) sources.push(`[\`${src}\`](${BLOB_URL}${src})`);
   const seeAlso = [
@@ -912,7 +917,8 @@ function componentPage(model, c) {
 
   return {
     path: c.sitePath,
-    section: "atoms", // set by buildPages()
+    // Utilities are listed with the base elements.
+    section: c.group === "utilities" ? "base" : c.group,
     title: c.title,
     heading: c.title,
     description: plainMd(summaryMd(c)),
@@ -957,7 +963,7 @@ function demoViewsBlocks(model) {
 function demosPage(model) {
   const intro = model.demosIntro ? `${rewriteRepoLinks(model.demosIntro, model)}\n\n` : "";
   return {
-    path: "demos.html",
+    path: sectionPath("demos"),
     inFull: false,
     section: "demos",
     title: "Demos",
@@ -994,7 +1000,7 @@ function repoFilePage(model, file, text, section) {
     .trim();
   const note = `From [\`${file}\`](${BLOB_URL}${file}); [edit ${file} on GitHub](${EDIT_URL}${file}).`;
   return {
-    path: `${section}.html`,
+    path: sectionPath(section),
     inFull: false,
     section,
     title,
@@ -1015,7 +1021,7 @@ function patternsIndex(model) {
   const guide = model.guides[0];
   const guideMd = guide ? ` Step by step: [${guide.title}](site:${guide.sitePath}).` : "";
   return {
-    path: "patterns/index.html",
+    path: sectionPath("patterns"),
     inFull: false,
     section: "patterns",
     title: "Patterns",
@@ -1103,7 +1109,7 @@ function referenceBlocks({ live, apiTitle, api, choices, labelled, keyboard, a11
  * @returns {Page}
  */
 function patternPage(model, p) {
-  const level = LEVELS.find((l) => l.level === p.level);
+  const level = /** @type {(typeof LEVELS)[number]} */ (LEVELS.find((l) => l.level === p.level));
   /** @type {Block[]} */
   const blocks = [md(p.summary)];
   if (p.ourChoice) blocks.push(md(ourChoiceMd(p.ourChoice)));
@@ -1123,7 +1129,7 @@ function patternPage(model, p) {
   const specs = [...p.standards, ...p.specs, ...fromCss];
 
   const seeAlso = [
-    level ? `[${level.title}](site:${level.level}/index.html)` : `[Patterns](site:patterns/index.html)`,
+    `[${level.title}](site:${sectionPath(p.level)})`,
     ...p.seeAlso,
     ...(p.available ? [`Source: ${[...p.cssPaths, ...p.examplePaths].map((s) => `[\`${s}\`](${BLOB_URL}${s})`).join(", ")}`] : []),
     ...demosLine(model, p.sitePath),
@@ -1145,7 +1151,7 @@ function patternPage(model, p) {
   return {
     path: p.sitePath,
     // Listed with the elements of its level: a molecule under Molecules, a layout under Layout.
-    section: /** @type {Section} */ (p.level),
+    section: p.level,
     navNote: patternNavNote(p),
     title: p.title,
     heading: p.title,
@@ -1160,7 +1166,7 @@ function patternPage(model, p) {
 /** @param {Model} model @returns {Page} */
 function guidesIndex(model) {
   return {
-    path: "guides/index.html",
+    path: sectionPath("guides"),
     inFull: false,
     section: "guides",
     title: "Guides",
@@ -1231,9 +1237,6 @@ function guidePage(model, g) {
   };
 }
 
-/** Site path of the Web components page. */
-const WEB_COMPONENTS_PATH = "components/web-components.html";
-
 /**
  * web-components/README.md as a docs page: the rule, the index and the
  * events of every custom element.
@@ -1242,7 +1245,7 @@ const WEB_COMPONENTS_PATH = "components/web-components.html";
  */
 function webComponentsPage(model) {
   return {
-    path: WEB_COMPONENTS_PATH,
+    path: sectionPath("web-components"),
     section: "web-components",
     title: "Web components",
     heading: "Web components",
@@ -1290,7 +1293,7 @@ function indexAsSections(readme) {
 /** @param {Model} model @returns {Page} */
 function explainersIndex(model) {
   return {
-    path: "explainers/index.html",
+    path: sectionPath("explainers"),
     section: "explainers",
     title: "Explainers",
     heading: "Explainers",
