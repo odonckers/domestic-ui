@@ -1,8 +1,8 @@
-// @ts-check
 import { statSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 // Builds _site/ when this file is collected, so the docs pages are served at /_site/.
 import "./docs-helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Type scale and the optional self-hosted Inter (css/fonts/inter.css).
@@ -45,6 +45,7 @@ test("with the Inter opt-in, only same-origin woff2 files load, and the Latin fi
 
 test("UI text is 14px and scales with the browser font size; page titles stay at 30px or less", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
+  await withInPage(page);
   await page.goto("examples/app-shell.html");
   const read = () =>
     page.evaluate(() => {
@@ -56,7 +57,7 @@ test("UI text is 14px and scales with the browser font size; page titles stay at
       const title = Number.parseFloat(getComputedStyle(probe).fontSize);
       probe.remove();
       const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const h1 = Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.querySelector("main h1"))).fontSize);
+      const h1 = Number.parseFloat(getComputedStyle(dui.query("main h1")).fontSize);
       return { ui, title, root, h1 };
     });
   const normal = await read();
@@ -71,10 +72,11 @@ test("UI text is 14px and scales with the browser font size; page titles stay at
 });
 
 test("headings balance and table numbers are tabular", async ({ page }) => {
+  await withInPage(page);
   await page.goto("examples/base.html");
   const out = await page.evaluate(() => ({
-    wrap: getComputedStyle(/** @type {Element} */ (document.querySelector("h1"))).textWrap,
-    nums: getComputedStyle(/** @type {Element} */ (document.querySelector("td"))).fontVariantNumeric,
+    wrap: getComputedStyle(dui.query("h1")).textWrap,
+    nums: getComputedStyle(dui.query("td")).fontVariantNumeric,
   }));
   expect(out.wrap).toMatch(/balance/);
   expect(out.nums).toContain("tabular-nums");

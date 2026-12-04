@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes } from "./helpers.js";
 import { withInPage } from "./support/page.js";
@@ -14,6 +13,9 @@ import { withInPage } from "./support/page.js";
  * into sRGB, so an out-of-gamut value is judged as drawn.
  * Later themes call registerContrastTests with their own scope.
  */
+/** @typedef {[foreground: string, background: string, minimum: number]} Pair */
+
+/** @type {Pair[]} */
 export const PAIRS = [
   ["--dui-color-text", "--dui-color-surface", 4.5],
   ["--dui-color-text", "--dui-color-surface-raised", 4.5],
@@ -120,11 +122,7 @@ export const PAIRS = [
 
   // Code highlighting (css/base/typography.css): every ::highlight(dui-code-*) color on the
   // <pre> background.
-  ...["keyword", "string", "comment", "tag", "attribute", "property", "number", "punctuation"].map((name) => [
-    `--dui-color-code-${name}`,
-    "--dui-color-surface-sunken",
-    4.5,
-  ]),
+  ...["keyword", "string", "comment", "tag", "attribute", "property", "number", "punctuation"].map((name) => /** @type {Pair} */ ([`--dui-color-code-${name}`, "--dui-color-surface-sunken", 4.5])),
 
   // Elevation (PRINCIPLES.md, "Elevation"): text, muted text, links, quiet-button and error text,
   // control borders and the focus ring on every level's surface and every role's surface.
@@ -132,7 +130,8 @@ export const PAIRS = [
   // steps it can fall under 3:1. The focus ring uses accent text in dark, which is the pair below.
   ...[0, 1, 2, 3, 4, "flat", "raised", "panel", "overlay", "popover", "dialog"].flatMap((level) => {
     const surface = `--dui-elevation-${level}-surface`;
-    return [
+    /** @type {Pair[]} */
+    const pairs = [
       ["--dui-color-text", surface, 4.5],
       ["--dui-color-text-muted", surface, 4.5],
       ["--dui-color-link", surface, 4.5],
@@ -142,6 +141,7 @@ export const PAIRS = [
       ["--dui-color-border-control", surface, 3],
       ["--dui-color-focus", surface, 3],
     ];
+    return pairs;
   }),
 ];
 
@@ -150,9 +150,9 @@ export const PAIRS = [
  * WCAG contrast ratios. A canvas normalizes any CSS color syntax
  * (light-dark(), color-mix(), oklch(), relative color) to sRGB bytes,
  * including a gamut-mapped out-of-gamut color.
- * @param {[string, [string, string, number][]]} args scope selector and pairs
+ * @param {{ scopeSelector: string, pairs: Pair[] }} args
  */
-const measure = ([scopeSelector, pairs]) => {
+const measure = ({ scopeSelector, pairs }) => {
   const scope = document.querySelector(scopeSelector);
   if (!scope) throw new Error(`No element matches ${scopeSelector}`);
   const probe = document.createElement("span");
@@ -179,7 +179,7 @@ export function registerContrastTests({ name, selector, pagePath = "examples/the
       await setup?.({ page });
       await page.emulateMedia(contrast ? { colorScheme, contrast } : { colorScheme });
       await page.goto(pagePath);
-      const results = await page.evaluate(measure, [selector, pairs]);
+      const results = await page.evaluate(measure, { scopeSelector: selector, pairs });
       const failing = results.filter((r) => r.ratio < r.min);
       expect(failing, JSON.stringify(results, null, 2)).toEqual([]);
     });

@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, withoutMotion } from "./helpers.js";
 
@@ -11,7 +10,10 @@ import { examples, withoutMotion } from "./helpers.js";
  * table row selected; the pages below must show at least one edge each.
  */
 
-/** Pages that show a colored leading edge, and what draws it. */
+/**
+ * Pages that show a colored leading edge, and what draws it.
+ * @type {Record<string, string>}
+ */
 const MUST_HAVE_EDGE = {
   "examples/base.html": "blockquote",
   "examples/layouts/list-detail.html": "selected list-detail item",

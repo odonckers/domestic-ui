@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, schemes } from "./helpers.js";
 import { axe, summarize } from "./support/page.js";
@@ -42,6 +41,7 @@ for (const viewport of viewports) {
         test("every scrollable region is keyboard-focusable", async ({ page }) => {
           await page.goto(path);
           const { scrolling, pres } = await page.evaluate(() => {
+            /** @param {Element} el */
             const describe = (el) => {
               const id = el.id ? `#${el.id}` : "";
               const text = (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
@@ -49,7 +49,7 @@ for (const viewport of viewports) {
             };
             const scrolling = [...document.querySelectorAll("pre, [data-scroll]")]
               .filter((el) => el.scrollWidth > el.clientWidth)
-              .filter((el) => /** @type {HTMLElement} */ (el).tabIndex < 0)
+              .filter((el) => (el instanceof HTMLElement || el instanceof SVGElement) && el.tabIndex < 0)
               .map(describe);
             // A <pre> wraps by default; one that opts in to data-scroll may overflow at some
             // viewport, so it needs tabindex="0" and a name regardless of size.

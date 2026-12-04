@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
 import { withInPage } from "./support/page.js";
@@ -32,6 +31,7 @@ test.describe("buttons", () => {
     await publish.focus();
     await expect(publish).toBeFocused();
     // Looks disabled: same opacity as a native disabled button.
+    /** @param {string} name */
     const opacity = (name) => page.getByRole("button", { name, disabled: true }).evaluate((el) => getComputedStyle(el).opacity);
     expect(await opacity("Publish")).toBe(await opacity("Delete"));
   });
@@ -59,6 +59,7 @@ test.describe("buttons", () => {
     await page.goto("examples/atoms/button.html");
     const colors = await page.evaluate(() => {
       const probe = document.body.appendChild(document.createElement("span"));
+      /** @param {string} name */
       const system = (name) => {
         probe.style.color = name;
         return getComputedStyle(probe).color;
@@ -67,8 +68,11 @@ test.describe("buttons", () => {
       const text = system("ButtonText");
       const highlight = system("Highlight");
       probe.remove();
+      /** @param {string} selector */
       const read = (selector) => {
-        const style = getComputedStyle(document.querySelector(selector));
+        const el = document.querySelector(selector);
+        if (!el) throw new Error(`no ${selector}`);
+        const style = getComputedStyle(el);
         return { bg: style.backgroundColor, fg: style.color };
       };
       return { face, text, highlight, submit: read('button[type="submit"]'), primary: read('[data-button~="primary"]') };
@@ -82,6 +86,7 @@ test.describe("buttons", () => {
   });
 
   test("a submit button is primary by default and data-button overrides it", async ({ page }) => {
+    /** @param {string} name */
     const bg = (name) => page.getByRole("button", { name, exact: true, disabled: false }).evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(await bg("Publish")).not.toBe(await bg("Save draft"));
     expect(await bg("Save draft")).toBe(await bg("Secondary"));
@@ -89,6 +94,7 @@ test.describe("buttons", () => {
   });
 
   test("sizes keep the target size: small 32px, default 36px, large 40px, all over 24px", async ({ page }) => {
+    /** @param {string} name */
     const height = (name) => page.getByRole("button", { name, exact: true }).evaluate((el) => el.getBoundingClientRect().height);
     expect(await height("Small")).toBeGreaterThanOrEqual(32);
     expect(await height("Default")).toBeGreaterThanOrEqual(36);
@@ -148,6 +154,7 @@ test.describe("switch", () => {
 
   test("on and off differ by thumb position, not only by color", async ({ page }) => {
     await page.goto("examples/atoms/switch.html");
+    /** @param {string} name */
     const translate = (name) =>
       page.getByRole("switch", { name }).evaluate((el) => getComputedStyle(el, "::before").translate);
     expect(await translate("Email alerts")).not.toBe(await translate("Weekly digest"));
@@ -187,6 +194,7 @@ test.describe("field", () => {
 
   test("invalid controls change shape as well as color: a halo grows around them", async ({ page }) => {
     // The largest box-shadow spread: the invalid halo is a ring of --dui-focus-width.
+    /** @param {string} name */
     const spread = (name) =>
       page.getByRole("textbox", { name }).evaluate((el) => {
         const lengths = [...getComputedStyle(el).boxShadow.matchAll(/(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px/g)];
@@ -257,11 +265,14 @@ for (const colorScheme of schemes) {
 
 test("atoms in the forest panel re-theme from the token overrides alone", async ({ page }) => {
   await withoutMotion(page);
+  await withInPage(page);
   await page.goto("examples/theming.html");
+  /** @returns {Promise<Record<string, string>[]>} */
   const sample = () =>
     page.locator(".panel").evaluateAll((panels) =>
       panels.map((panel) => {
-        const style = (selector, property) => getComputedStyle(panel.querySelector(selector))[property];
+        /** @param {string} selector @param {"backgroundColor" | "color"} property */
+        const style = (selector, property) => getComputedStyle(dui.query(selector, panel))[property];
         return {
           primary: style('button[type="submit"]', "backgroundColor"),
           link: style('[data-card~="link"] a', "color"),
@@ -278,7 +289,7 @@ test("atoms in the forest panel re-theme from the token overrides alone", async 
   }
   // Remove the token overrides: the panels match again, so nothing else differs.
   await page.evaluate(() => {
-    const sheet = /** @type {HTMLStyleElement} */ (document.getElementById("forest-theme")).sheet;
+    const { sheet } = dui.query("#forest-theme", document, HTMLStyleElement);
     if (sheet) sheet.disabled = true;
   });
   const [plainDefault, plainForest] = await sample();

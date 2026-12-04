@@ -1,8 +1,7 @@
-// @ts-check
 import { setTimeout as delay } from "node:timers/promises";
 import { test, expect } from "@playwright/test";
 import { examples, schemes, withoutMotion } from "./helpers.js";
-import { axe, box, bulkActionsSubmit, deadButtons, summarize } from "./support/page.js";
+import { axe, box, bulkActionsSubmit, deadButtons, summarize, withInPage } from "./support/page.js";
 
 /*
  * App shell (css/layout/app-shell.css, web-components/dui-app-shell.js), the sidebar
@@ -173,12 +172,13 @@ test.describe("floating panels", () => {
 
   test('data-app-shell="page": main sits on the frame, its cards are panels, and the content scrolls under a sticky app bar', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
+    await withInPage(page);
     await page.goto(PAGE);
     const shell = page.locator("dui-app-shell");
     const main = shell.locator("> main");
     const style = await main.evaluate((el) => {
       const cs = getComputedStyle(el);
-      const card = /** @type {Element} */ (el.querySelector(":scope > [data-card]"));
+      const card = dui.query(":scope > [data-card]", el);
       return { shadow: cs.boxShadow, bg: cs.backgroundColor, overflow: cs.overflowY, cardShadow: getComputedStyle(card).boxShadow };
     });
     expect(style.shadow).toBe("none");
@@ -452,13 +452,13 @@ test.describe("first layout", () => {
       // Recorded from outside the page: an inline script would wait for the style sheet itself.
       await page.addInitScript(() => {
         document.addEventListener("DOMContentLoaded", () => {
-          /** @type {any} */ (window).navHiddenAtLoad = document.getElementById("nav")?.hidden;
+          window.navHiddenAtLoad = document.getElementById("nav")?.hidden;
         });
       });
       const errors = /** @type {string[]} */ ([]);
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto("examples/head-module.html");
-      if (!hidden) expect(await page.evaluate(() => /** @type {any} */ (window).navHiddenAtLoad)).toBe(false);
+      if (!hidden) expect(await page.evaluate(() => window.navHiddenAtLoad)).toBe(false);
       await expect(page.locator("#nav")).toHaveJSProperty("hidden", hidden);
       expect(errors).toEqual([]);
     });
@@ -474,7 +474,7 @@ test.describe("the shell follows its own width, not the viewport", () => {
     const toggle = page.getByRole("button", { name: "Menu" });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await page.locator("dui-app-shell").evaluate((el) => {
-      /** @type {HTMLElement} */ (el).style.inlineSize = "30rem";
+      el.style.inlineSize = "30rem";
     });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#demo-nav")).toBeHidden();
@@ -694,7 +694,7 @@ test.describe("ERP page", () => {
       [...document.querySelectorAll("dui-app-shell :is(a[href], button, input, select, summary, [tabindex]:not([tabindex='-1']))")]
         .filter((el) => !(el.localName === "a" && getComputedStyle(el).display === "inline"))
         .filter((el) => el.getClientRects().length > 0)
-        .map((el) => (el.matches("input[type='checkbox']") ? /** @type {Element} */ (el.closest("label")) : el))
+        .map((el) => (el.matches("input[type='checkbox']") ? el.closest("label") ?? el : el))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.width < 24 || r.height < 24)
         .map(({ el, r }) => `${el.localName} "${(el.textContent ?? "").trim().slice(0, 30)}": ${r.width}×${r.height}`),

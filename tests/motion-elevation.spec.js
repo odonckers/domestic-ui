@@ -1,4 +1,3 @@
-// @ts-check
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { examples, schemes, withoutMotion } from "./helpers.js";
@@ -22,7 +21,7 @@ const MOVEMENT = ["all", "transform", "translate", "scale", "rotate"];
 /**
  * Every element (and its ::before, ::after, and ::backdrop when open) whose computed
  * transition or animation duration is not 0s. Runs in the page.
- * @param {string} [scopeSelector] only elements inside this one (default: the whole document)
+ * @param {string | undefined} scopeSelector only elements inside this one (undefined: the whole document)
  */
 const moving = (scopeSelector) => {
   const zero = (/** @type {string} */ value) =>
@@ -30,6 +29,7 @@ const moving = (scopeSelector) => {
   const describe = (/** @type {Element} */ el) => `${el.localName}${el.id ? `#${el.id}` : ""}${el.getAttribute("data-dialog") !== null ? `[data-dialog="${el.getAttribute("data-dialog")}"]` : ""}`;
   const scope = scopeSelector ? document.querySelector(scopeSelector) : document.documentElement;
   if (!scope) throw new Error(`No element matches ${scopeSelector}`);
+  /** @type {string[]} */
   const bad = [];
   for (const el of [scope, ...scope.querySelectorAll("*")]) {
     const pseudos = ["", "::before", "::after"];
@@ -50,6 +50,7 @@ const moving = (scopeSelector) => {
  * @param {string[]} movement
  */
 const movingTransforms = (movement) => {
+  /** @type {string[]} */
   const bad = [];
   for (const el of document.querySelectorAll("*")) {
     for (const pseudo of ["", "::before", "::after"]) {
@@ -84,7 +85,7 @@ test.describe('data-motion="none"', () => {
     test(`${path}: every duration is 0s, with every component open`, async ({ page }) => {
       await page.goto(path);
       const check = async (/** @type {string} */ state) => {
-        const bad = await page.evaluate(moving);
+        const bad = await page.evaluate(moving, undefined);
         expect(bad, `${state}:\n  ${bad.join("\n  ")}`).toEqual([]);
       };
       await check("on load");
@@ -209,8 +210,8 @@ test("--dui-motion-scale: 2 doubles transition durations on a descendant scope",
       return out;
     };
     const plain = {
-      button: durationOf(document.querySelector("main button"), "background-color"),
-      drawer: durationOf(document.querySelector("#filters-drawer"), "opacity"),
+      button: durationOf(dui.query("main button"), "background-color"),
+      drawer: durationOf(dui.query("#filters-drawer"), "opacity"),
     };
     return { plain, motion: make({ "data-motion": "" }), theme: make({ "data-theme": "probe" }) };
   });
@@ -335,10 +336,10 @@ test("--dui-radius-scale: 0 gives square corners, 1.5 rounder ones", async ({ pa
   await page.goto("examples/theming.html");
   const radii = await page.evaluate(() =>
     ["radius-0-title", "radius-1-title", "radius-15-title"].map((id) => {
-      const panel = /** @type {Element} */ (document.getElementById(id)?.closest("section"));
+      const panel = dui.closest(dui.query(`#${id}`), "section");
       return {
-        button: getComputedStyle(/** @type {Element} */ (panel.querySelector("button"))).borderTopLeftRadius,
-        card: getComputedStyle(/** @type {Element} */ (panel.querySelector("[data-card]"))).borderTopLeftRadius,
+        button: getComputedStyle(dui.query("button", panel)).borderTopLeftRadius,
+        card: getComputedStyle(dui.query("[data-card]", panel)).borderTopLeftRadius,
       };
     }),
   );

@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { HtmlValidate } from "html-validate";
@@ -17,7 +16,7 @@ import { shiftHeadings, splitSections } from "../site/lib/markdown.mjs";
 import { escapeHtml, unescapeHtml } from "../site/lib/util.mjs";
 import { SITE_DIR, builtPages, livePages, redirectPages } from "./docs-helpers.js";
 import { blockExternalRequests, examples, schemes, withoutMotion } from "./helpers.js";
-import { axe, box, summarize, WCAG_TAGS } from "./support/page.js";
+import { axe, box, summarize, withInPage, WCAG_TAGS } from "./support/page.js";
 
 /*
  * Docs site checks. tests/docs-helpers.js builds _site/ once; see there.
@@ -45,7 +44,7 @@ const fixtureDiagram = (name, title) => `<svg xmlns="http://www.w3.org/2000/svg"
 /** The markup inside every <pre data-snippet><code>, unescaped. @param {string} html */
 const snippetBlocks = (html) => [...html.matchAll(/<pre data-snippet="[^"]*"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => unescapeHtml(m[1]));
 
-/** Fenced ```html blocks of a Markdown file, closed by a fence of the same length. @param {string} md */
+/** The html code fences of a Markdown file, each closed by a fence of the same length. @param {string} md */
 const htmlFences = (md) => [...md.matchAll(/^(`{3,})html\n([\s\S]*?)\n\1$/gm)].map((m) => m[2]);
 
 /**
@@ -103,7 +102,7 @@ test.describe("docs build", { tag: "@chromium" }, () => {
     expect(diagramPages.map((p) => p.path)).not.toContain("components/base.html");
     for (const p of site.pages.filter((x) => /^(components\/(atoms|molecules|organisms|utilities)|layouts\/(?!index)|patterns\/(?!index))/.test(x.path))) expect(p.diagram, p.path).toBeTruthy();
     for (const p of diagramPages) {
-      const d = site.model.diagrams.get(/** @type {string} */ (p.diagram));
+      const d = site.model.diagrams.get(p.diagram ?? "");
       expect(d, p.path).toBeDefined();
       const html = site.html(p);
       expect(html.match(/<figure class="docs-diagram">/g), p.path).toHaveLength(1);
@@ -151,7 +150,7 @@ test.describe("docs build", { tag: "@chromium" }, () => {
     for (const [label, svg, message] of cases) expect(problems(svg).join("\n"), label).toMatch(message);
 
     // Missing and orphan files, through checkDiagrams() as build.mjs calls it.
-    const pages = [{ path: "components/atoms/demo.html", heading: "Demo", diagram: "demo" }];
+    const pages = [{ ...diagramPages[0], path: "components/atoms/demo.html", heading: "Demo", title: "Demo", navLabel: undefined, diagram: "demo" }];
     const one = (/** @type {string} */ name, /** @type {string} */ svg) => new Map([[name, { name, path: `${DIAGRAM_DIR}/${name}.svg`, svg: svg.trim(), ...titleDesc(svg) }]]);
     expect(() => checkDiagrams(pages, one("demo", good), navLabel, tokens)).not.toThrow();
     expect(() => checkDiagrams(pages, new Map(), navLabel, tokens)).toThrow(`${DIAGRAM_DIR} is invalid (see site/README.md, "Diagrams"):\n  ${DIAGRAM_DIR}/demo.svg: missing; components/atoms/demo.html needs a diagram`);
@@ -161,8 +160,9 @@ test.describe("docs build", { tag: "@chromium" }, () => {
   });
 
   test("search-index.json: one record per page; every heading is an article heading with an id that resolves", () => {
+    /** @type {{ title: string, url: string, level: string, summary: string, headings: { text: string, id: string }[] }[]} */
     const index = JSON.parse(read(join(SITE_DIR, "search-index.json")));
-    expect(index.map((/** @type {any} */ r) => r.url)).toEqual(site.pages.map((p) => p.path));
+    expect(index.map((r) => r.url)).toEqual(site.pages.map((p) => p.path));
     for (const record of index) {
       const page = site.pages.find((p) => p.path === record.url);
       expect(record.title, record.url).toBe(page?.title);
@@ -255,18 +255,18 @@ test.describe("docs build", { tag: "@chromium" }, () => {
     }
     const all = site.model.snippets;
     for (const s of all.filter((x) => !x.head)) {
-      const on = frames.get(/** @type {string} */ (s.live)) ?? [];
+      const on = frames.get(s.live ?? "") ?? [];
       expect(on.map((f) => f.page), `${s.source}: ${s.name}`).toEqual([s.owner]);
       expect(on[0].code, `${s.source}: ${s.name}, code below its render`).toBe(s.code);
       // The render is the same text: the snippet is the render page's body, line for line.
-      const render = read(join(SITE_DIR, /** @type {string} */ (s.live)));
+      const render = read(join(SITE_DIR, s.live ?? ""));
       expect(render, `${s.live} renders the snippet text`).toContain(`  <body>\n${s.code}\n`);
       expect(render).toContain('<meta name="robots" content="noindex">');
       const report = await htmlValidate.validateString(render, s.live);
       expect(report.results.flatMap((r) => r.messages.map((m) => `${s.live}:${m.line}:${m.column} ${m.ruleId} ${m.message}`))).toEqual([]);
       for (const [, url] of render.matchAll(/<[a-z][^>]*?\s(?:href|src)="([^"#?][^"]*)"/g)) {
         if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) continue;
-        expect(existsSync(join(SITE_DIR, posix.join(posix.dirname(/** @type {string} */ (s.live)), url.split("#")[0]))), `${s.live}: ${url}`).toBe(true);
+        expect(existsSync(join(SITE_DIR, posix.join(posix.dirname(s.live ?? ""), url.split("#")[0]))), `${s.live}: ${url}`).toBe(true);
       }
     }
     // A head snippet (a theme's <style>) is printed on one page and loaded by every render of its example.
@@ -274,7 +274,7 @@ test.describe("docs build", { tag: "@chromium" }, () => {
       const renders = all.filter((x) => x.source === s.source && x.live);
       expect(renders.length, `${s.source}: ${s.name} has renders`).toBeGreaterThan(0);
       for (const r of renders) {
-        const render = read(join(SITE_DIR, /** @type {string} */ (r.live)));
+        const render = read(join(SITE_DIR, r.live ?? ""));
         expect(isDedentedSlice(render.slice(0, render.indexOf("</head>")), s.code, /^[ \t]*$/), `${r.live} loads ${s.name}`).toBe(true);
       }
     }
@@ -431,7 +431,7 @@ test.describe("how other systems do it", { tag: "@chromium" }, () => {
     }
     expect(site.files["llms.txt"]).not.toContain("How other systems do it");
     expect(site.files["README.md"]).toContain("for comparison only");
-    for (const name of Object.values(data.systems).map((s) => /** @type {any} */ (s).name)) expect(site.files["README.md"]).not.toContain(name);
+    for (const name of Object.values(data.systems).map((s) => s.name)) expect(site.files["README.md"]).not.toContain(name);
   });
 
   test("pages with no entry get no section", () => {
@@ -446,7 +446,9 @@ test.describe("how other systems do it", { tag: "@chromium" }, () => {
     const paths = site.pages.map((p) => p.path);
     expect(validateOtherSystems(data, paths)).toEqual([]);
     const tabs = data.pages["patterns/tabs"];
-    const bad = (/** @type {any} */ pages, systems = data.systems) => validateOtherSystems({ systems, pages }, paths);
+    // The build reads this data from disk, so the validator sees what JSON.parse returns, not our types.
+    /** @param {Record<string, unknown>} pages */
+    const bad = (pages, systems = data.systems) => validateOtherSystems(JSON.parse(JSON.stringify({ systems, pages })), paths);
     expect(bad({ "patterns/nope": tabs })).toEqual(['pages["patterns/nope"]: no built page patterns/nope.html']);
     expect(bad({ "patterns/tabs": { ...tabs, carbon: null } })).toEqual(['pages["patterns/tabs"].carbon: unknown system; expected one of apple, material, geist']);
     expect(bad({ "patterns/tabs": { apple: null, material: null } })).toEqual(['pages["patterns/tabs"]: missing "geist" (use null for no equivalent)']);
@@ -495,7 +497,9 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
     expect(atomPages.slice(0, rows.length).map((p) => p.title)).toEqual(rows.map((r) => r[0]));
     for (const [title, , api, example] of rows) {
       const exampleFile = example.match(/\]\(([^)]+)\)/)?.[1].replace(/^(\.\.\/)+/, "") ?? "";
-      const page = /** @type {any} */ (atomPages.find((p) => p.title === title));
+      const page = atomPages.find((p) => p.title === title);
+      if (!page) throw new Error(`no atoms page titled ${title}`);
+      const { snippets = [] } = page;
       const html = read(join(SITE_DIR, page.path));
       const md = read(join(SITE_DIR, page.path.replace(/\.html$/, ".md")));
       expect(page.path, title).toBe(`components/atoms/${exampleFile.replace(/^.*\//, "")}`);
@@ -505,9 +509,9 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
       const source = read(join(ROOT, exampleFile));
       const names = [...source.matchAll(/<!-- dui:snippet name="([^"]+)"/g)].map((m) => m[1]);
       expect(names.length, `${title}: snippets`).toBeGreaterThan(0);
-      expect(page.snippets.map((/** @type {any} */ s) => s.name), title).toEqual(names);
+      expect(snippets.map((s) => s.name), title).toEqual(names);
       expect(snippetBlocks(html), title).toEqual(extractSnippets(source, exampleFile).map((s) => s.code));
-      for (const s of page.snippets) {
+      for (const s of snippets) {
         const name = s.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         expect(html).toMatch(new RegExp(`<h3 id="[^"]*">${name}</h3>\\n<iframe class="example-frame" data-live[^>]* src="../../${s.live}" title="Live example: ${name}"></iframe>\\n<pre data-snippet=`));
       }
@@ -534,7 +538,7 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
     expect(read(join(SITE_DIR, "examples/atoms/index.html")), "the showcase redirects to the level index").toContain('url=../../atoms/index.html"');
     expect(site.pages.some((p) => p.path === "components/atoms/index.html"), "the showcase is not a component").toBe(false);
     expect(site.pages.some((p) => p.path === "components/index.html"), "the all-levels overview is gone; its parts live on Getting started and the level indexes").toBe(false);
-    for (const name of ["README.md", "llms.txt", "llms-full.txt"]) expect(site.files[name], name).toContain('`data-button="primary small"`');
+    for (const name of /** @type {const} */ (["README.md", "llms.txt", "llms-full.txt"])) expect(site.files[name], name).toContain('`data-button="primary small"`');
     expect(site.files["llms-full.txt"]).toContain("\n### Component API\n\nEach component exposes one `data-<component>` attribute.");
   });
 
@@ -963,7 +967,7 @@ test.describe("docs pages in the browser", { tag: "@chromium" }, () => {
       if (!(await next.count())) break;
       await expect(next).toHaveText(/^Next: /);
       // Wait for the navigation itself: the click can return before the next page is in place.
-      const target = new URL(/** @type {string} */ (await next.getAttribute("href")), page.url()).href;
+      const target = new URL((await next.getAttribute("href")) ?? "", page.url()).href;
       await next.click();
       await page.waitForURL(target);
       await page.waitForLoadState();
@@ -1064,8 +1068,8 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     // Before its files land, the tabs pattern page is a short "coming" page.
     const before = generate(fixture);
     const tabsBefore = before.pages.find((p) => p.path === "patterns/tabs.html");
-    expect(tabsBefore).toBeDefined();
-    const tabsBeforeMd = before.markdown(/** @type {any} */ (tabsBefore));
+    if (!tabsBefore) throw new Error("no patterns/tabs.html page");
+    const tabsBeforeMd = before.markdown(tabsBefore);
     expect(tabsBeforeMd).toContain("\n\nComing in M3.\n\n");
     expect(tabsBeforeMd).toContain("[APG Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)");
     for (const absent of ["## Live example", "## Markup", "## Keyboard", "```"]) expect(tabsBeforeMd).not.toContain(absent);
@@ -1288,8 +1292,12 @@ test.describe("docs frame", () => {
   });
 
   test.describe("reduced transparency", () => {
-    test("the app bar is solid", async ({ page }) => {
-      await page.emulateMedia({ reducedTransparency: "reduce" });
+    test("the app bar is solid", async ({ page, browserName }) => {
+      // Playwright has no reducedTransparency option; Chromium takes it through the DevTools Protocol.
+      if (browserName === "chromium") {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+      }
       await page.goto("_site/index.html");
       const supported = await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches);
       test.skip(!supported, "this engine has no prefers-reduced-transparency emulation");
@@ -1314,7 +1322,7 @@ test.describe("docs search", () => {
   };
 
   test("the Search button opens a named modal dialog; typing lists pages and headings, Enter on a heading lands on its id", async ({ page, baseURL }) => {
-    const external = await blockExternalRequests(page, /** @type {string} */ (baseURL));
+    const external = await blockExternalRequests(page, baseURL ?? "");
     await page.goto("_site/index.html");
     const button = page.locator("[data-docs-search] button");
     await expect(button).toBeVisible();
@@ -1455,7 +1463,7 @@ test.describe("theme switcher and themes page", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("the app bar's theme select is labelled, applies data-theme without moving focus, and survives reload and navigation", async ({ page, baseURL }) => {
-    const external = await blockExternalRequests(page, /** @type {string} */ (baseURL));
+    const external = await blockExternalRequests(page, baseURL ?? "");
     await page.goto("_site/index.html");
     const select = page.getByLabel("Theme", { exact: true });
     await expect(select).toBeVisible();
@@ -1518,11 +1526,12 @@ test.describe("page transitions (cross-document view transitions)", () => {
   const RECORD = `addEventListener("pagereveal", (e) => { window.__dvt = { supported: true, transition: Boolean(e.viewTransition) }; });`;
 
   test("the app bar and the Docs sidebar have their own view-transition-name", async ({ page }) => {
+    await withInPage(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("_site/tokens/semantic.html");
     const names = await page.evaluate(() => ({
-      header: getComputedStyle(document.querySelector(".docs-shell > header")).getPropertyValue("view-transition-name"),
-      nav: getComputedStyle(document.getElementById("docs-nav")).getPropertyValue("view-transition-name"),
+      header: getComputedStyle(dui.query(".docs-shell > header")).getPropertyValue("view-transition-name"),
+      nav: getComputedStyle(dui.query("#docs-nav")).getPropertyValue("view-transition-name"),
     }));
     test.skip(!names.header, "this browser has no view-transition-name");
     expect(names).toEqual({ header: "docs-header", nav: "docs-nav" });
@@ -1530,6 +1539,7 @@ test.describe("page transitions (cross-document view transitions)", () => {
 
   for (const reduce of [false, true]) {
     test(`a docs link ${reduce ? "does not run" : "runs"} a view transition${reduce ? " under prefers-reduced-motion" : ""}, with no errors, and focus and scroll start fresh`, async ({ page }) => {
+      /** @type {string[]} */
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.addInitScript(RECORD);
@@ -1541,7 +1551,7 @@ test.describe("page transitions (cross-document view transitions)", () => {
       await page.waitForURL(/primitives\.html$/);
       const header = page.locator(".docs-shell > header");
       await expect(header).toBeVisible();
-      const state = await page.evaluate(() => /** @type {any} */ (window).__dvt ?? null);
+      const state = await page.evaluate(() => window.__dvt ?? null);
       if (supported) expect(state?.transition, "view transition").toBe(!reduce && (await page.evaluate(() => CSS.supports("view-transition-name: a"))));
       // Normal navigation: the new page starts at the top, with focus on the document.
       await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"), null, { timeout: 2000 });

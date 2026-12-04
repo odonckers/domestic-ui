@@ -1,4 +1,3 @@
-// @ts-check
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -112,12 +111,11 @@ const viewports = [
   { name: "390", width: 390, height: 844 },
 ];
 
-/** @type {const} */
-const appearances = [
+const appearances = /** @type {const} */ ([
   { name: "light", colorScheme: "light", forcedColors: "none" },
   { name: "dark", colorScheme: "dark", forcedColors: "none" },
   { name: "forced", colorScheme: "light", forcedColors: "active" },
-];
+]);
 
 /** @type {ThemeScope[]} */
 const themeScopes = [

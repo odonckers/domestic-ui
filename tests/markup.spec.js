@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * scripts/check-markup.mjs: the vocabulary check that backs "Writing pages
  * with no CSS". It reads files, not a browser, so it runs in Chromium only.

@@ -1,4 +1,3 @@
-// @ts-check
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -20,6 +19,7 @@ export const schemes = /** @type {const} */ (["light", "dark"]);
  * @param {string} baseURL
  */
 export async function blockExternalRequests(page, baseURL) {
+  /** @type {string[]} */
   const external = [];
   await page.route("**/*", (route) => {
     const url = route.request().url();

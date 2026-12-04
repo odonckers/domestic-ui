@@ -1,7 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, schemes, withoutMotion } from "./helpers.js";
-import { axe, bulkActionsSubmit, deadButtons, summarize } from "./support/page.js";
+import { axe, bulkActionsSubmit, deadButtons, summarize, withInPage } from "./support/page.js";
 
 /*
  * Data table organism (css/components/organisms/data-table.css) and <dui-table>
@@ -31,6 +30,7 @@ const column = (table, index) => table.locator("tbody tr").evaluateAll((rows, i)
 test.describe("sorting", () => {
   test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
+    await withInPage(page);
     await page.goto(PAGE);
   });
 
@@ -108,7 +108,7 @@ test.describe("sorting", () => {
     const table = page.locator("#sort-table");
     const before = await column(table, 0);
     const detail = await page.evaluate(() => {
-      const element = /** @type {HTMLElement} */ (document.querySelector("#sort-table")?.closest("dui-table"));
+      const element = dui.closest(dui.query("#sort-table"), "dui-table");
       return new Promise((resolve) => {
         element.addEventListener(
           "dui-table-sort",
@@ -119,7 +119,7 @@ test.describe("sorting", () => {
           },
           { once: true },
         );
-        /** @type {HTMLButtonElement} */ (element.querySelector("thead th:nth-child(5) button")).click();
+        dui.query("thead th:nth-child(5) button", element, HTMLButtonElement).click();
       });
     });
     expect(detail).toEqual({ column: "Total", index: 4, direction: "ascending", cancelable: true, bubbles: true });
@@ -225,7 +225,7 @@ test.describe("selection", () => {
   test("every checkbox has a unique accessible name", async ({ page }) => {
     const names = [];
     for (const box of await page.locator("#select-table input[type='checkbox']").all()) {
-      const name = await box.evaluate((el) => /** @type {HTMLInputElement} */ (el).labels?.[0]?.textContent?.trim() ?? "");
+      const name = await box.evaluate((el) => (el instanceof HTMLInputElement ? el.labels?.[0]?.textContent?.trim() : undefined) ?? "");
       await expect(page.getByRole("checkbox", { name, exact: true })).toHaveCount(1);
       names.push(name);
     }
@@ -249,6 +249,7 @@ test.describe("sticky header", () => {
     await withoutMotion(page);
     // A short viewport: the container is at most --dui-size-pane (100svh) tall, so it scrolls.
     await page.setViewportSize({ width: 1024, height: 480 });
+    await withInPage(page);
     await page.goto(PAGE);
     const scroller = page.locator("#wide-scroll");
     await scroller.scrollIntoViewIfNeeded();
@@ -258,8 +259,8 @@ test.describe("sticky header", () => {
       el.scrollTop = 300;
     });
     const { containerTop, headerTop, scrollTop, rowHidden } = await scroller.evaluate((el) => {
-      const th = /** @type {HTMLElement} */ (el.querySelector("thead th"));
-      const firstRow = /** @type {HTMLElement} */ (el.querySelector("tbody tr"));
+      const th = dui.query("thead th", el, HTMLElement);
+      const firstRow = dui.query("tbody tr", el, HTMLElement);
       return {
         containerTop: el.getBoundingClientRect().top + el.clientTop,
         headerTop: th.getBoundingClientRect().top,
@@ -388,7 +389,7 @@ test.describe("compact density", () => {
         .map(({ el, box }) => `${el.localName} "${(el.textContent ?? "").trim()}": ${box.width}×${box.height}`),
     );
     expect(small).toEqual([]);
-    const label = await page.getByRole("checkbox", { name: "Select order 1042" }).evaluate((box) => /** @type {HTMLElement} */ (box.closest("label")).getBoundingClientRect().height);
+    const label = await page.getByRole("checkbox", { name: "Select order 1042" }).evaluate((box) => (box.closest("label") ?? box).getBoundingClientRect().height);
     expect(label).toBe(32);
   });
 });

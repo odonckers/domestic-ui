@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, schemes, blockExternalRequests } from "./helpers.js";
 import { axe, summarize } from "./support/page.js";
@@ -25,6 +24,7 @@ for (const path of examples) {
     }
 
     test("renders differently in light and dark", async ({ page }) => {
+      /** @param {"light" | "dark"} colorScheme */
       const sample = async (colorScheme) => {
         await page.emulateMedia({ colorScheme });
         await page.goto(path);

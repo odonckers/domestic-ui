@@ -1,7 +1,8 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { registerContrastTests } from "./contrast.js";
+import { schemes } from "./helpers.js";
+import { withInPage } from "./support/page.js";
 
 registerContrastTests({ name: "default theme", selector: ":root body" });
 registerContrastTests({ name: "forest theme", selector: '[data-theme="forest"]' });
@@ -25,12 +26,15 @@ registerContrastTests({ name: "default theme on a Display P3 screen", selector: 
 registerContrastTests({ name: "forest theme on a Display P3 screen", selector: '[data-theme="forest"]', setup: emulateP3, tag: "@chromium" });
 
 test("a theme that sets only the accent re-derives link, hover and surface; primary recolors submit", async ({ page }) => {
+  await withInPage(page);
   await page.goto("examples/theming.html");
   const result = await page.evaluate(() => {
+    /** @param {HTMLElement} el @param {string} token */
     const colorOf = (el, token) => {
       el.style.color = `var(${token})`;
       return getComputedStyle(el).color;
     };
+    /** @param {string | null} accent @param {string | null} primary */
     const probe = (accent, primary) => {
       const scope = document.createElement("div");
       scope.dataset.theme = "probe";
@@ -41,8 +45,8 @@ test("a theme that sets only the accent re-derives link, hover and surface; prim
       const swatch = document.createElement("span");
       scope.append(swatch);
       const out = {
-        link: getComputedStyle(scope.querySelector("a")).color,
-        submit: getComputedStyle(scope.querySelector("button")).backgroundColor,
+        link: getComputedStyle(dui.query("a", scope)).color,
+        submit: getComputedStyle(dui.query("button", scope)).backgroundColor,
         hover: colorOf(swatch, "--dui-color-accent-hover"),
         surface: colorOf(swatch, "--dui-color-accent-surface"),
         text: colorOf(swatch, "--dui-color-accent-text"),
@@ -56,14 +60,14 @@ test("a theme that sets only the accent re-derives link, hover and surface; prim
     klass.style.setProperty("--dui-color-accent", "oklch(40% 0.1 150)");
     klass.innerHTML = `<a href="#x">link</a>`;
     document.body.append(klass);
-    const classLink = getComputedStyle(klass.querySelector("a")).color;
+    const classLink = getComputedStyle(dui.query("a", klass)).color;
     klass.remove();
     const direct = document.createElement("section");
     direct.dataset.theme = "probe";
     direct.style.setProperty("--dui-color-link", "rgb(4, 5, 6)");
     direct.innerHTML = `<div><p><a href="#y">nested link</a></p></div>`;
     document.body.append(direct);
-    const nested = getComputedStyle(direct.querySelector("a")).color;
+    const nested = getComputedStyle(dui.query("a", direct)).color;
     direct.remove();
     const base = probe(null, null);
     return {
@@ -75,7 +79,7 @@ test("a theme that sets only the accent re-derives link, hover and surface; prim
       nested,
     };
   });
-  for (const key of ["link", "hover", "surface", "text", "focus"]) {
+  for (const key of /** @type {const} */ (["link", "hover", "surface", "text", "focus"])) {
     expect(result.accent[key], key).not.toBe(result.base[key]);
   }
   // The link follows the accent text, and a different accent produces a different link.
@@ -91,13 +95,14 @@ test("a theme that sets only the accent re-derives link, hover and surface; prim
 });
 
 test("forest panel actually differs from the default panel", async ({ page }) => {
+  await withInPage(page);
   await page.goto("examples/theming.html");
   const [defaultPanel, forestPanel] = await page.locator(".panel").evaluateAll((panels) =>
     panels.map((panel) => ({
       background: getComputedStyle(panel).backgroundColor,
-      link: getComputedStyle(panel.querySelector(":scope > p a")).color,
-      heading: getComputedStyle(panel.querySelector("h2")).fontFamily,
-      primary: getComputedStyle(panel.querySelector('button[type="submit"]')).backgroundColor,
+      link: getComputedStyle(dui.query(":scope > p a", panel)).color,
+      heading: getComputedStyle(dui.query("h2", panel)).fontFamily,
+      primary: getComputedStyle(dui.query('button[type="submit"]', panel)).backgroundColor,
     })),
   );
   expect(forestPanel.background).not.toEqual(defaultPanel.background);
@@ -108,9 +113,10 @@ test("forest panel actually differs from the default panel", async ({ page }) =>
 
 test("reduced motion keeps color transitions and stops movement", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await withInPage(page);
   await page.goto("examples/base.html");
   const { durations, movement } = await page.evaluate(() => {
-    const style = getComputedStyle(/** @type {Element} */ (document.querySelector("button")));
+    const style = getComputedStyle(dui.query("button"));
     const names = style.transitionProperty.split(",").map((p) => p.trim());
     const times = style.transitionDuration.split(",").map((d) => Number.parseFloat(d));
     return { durations: Object.fromEntries(names.map((n, i) => [n, times[i]])), movement: getComputedStyle(document.documentElement).getPropertyValue("--dui-motion-movement").trim() };
@@ -128,6 +134,7 @@ test.describe("prebuilt themes (css/themes/)", () => {
   });
 
   test("each theme changes its tokens only inside its scope, and scopes nest", async ({ page }) => {
+    await withInPage(page);
     await page.goto("examples/themes.html");
     const read = await page.evaluate(() => {
       const probe = (/** @type {Element} */ el) => {
@@ -140,11 +147,11 @@ test.describe("prebuilt themes (css/themes/)", () => {
         button.remove();
         return out;
       };
-      const soft = /** @type {Element} */ (document.querySelector('[data-theme="soft"]'));
+      const soft = dui.query('[data-theme="soft"]');
       const nested = document.createElement("div");
       nested.setAttribute("data-theme", "compact");
       soft.append(nested);
-      const result = { root: probe(document.body), soft: probe(soft), nested: probe(nested), compact: probe(/** @type {Element} */ (document.querySelector('[data-theme="compact"]'))) };
+      const result = { root: probe(document.body), soft: probe(soft), nested: probe(nested), compact: probe(dui.query('[data-theme="compact"]')) };
       nested.remove();
       return result;
     });
@@ -175,20 +182,26 @@ test.describe("concentric nested radius (--dui-radius-nested)", () => {
 
   for (const [scale, slug] of [["0", "0"], ["1", "1"], ["1.5", "15"]]) {
     test(`at --dui-radius-scale ${scale} each item's radius is the container's radius less its padding, never below 0`, async ({ page }) => {
+      await withInPage(page);
       await page.goto("examples/theming.html");
       const panel = page.locator(`[aria-labelledby="radius-${slug}-title"]`);
       await panel.evaluate((el, html) => el.insertAdjacentHTML("beforeend", html), PROBE);
       // The real menu in the example, opened.
       await panel.getByRole("button", { name: "Menu" }).click();
       const pairs = await panel.evaluate((el) => {
+        /** @param {string} v */
         const px = (v) => parseFloat(v) || 0;
+        /** @param {Element} outer @param {Element} inner */
         const read = (outer, inner) => {
           const o = getComputedStyle(outer);
           return { outer: px(o.borderTopLeftRadius), pad: px(o.paddingTop), inner: px(getComputedStyle(inner).borderTopLeftRadius) };
         };
-        const menu = el.querySelector("dui-menu > [popover]:popover-open");
-        const out = { "example menu": read(menu, menu.querySelector("button")) };
-        for (const probe of el.querySelectorAll("[data-probe]")) out[probe.dataset.probe] = read(probe.querySelector("[data-probe-outer]"), probe.querySelector("[data-probe-inner]"));
+        const menu = dui.query("dui-menu > [popover]:popover-open", el);
+        /** @type {Record<string, { outer: number, pad: number, inner: number }>} */
+        const out = { "example menu": read(menu, dui.query("button", menu)) };
+        for (const probe of el.querySelectorAll("[data-probe]")) {
+          out[probe.getAttribute("data-probe") ?? ""] = read(dui.query("[data-probe-outer]", probe), dui.query("[data-probe-inner]", probe));
+        }
         return out;
       });
       for (const [name, { outer, pad, inner }] of Object.entries(pairs)) {
@@ -202,6 +215,7 @@ test.describe("concentric nested radius (--dui-radius-nested)", () => {
 
 test.describe("contrast knob (--dui-contrast)", () => {
   /** Muted text, hairline alpha and tint amount inside one element, as computed there. */
+  /** @param {Element} el */
   const read = (el) => {
     const probe = document.createElement("div");
     probe.style.cssText = "color: var(--dui-color-text-muted); border: 1px solid var(--dui-color-border); outline: 1px solid var(--dui-color-accent-surface)";
@@ -212,6 +226,7 @@ test.describe("contrast knob (--dui-contrast)", () => {
     const c = document.createElement("canvas");
     c.width = c.height = 1;
     const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d", { willReadFrequently: true }));
+    /** @param {string} color */
     const px = (color) => {
       x.clearRect(0, 0, 1, 1);
       x.fillStyle = color;
@@ -229,9 +244,10 @@ test.describe("contrast knob (--dui-contrast)", () => {
     probe.remove();
     return out;
   };
+  /** @param {number[]} a @param {number[]} b */
   const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-  for (const colorScheme of ["light", "dark"]) {
+  for (const colorScheme of schemes) {
     test(`data-contrast="more" gives stronger muted text, hairlines and tints than the default (${colorScheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto("examples/theming.html");
@@ -275,6 +291,7 @@ test.describe("Display P3 accent and status solids", () => {
     "--dui-color-green-dark-9": "oklch(0.68 0.195 150)",
   };
   /** The indigo accent token as computed, and the listed primitives resolved through a probe. */
+  /** @param {string[]} names */
   const read = (names) => {
     const probe = document.createElement("div");
     document.body.append(probe);

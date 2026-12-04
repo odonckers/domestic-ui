@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
 import { axe, box, summarize, withInPage } from "./support/page.js";
@@ -129,6 +128,7 @@ test.describe("icons", () => {
   });
 
   test('data-icon="mirror" flips only in right-to-left text', async ({ page }) => {
+    /** @param {string} selector */
     const scale = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).scale);
     expect(await scale('svg[data-icon~="mirror"]')).toBe("none");
     await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));

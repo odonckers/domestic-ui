@@ -1,7 +1,8 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
 import { axe, box, settleAnimations, withInPage } from "./support/page.js";
+
+/** @typedef {import("@playwright/test").Page} Page */
 
 /*
  * Molecule behavior: keyboard interaction checked against the APG patterns,
@@ -59,6 +60,7 @@ test.describe("disclosure and accordion", () => {
   });
 
   test("Enter and Space toggle a section; an exclusive group keeps one open", async ({ page, browserName }) => {
+    /** @param {string} name */
     const section = (name) => page.locator("#accordion-title ~ .demo details", { has: page.locator("summary", { hasText: name }) });
     await expect(section("Shipping")).toHaveAttribute("open");
     await page.locator("summary", { hasText: "Returns" }).focus();
@@ -127,6 +129,7 @@ test.describe("search dialog", () => {
 test.describe("dialog and drawer", () => {
   test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
+    await withInPage(page);
     await page.goto("examples/molecules/dialog.html");
   });
 
@@ -147,7 +150,7 @@ test.describe("dialog and drawer", () => {
     await page.getByRole("button", { name: "Delete project…" }).click();
     await page.getByRole("button", { name: "Delete project", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
-    expect(await page.locator("#confirm-dialog").evaluate((el) => /** @type {HTMLDialogElement} */ (el).returnValue)).toBe("delete");
+    expect(await page.locator("#confirm-dialog").evaluate((el) => (el instanceof HTMLDialogElement ? el.returnValue : null))).toBe("delete");
   });
 
   for (const [name, edge] of [["Filters", "end"], ["Menu", "start"]]) {
@@ -181,7 +184,7 @@ test.describe("dialog and drawer", () => {
         const r = e.getBoundingClientRect();
         return r.top + r.height / 2;
       };
-      return { title: mid(/** @type {Element} */ (el.querySelector("header > h2"))), close: mid(/** @type {Element} */ (el.querySelector("header > button"))) };
+      return { title: mid(dui.query("header > h2", el)), close: mid(dui.query("header > button", el)) };
     });
     expect(Math.abs(centers.title - centers.close)).toBeLessThan(1);
     // Scrolled: no strip of content shows above the sticky header (it sits at the drawer's top edge).
@@ -190,7 +193,7 @@ test.describe("dialog and drawer", () => {
       filler.style.blockSize = "300vh";
       el.append(filler);
       el.scrollTop = 200;
-      return { drawer: el.getBoundingClientRect().top, header: /** @type {Element} */ (el.querySelector("header")).getBoundingClientRect().top, scrolled: el.scrollTop };
+      return { drawer: el.getBoundingClientRect().top, header: dui.query("header", el).getBoundingClientRect().top, scrolled: el.scrollTop };
     });
     expect(tops.scrolled).toBeGreaterThan(0);
     expect(Math.abs(tops.header - tops.drawer)).toBeLessThan(1);
@@ -201,17 +204,14 @@ test.describe("dialog and drawer", () => {
   test("code highlights never paint a modal drawer's title", async ({ page, browserName }) => {
     test.skip(!(await page.evaluate(() => "highlights" in CSS)), `CSS Custom Highlight API is not supported in this ${browserName} build`);
     const target = await page.evaluate(() => {
-      const code = /** @type {HTMLElement} */ (document.querySelector("main code"));
+      const code = dui.query("main code");
       const range = new Range();
       range.selectNodeContents(code);
       CSS.highlights.set("dui-code-string", new Highlight(range));
       const probe = document.createElement("span");
       probe.style.color = "var(--dui-color-code-string)";
       document.body.append(probe);
-      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-      ctx.fillStyle = getComputedStyle(probe).color;
-      ctx.fillRect(0, 0, 1, 1);
-      const rgb = [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      const rgb = dui.rgba(getComputedStyle(probe).color).slice(0, 3);
       probe.remove();
       return rgb;
     });
@@ -227,7 +227,8 @@ test.describe("dialog and drawer", () => {
         const canvas = document.createElement("canvas");
         canvas.width = img.width;
         canvas.height = img.height;
-        const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("no 2d canvas");
         ctx.drawImage(img, 0, 0);
         const px = ctx.getImageData(0, 0, img.width, img.height).data;
         let count = 0;
@@ -438,11 +439,13 @@ test.describe("popover and tooltip", () => {
 
 test.describe("nav list", () => {
   test.beforeEach(async ({ page }) => {
+    await withInPage(page);
     await page.goto("examples/molecules/nav.html");
   });
 
   test("a data-button link inside a horizontal or vertical nav keeps the button's look", async ({ page }) => {
     const styles = await page.evaluate(() => {
+      /** @param {Element} el */
       const pick = (el) => {
         const cs = getComputedStyle(el);
         return { color: cs.color, background: cs.backgroundColor, padding: cs.paddingInlineStart, decoration: cs.textDecorationLine };
@@ -450,13 +453,13 @@ test.describe("nav list", () => {
       const make = () => Object.assign(document.createElement("a"), { href: "#", textContent: "Sign up" });
       const outside = make();
       outside.setAttribute("data-button", "primary small");
-      document.querySelector("main").append(outside);
+      dui.query("main").append(outside);
       const vertical = make();
       vertical.setAttribute("data-button", "primary small");
       const li = document.createElement("li");
       li.append(vertical);
-      document.querySelector('nav[aria-label="Sidebar example"] ul').append(li);
-      const horizontal = document.querySelector('nav[aria-label="Top bar example"] a[data-button]');
+      dui.query('nav[aria-label="Sidebar example"] ul').append(li);
+      const horizontal = dui.query('nav[aria-label="Top bar example"] a[data-button]');
       return { outside: pick(outside), vertical: pick(vertical), horizontal: pick(horizontal) };
     });
     expect(styles.horizontal).toEqual(styles.outside);
@@ -493,7 +496,7 @@ test.describe("nav list", () => {
   test("a horizontal top-level link with aria-current=\"true\" (current section) is marked like \"page\"", async ({ page }) => {
     const bar = page.getByRole("navigation", { name: "Top bar example" });
     const styles = await bar.evaluate((nav) => {
-      const list = /** @type {HTMLElement} */ (nav.querySelector(":scope > ul"));
+      const list = dui.query(":scope > ul", nav, HTMLElement);
       /** @param {string | null} value */
       const add = (value) => {
         const li = document.createElement("li");
@@ -556,6 +559,7 @@ test.describe("tabs", () => {
     await page.goto("examples/molecules/tabs.html");
   });
 
+  /** @param {Page} page */
   const settings = (page) => page.getByRole("tablist", { name: "Account settings" });
 
   test("roles, states and relationships follow the APG", async ({ page }) => {
@@ -585,6 +589,7 @@ test.describe("tabs", () => {
 
   test("arrow keys move focus and selection, wrapping; Home and End", async ({ page }) => {
     const list = settings(page);
+    /** @param {string} name */
     const tab = (name) => list.getByRole("tab", { name });
     await tab("Profile").focus();
     await page.keyboard.press("ArrowRight");
@@ -624,6 +629,7 @@ test.describe("tabs", () => {
 
   test("manual activation: arrows move focus only; Enter and Space select", async ({ page }) => {
     const list = page.getByRole("tablist", { name: "Report period" });
+    /** @param {string} name */
     const tab = (name) => list.getByRole("tab", { name });
     await expect(tab("Month")).toHaveAttribute("aria-selected", "true"); // from aria-current="true" in the markup
     await expect(tab("Month")).not.toHaveAttribute("aria-current");
@@ -662,7 +668,9 @@ test.describe("tabs", () => {
     const detail = page.evaluate(
       () =>
         new Promise((resolve) =>
-          document.addEventListener("dui-tabs-change", (e) => resolve({ tab: e.detail.tab.textContent, panel: e.detail.panel.id }), { once: true }),
+          document.addEventListener("dui-tabs-change", (e) => {
+            if (e instanceof CustomEvent) resolve({ tab: e.detail.tab.textContent, panel: e.detail.panel.id });
+          }, { once: true }),
         ),
     );
     await settings(page).getByRole("tab", { name: "Security" }).click();
@@ -676,10 +684,11 @@ test.describe("menu button", () => {
     await page.goto("examples/molecules/menu-button.html");
   });
 
+  /** @param {Page} page */
   const parts = (page) => ({
     button: page.getByRole("button", { name: "Actions" }),
     menu: page.getByRole("menu", { name: "Actions" }),
-    item: (name) => page.getByRole("menuitem", { name }),
+    item: (/** @type {string} */ name) => page.getByRole("menuitem", { name }),
   });
 
   test("button and menu expose the APG roles and states", async ({ page }) => {
@@ -781,6 +790,7 @@ test.describe("toolbar", () => {
 
   test("one Tab stop, roving tabindex, arrows wrap, Home and End", async ({ page }) => {
     const toolbar = page.getByRole("toolbar", { name: "Text formatting" });
+    /** @param {string} name */
     const button = (name) => toolbar.getByRole("button", { name });
     await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
     await page.getByRole("link", { name: "APG Toolbar", exact: true }).focus();
@@ -827,6 +837,7 @@ test.describe("toolbar", () => {
     await page.keyboard.press("Space");
     await expect(toolbar.getByRole("button", { name: "Italic", pressed: true })).toBeVisible();
     // Pressed differs from not pressed by more than color: a doubled border.
+    /** @param {string} name */
     const shadow = (name) => toolbar.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).boxShadow);
     expect(await shadow("Bold")).not.toBe(await shadow("Underline"));
   });
@@ -915,7 +926,7 @@ test.describe("card", () => {
     await expect(link).toBeFocused();
     const ring = await link.evaluate((el) => {
       const after = getComputedStyle(el, "::after");
-      const card = /** @type {HTMLElement} */ (el.closest("article")).getBoundingClientRect();
+      const card = dui.closest(el, "article").getBoundingClientRect();
       return { style: after.outlineStyle, width: Number.parseFloat(after.outlineWidth), position: after.position, cardWidth: card.width };
     });
     expect(ring.style).toBe("solid");
@@ -1078,7 +1089,7 @@ for (const colorScheme of schemes) {
     await expect(page.locator("[data-card~='link'] h3 a")).not.toHaveCount(0);
     for (const link of await page.locator("[data-card~='link'] h3 a").all()) {
       await link.focus();
-      expect(await measure(link, (el) => dui.contrast(getComputedStyle(el, "::after").outlineColor, dui.surfaceOf(/** @type {Element} */ (el.closest("article")))))).toBeGreaterThanOrEqual(3);
+      expect(await measure(link, (el) => dui.contrast(getComputedStyle(el, "::after").outlineColor, dui.surfaceOf(dui.closest(el, "article"))))).toBeGreaterThanOrEqual(3);
     }
 
     // Nav: the current link's text on its pill fill; the focus ring on the fill.
@@ -1106,11 +1117,14 @@ for (const colorScheme of schemes) {
 
 test("molecules in the forest panel re-theme from the token overrides alone", async ({ page }) => {
   await withoutMotion(page);
+  await withInPage(page);
   await page.goto("examples/theming.html");
+  /** @returns {Promise<Record<string, string>[]>} */
   const sample = () =>
     page.locator(".panel").evaluateAll((panels) =>
       panels.map((panel) => {
-        const style = (selector, property) => getComputedStyle(/** @type {Element} */ (panel.querySelector(selector)))[property];
+        /** @param {string} selector @param {"backgroundColor" | "color" | "borderTopLeftRadius"} property */
+        const style = (selector, property) => getComputedStyle(dui.query(selector, panel))[property];
         return {
           breadcrumbCurrent: style("[data-breadcrumb] a[aria-current]", "color"),
           alert: style("[data-alert~='warning']", "backgroundColor"),
@@ -1126,7 +1140,7 @@ test("molecules in the forest panel re-theme from the token overrides alone", as
     expect(forestPanel[key], key).not.toBe(defaultPanel[key]);
   }
   await page.evaluate(() => {
-    const sheet = /** @type {HTMLStyleElement} */ (document.getElementById("forest-theme")).sheet;
+    const { sheet } = dui.query("#forest-theme", document, HTMLStyleElement);
     if (sheet) sheet.disabled = true;
   });
   const [plainDefault, plainForest] = await sample();

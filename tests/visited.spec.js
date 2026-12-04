@@ -1,6 +1,8 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
+import { withInPage } from "./support/page.js";
+
+/** @typedef {import("@playwright/test").Page} Page */
 
 /*
  * Visited links: content links take --dui-color-link-visited, navigational
@@ -40,6 +42,7 @@ test.describe("visited links (selector logic, :visited as an attribute)", () => 
   for (const scheme of schemes) {
     test(`content links take the visited color, navigational links do not (${scheme})`, async ({ page }) => {
       await withoutMotion(page);
+      await withInPage(page);
       await page.emulateMedia({ colorScheme: scheme });
       await page.route("**/css/**/*.css", async (route) => {
         const response = await route.fetch();
@@ -50,7 +53,8 @@ test.describe("visited links (selector logic, :visited as an attribute)", () => 
 
       const result = await page.evaluate(
         ({ navigational, content }) => {
-          const main = document.querySelector("main");
+          const main = dui.query("main");
+          /** @param {string} html @param {string} kind */
           const add = (html, kind) => {
             const box = document.createElement("div");
             box.dataset.kind = kind;
@@ -61,6 +65,7 @@ test.describe("visited links (selector logic, :visited as an attribute)", () => 
           add(content, "content");
           for (const a of document.querySelectorAll("a[href]")) a.setAttribute("data-visited", "");
 
+          /** @param {string} name */
           const token = (name) => {
             const probe = document.createElement("span");
             probe.style.color = `var(${name})`;
@@ -69,16 +74,18 @@ test.describe("visited links (selector logic, :visited as an attribute)", () => 
             probe.remove();
             return value;
           };
+          /** @param {Element} a */
           const color = (a) => getComputedStyle(a).color;
-          const demo = document.querySelector("#visited-title").closest("section");
+          const demo = dui.query("#visited-title").closest("section");
+          if (!demo) throw new Error("the visited demo has no section");
           return {
             link: token("--dui-color-link"),
             visited: token("--dui-color-link-visited"),
-            demoContent: color(demo.querySelector("p > a")),
-            demoNav: color(demo.querySelector("nav a")),
-            demoMarked: color(demo.querySelector('a[data-link~="nav"]')),
-            nav: [...main.querySelectorAll('[data-kind="nav"] a')].map((a) => [a.textContent, color(a)]),
-            content: [...main.querySelectorAll('[data-kind="content"] a')].map((a) => [a.textContent, color(a)]),
+            demoContent: color(dui.query("p > a", demo)),
+            demoNav: color(dui.query("nav a", demo)),
+            demoMarked: color(dui.query('a[data-link~="nav"]', demo)),
+            nav: [...main.querySelectorAll('[data-kind="nav"] a')].map((a) => [a.textContent ?? "", color(a)]),
+            content: [...main.querySelectorAll('[data-kind="content"] a')].map((a) => [a.textContent ?? "", color(a)]),
           };
         },
         { navigational: NAVIGATIONAL, content: CONTENT },
@@ -125,9 +132,10 @@ async function countPixels(page, locator, colors) {
       canvas.width = img.width;
       canvas.height = img.height;
       const context = canvas.getContext("2d");
+      if (!context) throw new Error("no 2d canvas");
       context.drawImage(img, 0, 0);
       const { data } = context.getImageData(0, 0, img.width, img.height);
-      const targets = colors.map((c) => c.match(/\d+/g).slice(0, 3).map(Number));
+      const targets = colors.map((c) => Array.from(c.matchAll(/\d+/g), (m) => Number(m[0])).slice(0, 3));
       const counts = targets.map(() => 0);
       for (let i = 0; i < data.length; i += 4) {
         targets.forEach(([r, g, b], t) => {
@@ -144,26 +152,26 @@ async function countPixels(page, locator, colors) {
 test.describe("visited links (real :visited, Firefox)", { tag: "@firefox" }, () => {
   test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
+    await withInPage(page);
   });
 
   // Every demo link has href="", the page being viewed, so it is in history.
+  /** @param {Page} page */
   const demo = (page) => page.locator("section").filter({ has: page.locator("#visited-title") });
+  /** @param {Page} page */
   const links = (page) => ({
     content: demo(page).getByRole("link", { name: "read about quiet links" }),
     nav: demo(page).getByRole("navigation", { name: "Atoms" }).getByRole("link", { name: "Quiet link" }),
     marked: demo(page).locator('a[data-link~="nav"]'),
   });
 
+  /** @param {Page} page @param {string[]} values */
   const resolve = (page, values) =>
     page.evaluate((values) => {
       const probe = document.body.appendChild(document.createElement("span"));
-      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       const out = values.map((value) => {
         probe.style.color = value;
-        ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = getComputedStyle(probe).color;
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        const [r, g, b] = dui.rgba(getComputedStyle(probe).color);
         return `rgb(${r}, ${g}, ${b})`;
       });
       probe.remove();
@@ -183,7 +191,7 @@ test.describe("visited links (real :visited, Firefox)", { tag: "@firefox" }, () 
       const [, contentLink] = await countPixels(page, content, [visited, link]);
       expect(contentLink).toBe(0);
 
-      for (const [name, locator] of [["nav", nav], ["data-link=nav", marked]]) {
+      for (const [name, locator] of Object.entries({ nav, "data-link=nav": marked })) {
         const [navVisited, navLink] = await countPixels(page, locator, [visited, link]);
         expect(navLink, `${name} link shows the link color`).toBeGreaterThan(0);
         expect(navVisited, name).toBe(0);
@@ -204,7 +212,7 @@ test.describe("visited links (real :visited, Firefox)", { tag: "@firefox" }, () 
     const [, contentLink] = await countPixels(page, content, [visited, link]);
     expect(contentLink).toBe(0);
 
-    for (const [name, locator] of [["nav", nav], ["data-link=nav", marked]]) {
+    for (const [name, locator] of Object.entries({ nav, "data-link=nav": marked })) {
       const [navVisited, navLink] = await countPixels(page, locator, [visited, link]);
       expect(navLink, `${name} link shows LinkText`).toBeGreaterThan(0);
       expect(navVisited, name).toBe(0);

@@ -1,4 +1,3 @@
-// @ts-check
 import AxeBuilder from "@axe-core/playwright";
 import { fileURLToPath } from "node:url";
 

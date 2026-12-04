@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * Browser-side helpers, injected before every page script by withInPage() in
  * ./page.js. Specs call them as `dui.contrast(...)` inside page.evaluate. This
@@ -36,6 +35,26 @@
       contrast(a, b) {
         const [la, lb] = [luminance(a), luminance(b)];
         return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+      },
+      /**
+       * The first match under root, as an instance of type. Throws when there is none or it is
+       * another kind of element, so a missing element fails the test instead of a later line.
+       * @template {Element} [T=Element]
+       * @param {string} selector
+       * @param {ParentNode} [root]
+       * @param {new () => T} [type]
+       * @returns {T}
+       */
+      query(selector, root = document, type = /** @type {new () => T} */ (Element)) {
+        const el = root.querySelector(selector);
+        if (!(el instanceof type)) throw new Error(`no ${type.name} matches ${selector}`);
+        return el;
+      },
+      /** The nearest ancestor of el (or el itself) that matches selector. Throws when there is none. @param {Element} el @param {string} selector */
+      closest(el, selector) {
+        const found = el.closest(selector);
+        if (!found) throw new Error(`${el.localName} has no ancestor matching ${selector}`);
+        return found;
       },
       /** Background color of the nearest ancestor with an opaque one. @param {Element} el */
       surfaceOf(el) {

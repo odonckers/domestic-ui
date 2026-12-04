@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
 import { axe, box, settleAnimations, summarize } from "./support/page.js";
@@ -81,11 +80,11 @@ test.describe("upgrade and ARIA", () => {
     await page.keyboard.press("Home");
     await expect(input).not.toHaveAttribute("aria-activedescendant", /.*/);
     await expect(page.locator("#city-listbox [aria-selected='true']")).toHaveCount(0);
-    expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).selectionStart)).toBe(0);
+    expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.selectionStart : null))).toBe(0);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("End");
     await expect(input).not.toHaveAttribute("aria-activedescendant", /.*/);
-    expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).selectionStart)).toBe(2);
+    expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.selectionStart : null))).toBe(2);
     await expect(input).toHaveValue("er");
   });
 
@@ -122,8 +121,9 @@ test.describe("upgrade and ARIA", () => {
   test("Enter accepts the active option, closes and fires change", async ({ page }) => {
     const input = page.locator("#city");
     await input.evaluate((el) => {
+      if (!(el instanceof HTMLInputElement)) throw new Error("not an input");
       window.changes = [];
-      el.addEventListener("change", () => window.changes.push(/** @type {HTMLInputElement} */ (el).value));
+      el.addEventListener("change", () => window.changes.push(el.value));
     });
     await input.focus();
     await page.keyboard.type("lis");
@@ -201,7 +201,9 @@ test("the filter event fires with the query; the page replaces the options", asy
   await page.goto(PAGE);
   await page.evaluate(() => {
     window.queries = [];
-    document.getElementById("country-combobox")?.addEventListener("dui-combobox-filter", (e) => window.queries.push(/** @type {CustomEvent} */ (e).detail.query));
+    document.getElementById("country-combobox")?.addEventListener("dui-combobox-filter", (e) => {
+      if (e instanceof CustomEvent) window.queries.push(e.detail.query);
+    });
   });
   const input = page.locator("#country");
   await expect(page.locator("#country-listbox [role='option']")).toHaveCount(0);
@@ -234,7 +236,7 @@ test("without JavaScript the input keeps its native datalist and passes axe", as
   const input = page.locator("#city");
   await expect(input).toHaveAttribute("list", "city-options");
   await expect(input).not.toHaveAttribute("role", /.*/);
-  expect(await input.evaluate((el) => /** @type {HTMLInputElement} */ (el).list?.options.length)).toBe(CITIES);
+  expect(await input.evaluate((el) => (el instanceof HTMLInputElement ? el.list?.options.length : undefined))).toBe(CITIES);
   await input.fill("Oslo");
   await expect(input).toHaveValue("Oslo");
   const { violations } = await axe(page);

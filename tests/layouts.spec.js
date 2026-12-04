@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, withoutMotion } from "./helpers.js";
 import { box } from "./support/page.js";
@@ -66,7 +65,7 @@ test("the layout follows its wrapper, not the viewport", async ({ page }) => {
   await page.goto(PAGES[0]);
   const wrapper = page.locator("[data-list-detail]").first();
   await wrapper.evaluate((el) => {
-    /** @type {HTMLElement} */ (el).style.inlineSize = "30rem";
+    el.style.inlineSize = "30rem";
   });
   expect(await arrangement(page.locator(CASES[0].first), page.locator(CASES[0].second))).toBe("stacked");
 });
