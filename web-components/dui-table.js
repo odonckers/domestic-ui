@@ -186,7 +186,8 @@ class DuiTable extends HTMLElement {
   }
 
   #upgradeSorting() {
-    const table = /** @type {HTMLTableElement} */ (this.#table);
+    const table = this.#table;
+    if (!table) return;
     const sortable = [...(table.tHead?.querySelectorAll("th[data-table~='sortable']") ?? [])];
     for (const th of sortable) {
       if (th.querySelector("button")) continue;
@@ -225,7 +226,8 @@ class DuiTable extends HTMLElement {
 
   /** @returns {HTMLInputElement[]} */
   #rowBoxes() {
-    return [...(this.#table?.querySelectorAll(":scope > tbody > tr:not([hidden]) > :first-child input[type='checkbox']") ?? [])];
+    const found = this.#table?.querySelectorAll(":scope > tbody > tr:not([hidden]) > :first-child input[type='checkbox']") ?? [];
+    return [...found].filter((box) => box instanceof HTMLInputElement);
   }
 
   #queueUpdate() {
