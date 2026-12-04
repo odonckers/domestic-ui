@@ -26,11 +26,17 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}/`,
   },
+  // Which engine runs a test is decided here, never inside the test: a test.skip on
+  // browserName still schedules the test and reports it skipped. scripts/check-tests.mjs
+  // rejects it. Tag the test instead (https://playwright.dev/docs/test-annotations#tag-tests):
+  //   @chromium    only Chromium: forced-colors and CDP emulation, tests that read files only
+  //   @firefox     only Firefox: it alone paints real :visited
+  //   @no-firefox  not Firefox: it has no isMobile emulation
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", grepInvert: /@firefox/, use: { ...devices["Desktop Chrome"] } },
     // Screenshot baselines are Linux Chromium only (tests/visual.spec.js).
-    { name: "firefox", testIgnore: /visual\.spec\.js/, use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", testIgnore: /visual\.spec\.js/, use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", testIgnore: /visual\.spec\.js/, grepInvert: /@chromium|@no-firefox/, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testIgnore: /visual\.spec\.js/, grepInvert: /@chromium|@firefox/, use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
     command: `node scripts/serve.mjs ${port}`,

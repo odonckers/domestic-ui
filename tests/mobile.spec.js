@@ -1,7 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { examples, schemes, WCAG_TAGS, summarize } from "./helpers.js";
+import { examples, schemes } from "./helpers.js";
+import { axe, summarize } from "./support/page.js";
 
 /*
  * Small screens: no example may scroll sideways (WCAG 1.4.10 Reflow,
@@ -66,7 +66,7 @@ for (const viewport of viewports) {
           test(`has no axe violations (${colorScheme})`, async ({ page }) => {
             await page.emulateMedia({ colorScheme });
             await page.goto(path);
-            const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+            const { violations } = await axe(page);
             expect(violations, summarize(violations)).toEqual([]);
           });
         }

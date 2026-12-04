@@ -22,10 +22,11 @@
     "lint:markup": "node scripts/check-markup.mjs",
     "lint:types": "tsc -p tsconfig.json",
     "lint:js": "eslint .",
+    "lint:tests": "node scripts/check-tests.mjs",
     "test:a11y": "playwright test",
     "test:visual": "playwright test tests/visual.spec.js --project=chromium",
     "test:visual:update": "playwright test tests/visual.spec.js --project=chromium --update-snapshots",
-    "test": "npm run lint:html && npm run lint:css && npm run lint:tokens && npm run lint:deps && npm run lint:markup && npm run lint:types && npm run lint:js && npm run test:a11y",
+    "test": "npm run lint:html && npm run lint:css && npm run lint:tokens && npm run lint:deps && npm run lint:markup && npm run lint:types && npm run lint:js && npm run lint:tests && npm run test:a11y",
     "changelog": "node scripts/changelog.mjs",
     "changelog:check": "node scripts/changelog.mjs --check",
     "platform:status": "node scripts/platform-status.mjs"

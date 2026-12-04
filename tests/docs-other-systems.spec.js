@@ -10,9 +10,7 @@ import { checkOtherSystems } from "../site/check-other-systems.mjs";
  * Links in site/data/other-systems.json (see site/check-other-systems.mjs).
  * Browser-independent, so they run in the Chromium project only.
  */
-test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
-
-test("every link to another design system resolves", async () => {
+test("every link to another design system resolves", { tag: "@chromium" }, async () => {
   // Real network: up to 49 URLs, each with a 10 s timeout and one retry.
   test.setTimeout(120_000);
   const { failures, warnings, ok } = await checkOtherSystems();
@@ -27,7 +25,7 @@ test("every link to another design system resolves", async () => {
   expect(ok.length + warnings.length).toBeGreaterThan(0);
 });
 
-test("the link checker applies each rule", async () => {
+test("the link checker applies each rule", { tag: "@chromium" }, async () => {
   /** @type {Record<string, number>} */
   const hits = {};
   const server = createServer((req, res) => {
@@ -67,7 +65,7 @@ test("the link checker applies each rule", async () => {
       case "/soft-home":
         return send(200, page("Generic &amp; Missing"));
       case "/slow":
-        return void setTimeout(() => send(200, page("A page")), 1000);
+        return; // never answers: the checker gives up after timeoutMs, and closeAllConnections() ends the request
       default:
         return send(404);
     }

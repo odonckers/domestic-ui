@@ -14,16 +14,15 @@ registerContrastTests({ name: "forest theme under prefers-contrast: more", selec
 
 /**
  * Emulate a Display P3 screen (#74). Playwright's emulateMedia has no color-gamut, so this uses the
- * Chrome DevTools Protocol, which only Chromium has.
- * @param {{ page: import("@playwright/test").Page, browserName: string }} args
+ * Chrome DevTools Protocol, which only Chromium has (the tests carry the `@chromium` tag).
+ * @param {{ page: import("@playwright/test").Page }} args
  */
-const emulateP3 = async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "color-gamut is emulated through the Chrome DevTools Protocol");
+const emulateP3 = async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "color-gamut", value: "p3" }] });
 };
-registerContrastTests({ name: "default theme on a Display P3 screen", selector: ":root body", setup: emulateP3 });
-registerContrastTests({ name: "forest theme on a Display P3 screen", selector: '[data-theme="forest"]', setup: emulateP3 });
+registerContrastTests({ name: "default theme on a Display P3 screen", selector: ":root body", setup: emulateP3, tag: "@chromium" });
+registerContrastTests({ name: "forest theme on a Display P3 screen", selector: '[data-theme="forest"]', setup: emulateP3, tag: "@chromium" });
 
 test("a theme that sets only the accent re-derives link, hover and surface; primary recolors submit", async ({ page }) => {
   await page.goto("examples/theming.html");
@@ -159,8 +158,7 @@ test.describe("prebuilt themes (css/themes/)", () => {
 
   test.describe("compact on a coarse pointer", () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-    test("controls stay 44px", async ({ page, browserName }) => {
-      test.skip(browserName === "firefox", "Firefox has no isMobile emulation");
+    test("controls stay 44px", { tag: "@no-firefox" }, async ({ page }) => {
       await page.goto("examples/themes.html");
       const height = await page.locator('[data-theme="compact"] button[type="submit"]').evaluate((el) => el.getBoundingClientRect().height);
       expect(height).toBeGreaterThanOrEqual(44 - 0.5);
@@ -301,8 +299,8 @@ test.describe("Display P3 accent and status solids", () => {
     expect(got.accent).toBe("oklch(0.53 0.215 272)");
   });
 
-  test("with color-gamut: p3 the solids resolve to the P3 values, at the same lightness and hue", async ({ page, browserName }) => {
-    await emulateP3({ page, browserName });
+  test("with color-gamut: p3 the solids resolve to the P3 values, at the same lightness and hue", { tag: "@chromium" }, async ({ page }) => {
+    await emulateP3({ page });
     await page.goto("examples/theming.html");
     const got = await page.evaluate(read, Object.keys(P3));
     expect(got.p3).toBe("true");

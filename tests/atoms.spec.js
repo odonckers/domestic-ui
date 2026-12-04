@@ -1,6 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes, withoutMotion } from "./helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Atom behavior through the accessibility APIs Playwright exposes
@@ -53,8 +54,7 @@ test.describe("buttons", () => {
     }
   });
 
-  test("primary buttons use system button colors in forced colors", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+  test("primary buttons use system button colors in forced colors", { tag: "@chromium" }, async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("examples/atoms/button.html");
     const colors = await page.evaluate(() => {
@@ -219,38 +219,17 @@ test.describe("field", () => {
  * there is one, else the outline) must reach 3:1 against the fill, at rest and
  * on hover, in both panels of theming.html (default and forest themes).
  */
-const focusContrast = (el) => {
-  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  const rgba = (color) => {
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = "#000";
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, 1, 1);
-    return [...ctx.getImageData(0, 0, 1, 1).data];
-  };
-  const luminance = ([r, g, b]) => {
-    const [R, G, B] = [r, g, b].map((v) => {
-      const c = v / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-  };
-  const ratio = (a, b) => {
-    const [la, lb] = [luminance(rgba(a)), luminance(rgba(b))];
-    return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
-  };
-  const opaque = (color) => rgba(color)[3] === 255;
-  let node = el.parentElement;
-  while (node && !opaque(getComputedStyle(node).backgroundColor)) node = node.parentElement;
-  const surface = getComputedStyle(node ?? document.documentElement).backgroundColor;
+const focusContrast = (/** @type {HTMLElement} */ el) => {
+  const opaque = (/** @type {string} */ color) => dui.rgba(color)[3] === 255;
+  const surface = dui.surfaceOf(el);
   const style = getComputedStyle(el);
   const fill = opaque(style.backgroundColor) ? style.backgroundColor : surface;
   const inset = style.boxShadow.includes("inset") ? style.boxShadow.match(/(?:rgba?|oklab|oklch|color|lab|lch)\([^)]*\)/)?.[0] : null;
   return {
     label: el.textContent.trim(),
     focusVisible: el.matches(":focus-visible"),
-    outlineOnSurface: ratio(style.outlineColor, surface),
-    indicatorOnFill: ratio(inset ?? style.outlineColor, fill),
+    outlineOnSurface: dui.contrast(style.outlineColor, surface),
+    indicatorOnFill: dui.contrast(inset ?? style.outlineColor, fill),
   };
 };
 
@@ -258,6 +237,7 @@ for (const colorScheme of schemes) {
   test(`focus ring contrasts with every button fill and the surface (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await withoutMotion(page);
+    await withInPage(page);
     await page.goto("examples/theming.html");
     const buttons = page.locator(".panel button");
     expect(await buttons.count()).toBe(6);

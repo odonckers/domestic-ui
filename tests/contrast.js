@@ -1,6 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 import { schemes } from "./helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Token contrast for one theme scope. axe checks text it can see, not
@@ -149,35 +150,18 @@ export const PAIRS = [
  * WCAG contrast ratios. A canvas normalizes any CSS color syntax
  * (light-dark(), color-mix(), oklch(), relative color) to sRGB bytes,
  * including a gamut-mapped out-of-gamut color.
- * @param {string} scopeSelector
- * @param {[string, string, number][]} pairs
+ * @param {[string, [string, string, number][]]} args scope selector and pairs
  */
-const measure = (scopeSelector, pairs) => {
+const measure = ([scopeSelector, pairs]) => {
   const scope = document.querySelector(scopeSelector);
   if (!scope) throw new Error(`No element matches ${scopeSelector}`);
   const probe = document.createElement("span");
   scope.append(probe);
-  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  const rgb = (token) => {
+  const color = (/** @type {string} */ token) => {
     probe.style.color = `var(${token})`;
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = getComputedStyle(probe).color;
-    ctx.fillRect(0, 0, 1, 1);
-    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    return getComputedStyle(probe).color;
   };
-  const luminance = ([r, g, b]) => {
-    const [R, G, B] = [r, g, b].map((v) => {
-      const c = v / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-  };
-  const results = pairs.map(([fg, bg, min]) => {
-    const a = luminance(rgb(fg));
-    const b = luminance(rgb(bg));
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    return { pair: `${fg} on ${bg}`, ratio: Math.round(ratio * 100) / 100, min };
-  });
+  const results = pairs.map(([fg, bg, min]) => ({ pair: `${fg} on ${bg}`, ratio: dui.contrast(color(fg), color(bg)), min }));
   probe.remove();
   return results;
 };
@@ -186,15 +170,16 @@ const measure = (scopeSelector, pairs) => {
  * Run the contrast pairs against one theme scope, in light and dark.
  * contrast emulates prefers-contrast (for example "more"); setup runs
  * before the page loads (for example to emulate another media feature).
- * @param {{ name: string, selector: string, pagePath?: string, pairs?: typeof PAIRS, contrast?: "more" | "no-preference", setup?: (args: { page: import("@playwright/test").Page, browserName: string }) => Promise<void> }} scope
+ * @param {{ name: string, selector: string, pagePath?: string, pairs?: typeof PAIRS, contrast?: "more" | "no-preference", setup?: (args: { page: import("@playwright/test").Page }) => Promise<void>, tag?: "@chromium" }} scope
  */
-export function registerContrastTests({ name, selector, pagePath = "examples/theming.html", pairs = PAIRS, contrast, setup }) {
+export function registerContrastTests({ name, selector, pagePath = "examples/theming.html", pairs = PAIRS, contrast, setup, tag }) {
   for (const colorScheme of schemes) {
-    test(`${name} token pairs meet WCAG 2.2 AA (${colorScheme})`, async ({ page, browserName }) => {
-      await setup?.({ page, browserName });
+    test(`${name} token pairs meet WCAG 2.2 AA (${colorScheme})`, { tag }, async ({ page }) => {
+      await withInPage(page);
+      await setup?.({ page });
       await page.emulateMedia(contrast ? { colorScheme, contrast } : { colorScheme });
       await page.goto(pagePath);
-      const results = await page.evaluate(([s, p]) => (0, eval)(`(${s})`)(...p), [measure.toString(), [selector, pairs]]);
+      const results = await page.evaluate(measure, [selector, pairs]);
       const failing = results.filter((r) => r.ratio < r.min);
       expect(failing, JSON.stringify(results, null, 2)).toEqual([]);
     });

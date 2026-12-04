@@ -121,11 +121,10 @@ export default [
     rules: { "no-console": "off" },
   },
   {
-    // Another branch is restructuring tests/: recommended rules and the bypass
-    // ban only, no size limits.
+    // Tests get no size limits yet: docs.spec.js and molecules.spec.js still need splitting.
     files: ["tests/**/*.js"],
     ...js.configs.recommended,
-    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser } },
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser, dui: "readonly" } },
     rules: { ...js.configs.recommended.rules, eqeqeq: ["error", "always"], "no-nested-ternary": "error", ...noBypassComments },
   },
 ];

@@ -2,6 +2,8 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { examples, schemes, withoutMotion } from "./helpers.js";
+import { withInPage } from "./support/page.js";
+import { revealEach } from "./support/reveal.js";
 
 /*
  * Motion and elevation tokens (PRINCIPLES.md, "Motion" and "Elevation").
@@ -63,19 +65,10 @@ const movingTransforms = (movement) => {
   return bad;
 };
 
-/**
- * The duration of one property's transition on an element, in seconds (0 if it does not transition).
- * Runs in the page.
- * @param {Element} el
- * @param {string} property
- */
-const durationOf = (el, property) => {
-  const style = getComputedStyle(el);
-  const properties = style.transitionProperty.split(",").map((p) => p.trim());
-  const durations = style.transitionDuration.split(",").map((d) => Number.parseFloat(d));
-  const i = properties.indexOf(property);
-  return i < 0 ? 0 : durations[i % durations.length];
-};
+test.beforeEach(({ page }) => withInPage(page));
+
+/** Duration in seconds of one property's transition. Runs in the page. @param {Element} el @param {string} property */
+const durationOf = (el, property) => dui.durationOf(el, property);
 
 test("the motion and elevation examples are picked up by every per-page check", () => {
   expect(examples).toContain("examples/motion.html");
@@ -95,58 +88,7 @@ test.describe('data-motion="none"', () => {
         expect(bad, `${state}:\n  ${bad.join("\n  ")}`).toEqual([]);
       };
       await check("on load");
-
-      for (const opener of await page.locator('button[command="show-modal"]').all()) {
-        await opener.click();
-        await expect(page.locator("dialog[open]")).toHaveCount(1);
-        await check(`dialog from "${await opener.textContent()}"`);
-        await page.keyboard.press("Escape");
-        await expect(page.locator("dialog[open]")).toHaveCount(0);
-      }
-
-      for (const opener of await page.locator("[data-show-dialog]").all()) {
-        await opener.click();
-        await check("non-modal dialog");
-        await page.keyboard.press("Escape");
-      }
-
-      for (const opener of await page.locator("button[popovertarget]:not([popovertargetaction='hide'])").all()) {
-        const id = await opener.getAttribute("popovertarget");
-        const popover = page.locator(`[id="${id}"]`);
-        await opener.click();
-        await expect(popover).toBeVisible();
-        await check(`popover #${id}`);
-        await popover.evaluate((el) => /** @type {HTMLElement} */ (el).hidePopover());
-      }
-
-      for (const combobox of await page.locator("dui-combobox [role='combobox']").all()) {
-        await combobox.focus();
-        await page.keyboard.press("Alt+ArrowDown");
-        if ((await combobox.getAttribute("aria-expanded")) !== "true") continue; // no options yet (loaded by the page)
-        await check(`combobox #${await combobox.getAttribute("id")}`);
-        await page.keyboard.press("Escape");
-      }
-
-      for (const trigger of await page.locator("dui-tooltip [aria-describedby]").all()) {
-        await trigger.focus();
-        await expect(page.locator("[role='tooltip']:popover-open")).toHaveCount(1);
-        await check("tooltip");
-        await trigger.blur();
-      }
-
-      const fillers = page.locator("[data-toast], [data-announce]");
-      if (await fillers.count()) {
-        for (const button of await fillers.all()) await button.click();
-        await check("toasts and live regions");
-      }
-
-      await page.locator("details").evaluateAll((all) =>
-        all.forEach((d) => {
-          d.removeAttribute("name");
-          d.setAttribute("open", "");
-        }),
-      );
-      await check("every details open");
+      await revealEach(page, check);
     });
   }
 });
@@ -249,8 +191,8 @@ test("with motion, the drawer slides, the popover zooms and the switch thumb mov
 test("--dui-motion-scale: 2 doubles transition durations on a descendant scope", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("examples/molecules/dialog.html");
-  const result = await page.evaluate((source) => {
-    const durationOf = (0, eval)(`(${source})`);
+  const result = await page.evaluate(() => {
+    const { durationOf } = dui;
     const make = (/** @type {Record<string, string>} */ attrs) => {
       const scope = document.createElement("div");
       Object.entries(attrs).forEach(([k, v]) => scope.setAttribute(k, v));
@@ -271,7 +213,7 @@ test("--dui-motion-scale: 2 doubles transition durations on a descendant scope",
       drawer: durationOf(document.querySelector("#filters-drawer"), "opacity"),
     };
     return { plain, motion: make({ "data-motion": "" }), theme: make({ "data-theme": "probe" }) };
-  }, durationOf.toString());
+  });
   expect(result.plain.button).toBeGreaterThan(0);
   for (const scoped of [result.motion, result.theme]) {
     expect(scoped.button).toBeCloseTo(result.plain.button * 2, 5);

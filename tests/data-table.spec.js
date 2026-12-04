@@ -1,7 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { examples, schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { examples, schemes, withoutMotion } from "./helpers.js";
+import { axe, bulkActionsSubmit, deadButtons, summarize } from "./support/page.js";
 
 /*
  * Data table organism (css/components/organisms/data-table.css) and <dui-table>
@@ -128,37 +128,6 @@ test.describe("sorting", () => {
   });
 });
 
-/**
- * Visible buttons that would do nothing without JavaScript: type="button" with no popovertarget or commandfor.
- * @param {import("@playwright/test").Page} page
- */
-const deadButtons = (page) =>
-  page.locator("button[type='button']:not([popovertarget], [commandfor])").evaluateAll((all) =>
-    all.filter((b) => b.checkVisibility()).map((b) => (b.textContent ?? "").trim().replace(/\s+/g, " ")),
-  );
-
-/**
- * The bulk-action buttons: submit buttons of a form that holds every row checkbox.
- * @param {import("@playwright/test").Page} page
- * @param {string} toolbar
- * @param {string} table
- */
-const bulkActionsSubmit = (page, toolbar, table) =>
-  page.evaluate(
-    ([toolbarSelector, tableSelector]) => {
-      const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(`${toolbarSelector} button`)]);
-      const boxes = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll(`${tableSelector} tbody input[type='checkbox']`)]);
-      return {
-        buttons: buttons.length,
-        boxes: boxes.length,
-        submit: buttons.every((b) => b.type === "submit" && b.form !== null && b.name === "action" && Boolean(b.value)),
-        sameForm: buttons.every((b) => boxes.every((box) => box.form === b.form && box.name !== "")),
-        method: buttons[0]?.form?.method ?? "",
-      };
-    },
-    [toolbar, table],
-  );
-
 test.describe("without JavaScript", () => {
   test("headers stay plain text, nothing is a dead control, and the page passes axe", async ({ page }) => {
     await page.route(MODULE, (route) => route.abort());
@@ -171,7 +140,7 @@ test.describe("without JavaScript", () => {
     // Row checkboxes still work as form controls.
     await page.getByRole("checkbox", { name: "Select order 1040" }).check();
     await expect(page.getByRole("checkbox", { name: "Select order 1040" })).toBeChecked();
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const { violations } = await axe(page);
     expect(violations, summarize(violations)).toEqual([]);
   });
 });
@@ -326,7 +295,7 @@ test.describe("loading", () => {
     });
     expect(bar.content).toBe('""');
     expect(bar.height).toBeGreaterThan(0);
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const { violations } = await axe(page);
     expect(violations, summarize(violations)).toEqual([]);
 
     await toggle.click();
@@ -403,7 +372,7 @@ test.describe("compact density", () => {
       await page.emulateMedia({ colorScheme });
       await page.goto(PAGE);
       await page.getByRole("checkbox", { name: "Select order 1041" }).check();
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const { violations } = await axe(page);
       expect(violations, summarize(violations)).toEqual([]);
     });
   }

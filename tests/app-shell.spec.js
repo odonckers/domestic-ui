@@ -1,7 +1,8 @@
 // @ts-check
+import { setTimeout as delay } from "node:timers/promises";
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { examples, schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { examples, schemes, withoutMotion } from "./helpers.js";
+import { axe, box, bulkActionsSubmit, deadButtons, summarize } from "./support/page.js";
 
 /*
  * App shell (css/layout/app-shell.css, web-components/dui-app-shell.js), the sidebar
@@ -30,48 +31,10 @@ const WIDE = { width: 1440, height: 900 };
 const MID = { width: 900, height: 900 };
 const NARROW = { width: 375, height: 812 };
 
-/** @param {import("@playwright/test").Locator} locator */
-const box = async (locator) => {
-  const b = await locator.boundingBox();
-  if (!b) throw new Error("not rendered");
-  return b;
-};
-
 /** @param {import("@playwright/test").Page} page */
 const menu = (page) => page.getByRole("button", { name: "Menu" });
 /** @param {import("@playwright/test").Page} page */
 const details = (page) => page.getByRole("button", { name: "Details" });
-
-/**
- * Visible buttons that would do nothing without JavaScript: type="button" with no popovertarget or commandfor.
- * @param {import("@playwright/test").Page} page
- */
-const deadButtons = (page) =>
-  page.locator("button[type='button']:not([popovertarget], [commandfor])").evaluateAll((all) =>
-    all.filter((b) => b.checkVisibility()).map((b) => (b.textContent ?? "").trim().replace(/\s+/g, " ")),
-  );
-
-/**
- * The bulk-action buttons: submit buttons of a form that holds every row checkbox.
- * @param {import("@playwright/test").Page} page
- * @param {string} toolbar
- * @param {string} table
- */
-const bulkActionsSubmit = (page, toolbar, table) =>
-  page.evaluate(
-    ([toolbarSelector, tableSelector]) => {
-      const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(`${toolbarSelector} button`)]);
-      const boxes = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll(`${tableSelector} tbody input[type='checkbox']`)]);
-      return {
-        buttons: buttons.length,
-        boxes: boxes.length,
-        submit: buttons.every((b) => b.type === "submit" && b.form !== null && b.name === "action" && Boolean(b.value)),
-        sameForm: buttons.every((b) => boxes.every((box) => box.form === b.form && box.name !== "")),
-        method: buttons[0]?.form?.method ?? "",
-      };
-    },
-    [toolbar, table],
-  );
 
 test("the app shell examples are picked up by every per-page check", () => {
   expect(examples).toContain(ERP);
@@ -483,7 +446,7 @@ test.describe("first layout", () => {
       await page.setViewportSize(viewport);
       await page.route("**/examples/head-module.html", (route) => route.fulfill({ contentType: "text/html", body: HEAD_MODULE }));
       await page.route("**/css/domestic.css", async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await delay(400); // a slow network, not a wait in the test
         await route.continue();
       });
       // Recorded from outside the page: an inline script would wait for the style sheet itself.
@@ -590,7 +553,7 @@ test.describe("with every web component blocked", () => {
           await page.emulateMedia({ colorScheme });
           await page.goto(path);
           await expect(page.locator("[data-app-shell] > nav")).toBeVisible();
-          const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+          const { violations } = await axe(page);
           expect(violations, summarize(violations)).toEqual([]);
         });
       }
