@@ -12,7 +12,6 @@
  */
 import { unescapeHtml } from "./util.mjs";
 
-/** Where the files are, relative to the repository root. */
 export const DIAGRAM_DIR = "site/assets/diagrams";
 
 const VIEWBOX = "0 0 320 180";

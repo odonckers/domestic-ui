@@ -69,7 +69,6 @@ class DuiToolbar extends HTMLElement {
     this.#ready = true;
     if (!this.hasAttribute("role")) this.setAttribute("role", "toolbar");
     this.#resetTabStop();
-    // Controls added, removed, hidden or disabled later (a bulk-action bar) keep one Tab stop.
     new MutationObserver(() => this.#resetTabStop()).observe(this, { childList: true, subtree: true, attributeFilter: ["disabled", "hidden"] });
 
     this.addEventListener("focusin", (event) => {
@@ -102,7 +101,7 @@ class DuiToolbar extends HTMLElement {
     const vertical = this.getAttribute("aria-orientation") === "vertical";
     const rtl = getComputedStyle(this).direction === "rtl";
     // Text fields need their own arrow, Home and End keys.
-    if (target.matches(TEXT_ENTRY) && event.key !== "Tab") return;
+    if (target.matches(TEXT_ENTRY)) return;
     const next = arrowTarget(event.key, index, items.length - 1, { vertical, rtl });
     if (next === null) return;
     event.preventDefault();

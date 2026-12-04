@@ -117,10 +117,8 @@ const patternIntroMd = `Each pattern follows a native HTML element or a [WAI-ARI
 
 /** @param {Model} model @returns {Page} */
 export function patternsIndex(model) {
-  // The Status column only while something is still planned.
   const planned = model.patterns.some((p) => !p.available);
   const row = (/** @type {Pattern} */ p) => `| [${p.title}](site:${p.sitePath}) |${planned ? ` ${patternStatus(p)} |` : ""} ${escapeMdCell(p.standards.length ? followsMd(p) : "Our choice")} |`;
-  // Grouped by level, as in the sidebar.
   const levels = LEVELS.filter((l) => model.patterns.some((p) => p.level === l.level));
   const guide = model.guides[0];
   const guideMd = guide ? ` Step by step: [${guide.title}](site:${guide.sitePath}).` : "";

@@ -170,7 +170,6 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     expect(out("examples/atoms/index.html"), "the showcase redirects to the level index").toContain('url=../../atoms/index.html"');
     expect(out("examples/atoms/demo.html")).toContain('url=../../components/atoms/demo.html"');
 
-    // The tabs pattern page is filled in: demo, byte-identical markup, keyboard notes from the CSS.
     const paths = result.pages.map((p) => p.path);
     expect(paths, "a pattern owns its file names").not.toContain("components/molecules/tabs.html");
     const tabsPage = out("patterns/tabs.html");
@@ -188,7 +187,6 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     expect(tabsPage).toContain('<a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">APG Tabs pattern</a>');
     const tabsReport = await htmlValidate.validateString(tabsPage, join(fixture, "_site/patterns/tabs.html"));
     expect(tabsReport.valid, JSON.stringify(tabsReport.results)).toBe(true);
-    // Grouped by level, as in the sidebar.
     const patternsIndex = out("patterns/index.md");
     expect(patternsIndex).toContain("| [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.md) | Available |");
     expect(patternsIndex.indexOf("## Molecules")).toBeLessThan(patternsIndex.indexOf("[Tabs]"));
@@ -199,7 +197,6 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     expect(guide).not.toContain("Tabs (M3)");
     expect(guide).toContain("Not available yet: Disclosure (M3), Dialog and drawer (M3),");
 
-    // The layout lands under Layouts, from css/layouts/ with its example in examples/layouts/.
     const layoutPage = out("layouts/demo-layout.html");
     expect(layoutPage).toContain('src="../live/layouts/demo-layout--plain.html"');
     expect(layoutPage).toMatch(/<details open>\s*<summary><svg data-icon [^>]*aria-hidden="true" focusable="false">[\s\S]*?<\/svg>Layout<\/summary>[\s\S]*aria-current="page">Demo layout<\/a>/);

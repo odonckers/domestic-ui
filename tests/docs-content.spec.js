@@ -96,7 +96,6 @@ test.describe("how other systems do it", { tag: "@chromium" }, () => {
     for (const value of [{ url: "http://example.com/", title: "T" }, { url: "https://example.com/" }, { url: "https://example.com/", title: "T", note: "x" }, "https://example.com/", false, [], [{ url: "https://example.com/", title: "T" }, null]]) {
       expect(bad({ "patterns/tabs": { ...tabs, geist: value } }), JSON.stringify(value)).toEqual(['pages["patterns/tabs"].geist: must be null, { "url": "https://…", "title": "…" }, or a non-empty list of those']);
     }
-    // A list of links is valid.
     expect(bad({ "patterns/tabs": { ...tabs, geist: [{ url: "https://example.com/a", title: "A" }, { url: "https://example.com/b", title: "B" }] } })).toEqual([]);
     expect(bad({}, { ...data.systems, carbon: { name: "Carbon" } })).toEqual(["systems.carbon: unknown system; expected one of apple, material, geist"]);
 
@@ -190,7 +189,6 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
     for (const { name } of names) {
       const text = read(join(ROOT, "demos", name, "README.md"));
       const h1 = text.split("\n")[0].replace(/^#\s*/, "").replace(/^domestic-ui demos?:\s*/i, "");
-      // The first paragraph after the H1, up to its first sentence end.
       const para = text.split(/\n\s*\n/)[1].replace(/\s*\n\s*/g, " ");
       const sentence = para.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? para;
       const start = `- **${h1.charAt(0).toUpperCase()}${h1.slice(1)}** ([\`demos/${name}/\`](https://github.com/odonckers/domestic-ui/tree/main/demos/${name})): `;
@@ -217,7 +215,6 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
         if (after.startsWith("##") && !after.startsWith("###")) expect(md, `${file}: empty ${heading}`).not.toContain(`## ${heading}\n`);
         else expect(md, `${file}: ${heading}`).toContain(heading);
       }
-      // No relative links left: each points at a site page or GitHub.
       expect(md).not.toMatch(/\]\((?![a-z]+:|#)[^)]*\)/);
     }
   });

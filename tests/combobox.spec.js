@@ -36,7 +36,6 @@ test.describe("upgrade and ARIA", () => {
     await expect(page.getByRole("combobox", { name: "City" })).toHaveCount(1);
     // The datalist stays as the source of the options.
     await expect(page.locator("datalist#city-options option")).toHaveCount(CITIES);
-    // The live region is in the DOM, empty, before anything is announced.
     await expect(page.locator("dui-combobox:has(#city) [role='status']")).toHaveText("");
   });
 
@@ -47,7 +46,6 @@ test.describe("upgrade and ARIA", () => {
     await page.keyboard.press("ArrowDown");
     await expect(input).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#city-listbox")).toBeVisible();
-    // Named by the same label as the input.
     await expect(page.getByRole("listbox", { name: "City" })).toBeVisible();
     await expect(input).toHaveAttribute("aria-activedescendant", (await options.nth(0).getAttribute("id")) ?? "");
     await expect(options.nth(0)).toHaveAttribute("aria-selected", "true");
@@ -219,7 +217,6 @@ test("the filter event fires with the query; the page replaces the options", asy
   await page.keyboard.press("Enter");
   await expect(input).toHaveValue("Finland");
 
-  // Changing the datalist directly is picked up too.
   await page.evaluate(() => {
     const option = document.createElement("option");
     option.value = "Iceland";
