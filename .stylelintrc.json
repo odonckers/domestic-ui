@@ -10,7 +10,7 @@
     ],
     "declaration-block-no-duplicate-properties": true,
     "selector-max-specificity": [
-      "0,6,0",
+      "0,4,4",
       { "message": "Selector \"%s\" is above specificity %s. Put qualifiers in :where() so a component root stays at one class or attribute." }
     ],
     "selector-max-compound-selectors": [
