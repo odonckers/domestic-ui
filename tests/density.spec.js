@@ -1,7 +1,7 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { examples, withoutMotion } from "./helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Density (css/tokens/semantic.css, section 4) and the page width token.
@@ -24,6 +24,7 @@ test("the density example is picked up by every per-page check", () => {
 test.describe("density", () => {
   test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
+    await withInPage(page);
     await page.goto(PAGE);
   });
 
@@ -31,7 +32,7 @@ test.describe("density", () => {
   const measure = (page, density) =>
     page.locator(`.grid > .panel[data-density="${density}"]`).evaluate((panel) => {
       const px = (/** @type {Element} */ el, /** @type {string} */ prop) => Number.parseFloat(getComputedStyle(el).getPropertyValue(prop));
-      const q = (/** @type {string} */ s) => /** @type {Element} */ (panel.querySelector(s));
+      const q = (/** @type {string} */ s) => dui.query(s, panel);
       return {
         inputHeight: q("input[name='customer']").getBoundingClientRect().height,
         inputMin: px(q("input[name='customer']"), "min-block-size"),
@@ -77,7 +78,7 @@ test.describe("density", () => {
     await expect(page.locator("#compact-carrier-listbox")).toBeVisible();
     const small = await page.locator('.grid > .panel[data-density="compact"]').evaluate((panel) => {
       const targets = [...panel.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex], [role='option']")].map((el) =>
-        el.matches("input[type='checkbox'], input[type='radio']") ? /** @type {Element} */ (el.closest("label")) : el,
+        el.matches("input[type='checkbox'], input[type='radio']") ? el.closest("label") ?? el : el,
       );
       return targets
         .map((el) => ({ el, box: el.getBoundingClientRect() }))
@@ -96,7 +97,7 @@ test.describe("density", () => {
       const [compact, comfortable] = [...outer.querySelectorAll("button")].map((b) => getComputedStyle(b).minBlockSize);
       const [comfortableCell, compactCell] = [...outer.querySelectorAll("td")].map((td) => getComputedStyle(td).paddingBlockStart);
       const tokens = (/** @type {Element} */ el) => ["--dui-size-control", "--dui-space-cell", "--dui-space-control-block"].map((t) => getComputedStyle(el).getPropertyValue(t).trim());
-      const out = { compact, comfortable, compactCell, comfortableCell, nestedTokens: tokens(/** @type {Element} */ (outer.querySelector("[data-density='comfortable']"))), rootTokens: tokens(document.documentElement) };
+      const out = { compact, comfortable, compactCell, comfortableCell, nestedTokens: tokens(dui.query("[data-density='comfortable']", outer)), rootTokens: tokens(document.documentElement) };
       outer.remove();
       return out;
     });
@@ -128,6 +129,7 @@ test.describe("--dui-size-page", () => {
   });
 
   test("the token resolves to 72rem and sets the page width", async ({ page }) => {
+    await withInPage(page);
     await page.goto("examples/base.html");
     const { token, main } = await page.evaluate(() => {
       const probe = document.createElement("div");
@@ -136,7 +138,7 @@ test.describe("--dui-size-page", () => {
       const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
       const token = Number.parseFloat(getComputedStyle(probe).inlineSize) / rem;
       probe.remove();
-      return { token, main: getComputedStyle(/** @type {Element} */ (document.querySelector("body > main"))).maxInlineSize };
+      return { token, main: getComputedStyle(dui.query("body > main")).maxInlineSize };
     });
     expect(token).toBe(72);
     expect(Number.parseFloat(main)).toBe(72 * 16);

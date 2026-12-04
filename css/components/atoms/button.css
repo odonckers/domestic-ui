@@ -86,30 +86,16 @@
  */
 
 /*
- * Links that look like buttons: the box that base gives <button>. :where()
- * keeps it at the variants' specificity, so the variant and size rules
- * below set the border color, fill and padding of links too.
+ * Links that look like buttons take the <button> box from base
+ * (css/base/forms.css); a link adds centered text and no underline. Its
+ * minimum width is set again here, in the components layer, because a
+ * layout's min-inline-size: 0 on its children (cluster, grid) outranks
+ * base, and a link button has always kept its square minimum there.
  */
 :where(a)[data-button] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--dui-space-gap);
-  min-block-size: var(--dui-size-control);
   min-inline-size: var(--dui-size-control);
-  padding: var(--dui-space-control-block) var(--dui-space-button-inline);
-  border-width: var(--dui-border-width);
-  border-style: solid;
-  border-radius: var(--dui-radius-control);
-  font-size: var(--dui-font-size-ui);
-  font-weight: var(--dui-font-weight-ui);
-  line-height: var(--dui-line-height-heading);
   text-align: center;
   text-decoration-line: none;
-  transition:
-    background-color var(--dui-motion-duration-fast) var(--dui-motion-easing-standard),
-    border-color var(--dui-motion-duration-fast) var(--dui-motion-easing-standard),
-    scale calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-standard);
 }
 
 /* Press feedback: a pressed button shrinks to 98%; 1 (no change) with reduced motion. */

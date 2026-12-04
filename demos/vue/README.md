@@ -13,7 +13,7 @@ events. `isCustomElement` in `vite.config.js` tells the template compiler that `
 not Vue components (and lists `<search>`, which Vue's tag list may not include yet).
 
 `src/Layout.vue` imports the shipped stylesheet straight from the repository
-(`import '../../../css/domestic.css'`); Vite inlines its `@import … layer()` rules and keeps the
+(`import '../../../css/domestic.css'`). Vite inlines its `@import … layer()` rules and keeps the
 cascade layers. `server.fs.allow` in `vite.config.js` lets the dev server read `../../css` and `../../web-components`.
 
 ## Prerequisites

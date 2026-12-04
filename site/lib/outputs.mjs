@@ -35,7 +35,6 @@ export function generateReadme(model) {
     return `| ${level} | ${escapeMdCell(p.title)} | ${escapeMdCell(api.map(mdCode).join(", ") || "see the pattern page")} | [${p.title}](site:${p.sitePath}) |`;
   };
   const available = (/** @type {string} */ level) => sortedPatterns(model).filter((p) => p.available && p.level === level);
-  // Rows in sidebar order: Base, Layout, Atoms, Molecules, Organisms.
   const rows = [row("Base", model.base), ...model.utilities.map((c) => row("Base (utility)", c))];
   rows.push(...model.layouts.map((c) => row("Layout", c)), ...available("layouts").map((p) => patternRow("Layout", p)));
   for (const { group, title, milestone } of COMPONENT_GROUPS) {
@@ -133,7 +132,6 @@ export function generateLlms(model, pages) {
   const demos = model.demos.map(
     (d) => `- [${d.title}](${REPO_URL}/tree/main/${d.path.replace(/\/$/, "")}): ${resolveSiteLinks(rewriteRepoLinks(d.description.replace(/\s*\n\s*/g, " "), model))}`,
   );
-  // One H2 per Docs sidebar entry, in its order.
   const sections = NAV.map((n) => {
     const lines = pages.filter((p) => p.section === n.id).map((p) => patterns.get(p.path) ?? entry(p));
     if (n.path === "demos.html") lines.push(...demos);

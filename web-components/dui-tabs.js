@@ -50,6 +50,35 @@
  *   Tab: leaves the tab list for the panel
  */
 
+/**
+ * The index a navigation key moves to, before wrapping; null for any other key.
+ * @param {string} key
+ * @param {number} index the focused tab
+ * @param {number} last the last index
+ * @param {boolean} rtl
+ * @returns {number | null}
+ */
+function arrowTarget(key, index, last, rtl) {
+  switch (key) {
+    case "ArrowRight":
+      return rtl ? index - 1 : index + 1;
+    case "ArrowLeft":
+      return rtl ? index + 1 : index - 1;
+    case "Home":
+      return 0;
+    case "End":
+      return last;
+    default:
+      return null;
+  }
+}
+
+/** Past either end wraps to the other. @param {number} index @param {number} last */
+function wrap(index, last) {
+  if (index < 0) return last;
+  return index > last ? 0 : index;
+}
+
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, iframe, [tabindex]:not([tabindex='-1']), [contenteditable='true']";
 
 let uid = 0;
@@ -107,7 +136,6 @@ class DuiTabs extends HTMLElement {
 
     for (const tab of this.#tabs) {
       const panel = /** @type {HTMLElement} */ (this.#panelFor(tab));
-      // A tab's selection is aria-selected from here on.
       tab.removeAttribute("aria-current");
       if (!tab.id) tab.id = `${panel.id}-tab-${++uid}`;
       tab.setAttribute("role", "tab");
@@ -141,40 +169,26 @@ class DuiTabs extends HTMLElement {
     const current = /** @type {HTMLElement} */ (event.target);
     const index = this.#tabs.indexOf(current);
     if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
-    const rtl = getComputedStyle(this).direction === "rtl";
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      this.select(current, { focus: true });
+      return;
+    }
     const last = this.#tabs.length - 1;
-    let next = -1;
-    switch (event.key) {
-      case "ArrowRight":
-        next = rtl ? index - 1 : index + 1;
-        break;
-      case "ArrowLeft":
-        next = rtl ? index + 1 : index - 1;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = last;
-        break;
-      case "Enter":
-      case " ":
-        event.preventDefault();
-        this.select(current, { focus: true });
-        return;
-      default:
-        return;
-    }
+    const step = arrowTarget(event.key, index, last, getComputedStyle(this).direction === "rtl");
+    if (step === null) return;
     event.preventDefault();
-    if (next < 0) next = last;
-    if (next > last) next = 0;
-    const tab = this.#tabs[next];
-    if (this.getAttribute("activation") === "manual") {
-      for (const other of this.#tabs) other.tabIndex = other === tab ? 0 : -1;
-      tab.focus();
-    } else {
+    this.#moveTo(this.#tabs[wrap(step, last)]);
+  }
+
+  /** Focus a tab; automatic activation also selects it. @param {HTMLElement} tab */
+  #moveTo(tab) {
+    if (this.getAttribute("activation") !== "manual") {
       this.select(tab, { focus: true });
+      return;
     }
+    for (const other of this.#tabs) other.tabIndex = other === tab ? 0 : -1;
+    tab.focus();
   }
 
   /** @param {string} id */

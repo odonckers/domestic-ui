@@ -1,4 +1,3 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -10,9 +9,7 @@ import { checkOtherSystems } from "../site/check-other-systems.mjs";
  * Links in site/data/other-systems.json (see site/check-other-systems.mjs).
  * Browser-independent, so they run in the Chromium project only.
  */
-test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
-
-test("every link to another design system resolves", async () => {
+test("every link to another design system resolves", { tag: "@chromium" }, async () => {
   // Real network: up to 49 URLs, each with a 10 s timeout and one retry.
   test.setTimeout(120_000);
   const { failures, warnings, ok } = await checkOtherSystems();
@@ -27,7 +24,7 @@ test("every link to another design system resolves", async () => {
   expect(ok.length + warnings.length).toBeGreaterThan(0);
 });
 
-test("the link checker applies each rule", async () => {
+test("the link checker applies each rule", { tag: "@chromium" }, async () => {
   /** @type {Record<string, number>} */
   const hits = {};
   const server = createServer((req, res) => {
@@ -38,39 +35,26 @@ test("the link checker applies each rule", async () => {
       res.end(req.method === "HEAD" ? undefined : body);
     };
     const page = (/** @type {string} */ title) => `<!DOCTYPE html><html><head><title>\n  ${title}\n</title></head><body></body></html>`;
-    switch (path) {
-      case "/ok":
-        return send(200, page("A page"));
-      case "/not-found":
-        return send(404);
-      case "/gone":
-        return send(410);
-      case "/teapot":
-        return send(418);
-      case "/forbidden":
-        return send(403);
-      case "/rate-limited":
-        return send(429);
-      case "/server-error":
-        return send(503);
-      case "/no-head":
-        return send(req.method === "HEAD" ? 405 : 200, page("A page"));
-      case "/head-forbidden":
-        return send(req.method === "HEAD" ? 403 : 200, page("A page"));
-      case "/redirect":
-        return send(301, "", { location: "/redirected" });
-      case "/redirected":
-        return send(200, page("A page"));
-      case "/redirect-to-404":
-        return send(302, "", { location: "/not-found" });
-      case "/soft-404":
-      case "/soft-home":
-        return send(200, page("Generic &amp; Missing"));
-      case "/slow":
-        return void setTimeout(() => send(200, page("A page")), 1000);
-      default:
-        return send(404);
-    }
+    /** @type {Record<string, () => void>} */
+    const routes = {
+      "/ok": () => send(200, page("A page")),
+      "/not-found": () => send(404),
+      "/gone": () => send(410),
+      "/teapot": () => send(418),
+      "/forbidden": () => send(403),
+      "/rate-limited": () => send(429),
+      "/server-error": () => send(503),
+      "/no-head": () => send(req.method === "HEAD" ? 405 : 200, page("A page")),
+      "/head-forbidden": () => send(req.method === "HEAD" ? 403 : 200, page("A page")),
+      "/redirect": () => send(301, "", { location: "/redirected" }),
+      "/redirected": () => send(200, page("A page")),
+      "/redirect-to-404": () => send(302, "", { location: "/not-found" }),
+      "/soft-404": () => send(200, page("Generic &amp; Missing")),
+      "/soft-home": () => send(200, page("Generic &amp; Missing")),
+      // Never answers: the checker gives up after timeoutMs, and closeAllConnections() ends the request.
+      "/slow": () => undefined,
+    };
+    (routes[path] ?? (() => send(404)))();
   });
   // Port 0: an ephemeral port, never the test server's.
   await new Promise((done) => server.listen(0, "127.0.0.1", () => done(undefined)));

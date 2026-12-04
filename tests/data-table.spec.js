@@ -1,7 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { examples, schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { examples, schemes, withoutMotion } from "./helpers.js";
+import { axe, bulkActionsSubmit, deadButtons, summarize, withInPage } from "./support/page.js";
 
 /*
  * Data table organism (css/components/organisms/data-table.css) and <dui-table>
@@ -31,6 +30,7 @@ const column = (table, index) => table.locator("tbody tr").evaluateAll((rows, i)
 test.describe("sorting", () => {
   test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
+    await withInPage(page);
     await page.goto(PAGE);
   });
 
@@ -108,7 +108,7 @@ test.describe("sorting", () => {
     const table = page.locator("#sort-table");
     const before = await column(table, 0);
     const detail = await page.evaluate(() => {
-      const element = /** @type {HTMLElement} */ (document.querySelector("#sort-table")?.closest("dui-table"));
+      const element = dui.closest(dui.query("#sort-table"), "dui-table");
       return new Promise((resolve) => {
         element.addEventListener(
           "dui-table-sort",
@@ -119,7 +119,7 @@ test.describe("sorting", () => {
           },
           { once: true },
         );
-        /** @type {HTMLButtonElement} */ (element.querySelector("thead th:nth-child(5) button")).click();
+        dui.query("thead th:nth-child(5) button", element, HTMLButtonElement).click();
       });
     });
     expect(detail).toEqual({ column: "Total", index: 4, direction: "ascending", cancelable: true, bubbles: true });
@@ -128,37 +128,6 @@ test.describe("sorting", () => {
   });
 });
 
-/**
- * Visible buttons that would do nothing without JavaScript: type="button" with no popovertarget or commandfor.
- * @param {import("@playwright/test").Page} page
- */
-const deadButtons = (page) =>
-  page.locator("button[type='button']:not([popovertarget], [commandfor])").evaluateAll((all) =>
-    all.filter((b) => b.checkVisibility()).map((b) => (b.textContent ?? "").trim().replace(/\s+/g, " ")),
-  );
-
-/**
- * The bulk-action buttons: submit buttons of a form that holds every row checkbox.
- * @param {import("@playwright/test").Page} page
- * @param {string} toolbar
- * @param {string} table
- */
-const bulkActionsSubmit = (page, toolbar, table) =>
-  page.evaluate(
-    ([toolbarSelector, tableSelector]) => {
-      const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(`${toolbarSelector} button`)]);
-      const boxes = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll(`${tableSelector} tbody input[type='checkbox']`)]);
-      return {
-        buttons: buttons.length,
-        boxes: boxes.length,
-        submit: buttons.every((b) => b.type === "submit" && b.form !== null && b.name === "action" && Boolean(b.value)),
-        sameForm: buttons.every((b) => boxes.every((box) => box.form === b.form && box.name !== "")),
-        method: buttons[0]?.form?.method ?? "",
-      };
-    },
-    [toolbar, table],
-  );
-
 test.describe("without JavaScript", () => {
   test("headers stay plain text, nothing is a dead control, and the page passes axe", async ({ page }) => {
     await page.route(MODULE, (route) => route.abort());
@@ -166,12 +135,10 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("table[data-table] thead button")).toHaveCount(0);
     await expect(page.locator("#sort-table caption")).toHaveText("Recent orders");
     await expect(page.locator("#sort-table thead th").nth(1)).toHaveText("Customer");
-    // No "select all" checkbox: it would do nothing.
     await expect(page.locator("#select-table thead input")).toHaveCount(0);
-    // Row checkboxes still work as form controls.
     await page.getByRole("checkbox", { name: "Select order 1040" }).check();
     await expect(page.getByRole("checkbox", { name: "Select order 1040" })).toBeChecked();
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const { violations } = await axe(page);
     expect(violations, summarize(violations)).toEqual([]);
   });
 });
@@ -237,7 +204,6 @@ test.describe("selection", () => {
     await expect(page.locator("#selection-count")).toHaveText("5 of 6 selected");
     expect(await all.evaluate((box) => /** @type {HTMLInputElement} */ (box).indeterminate)).toBe(true);
     await expect(all).not.toBeChecked();
-    // A click on the mixed checkbox selects every row (it becomes checked).
     await all.click();
     await expect(page.locator("#selection-count")).toHaveText("6 of 6 selected");
 
@@ -256,7 +222,7 @@ test.describe("selection", () => {
   test("every checkbox has a unique accessible name", async ({ page }) => {
     const names = [];
     for (const box of await page.locator("#select-table input[type='checkbox']").all()) {
-      const name = await box.evaluate((el) => /** @type {HTMLInputElement} */ (el).labels?.[0]?.textContent?.trim() ?? "");
+      const name = await box.evaluate((el) => (el instanceof HTMLInputElement ? el.labels?.[0]?.textContent?.trim() : undefined) ?? "");
       await expect(page.getByRole("checkbox", { name, exact: true })).toHaveCount(1);
       names.push(name);
     }
@@ -280,6 +246,7 @@ test.describe("sticky header", () => {
     await withoutMotion(page);
     // A short viewport: the container is at most --dui-size-pane (100svh) tall, so it scrolls.
     await page.setViewportSize({ width: 1024, height: 480 });
+    await withInPage(page);
     await page.goto(PAGE);
     const scroller = page.locator("#wide-scroll");
     await scroller.scrollIntoViewIfNeeded();
@@ -289,8 +256,8 @@ test.describe("sticky header", () => {
       el.scrollTop = 300;
     });
     const { containerTop, headerTop, scrollTop, rowHidden } = await scroller.evaluate((el) => {
-      const th = /** @type {HTMLElement} */ (el.querySelector("thead th"));
-      const firstRow = /** @type {HTMLElement} */ (el.querySelector("tbody tr"));
+      const th = dui.query("thead th", el, HTMLElement);
+      const firstRow = dui.query("tbody tr", el, HTMLElement);
       return {
         containerTop: el.getBoundingClientRect().top + el.clientTop,
         headerTop: th.getBoundingClientRect().top,
@@ -326,7 +293,7 @@ test.describe("loading", () => {
     });
     expect(bar.content).toBe('""');
     expect(bar.height).toBeGreaterThan(0);
-    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const { violations } = await axe(page);
     expect(violations, summarize(violations)).toEqual([]);
 
     await toggle.click();
@@ -403,7 +370,7 @@ test.describe("compact density", () => {
       await page.emulateMedia({ colorScheme });
       await page.goto(PAGE);
       await page.getByRole("checkbox", { name: "Select order 1041" }).check();
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const { violations } = await axe(page);
       expect(violations, summarize(violations)).toEqual([]);
     });
   }
@@ -419,7 +386,7 @@ test.describe("compact density", () => {
         .map(({ el, box }) => `${el.localName} "${(el.textContent ?? "").trim()}": ${box.width}×${box.height}`),
     );
     expect(small).toEqual([]);
-    const label = await page.getByRole("checkbox", { name: "Select order 1042" }).evaluate((box) => /** @type {HTMLElement} */ (box.closest("label")).getBoundingClientRect().height);
+    const label = await page.getByRole("checkbox", { name: "Select order 1042" }).evaluate((box) => (box.closest("label") ?? box).getBoundingClientRect().height);
     expect(label).toBe(32);
   });
 });

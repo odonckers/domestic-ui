@@ -17,6 +17,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["web-components", "site", "scripts", "playwright.config.js"],
+  "include": ["web-components", "site", "scripts", "tests", "playwright.config.js"],
   "exclude": ["demos", "_site", "node_modules"]
 }

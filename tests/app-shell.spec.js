@@ -1,11 +1,11 @@
-// @ts-check
+import { setTimeout as delay } from "node:timers/promises";
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { examples, schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { examples, schemes, withoutMotion } from "./helpers.js";
+import { axe, box, bulkActionsSubmit, deadButtons, summarize, withInPage } from "./support/page.js";
+import { ERP, CONTAINED, PAGE, WIDE, MID, NARROW, menu, details } from "./support/app-shell.js";
 
 /*
- * App shell (css/layout/app-shell.css, web-components/dui-app-shell.js), the sidebar
- * navigation (the nav molecule as a sidebar) and the auxiliary sidebar.
+ * App shell (css/layout/app-shell.css, web-components/dui-app-shell.js) and the auxiliary sidebar.
  * - Landmarks: one banner, main, contentinfo, the primary navigation and the complementary
  *   auxiliary sidebar, every navigation named and the names distinct
  *   (APG Landmark Regions: https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/),
@@ -16,62 +16,11 @@ import { examples, schemes, withoutMotion, WCAG_TAGS, summarize } from "./helper
  * - Narrow: a toggle opens its sidebar in a modal drawer <dialog>; Esc closes it and focus
  *   returns to the toggle. The sidebar exists once in the DOM in every mode.
  * - No JavaScript: sidebars visible, toggles hidden, axe clean, no sideways scroll at 320px.
- * - ERP page: a row selection or an order link updates the aux sidebar; the combobox, the
- *   filter bar and sorting work; targets stay at least 24px in compact density.
- * - Motion: drawer and collapse transitions are 0s under data-motion="none".
+ * The sidebar navigation, the ERP page and the motion checks are in app-shell-erp.spec.js.
  * axe in light and dark (with the drawers open: tests/a11y.spec.js), html-validate and the
  * 320/375 checks pick the pages up on their own.
  */
 
-const ERP = "examples/app-shell.html";
-const CONTAINED = "examples/layouts/app-shell.html";
-const PAGE = "examples/layouts/app-shell-page.html";
-const WIDE = { width: 1440, height: 900 };
-const MID = { width: 900, height: 900 };
-const NARROW = { width: 375, height: 812 };
-
-/** @param {import("@playwright/test").Locator} locator */
-const box = async (locator) => {
-  const b = await locator.boundingBox();
-  if (!b) throw new Error("not rendered");
-  return b;
-};
-
-/** @param {import("@playwright/test").Page} page */
-const menu = (page) => page.getByRole("button", { name: "Menu" });
-/** @param {import("@playwright/test").Page} page */
-const details = (page) => page.getByRole("button", { name: "Details" });
-
-/**
- * Visible buttons that would do nothing without JavaScript: type="button" with no popovertarget or commandfor.
- * @param {import("@playwright/test").Page} page
- */
-const deadButtons = (page) =>
-  page.locator("button[type='button']:not([popovertarget], [commandfor])").evaluateAll((all) =>
-    all.filter((b) => b.checkVisibility()).map((b) => (b.textContent ?? "").trim().replace(/\s+/g, " ")),
-  );
-
-/**
- * The bulk-action buttons: submit buttons of a form that holds every row checkbox.
- * @param {import("@playwright/test").Page} page
- * @param {string} toolbar
- * @param {string} table
- */
-const bulkActionsSubmit = (page, toolbar, table) =>
-  page.evaluate(
-    ([toolbarSelector, tableSelector]) => {
-      const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(`${toolbarSelector} button`)]);
-      const boxes = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll(`${tableSelector} tbody input[type='checkbox']`)]);
-      return {
-        buttons: buttons.length,
-        boxes: boxes.length,
-        submit: buttons.every((b) => b.type === "submit" && b.form !== null && b.name === "action" && Boolean(b.value)),
-        sameForm: buttons.every((b) => boxes.every((box) => box.form === b.form && box.name !== "")),
-        method: buttons[0]?.form?.method ?? "",
-      };
-    },
-    [toolbar, table],
-  );
 
 test("the app shell examples are picked up by every per-page check", () => {
   expect(examples).toContain(ERP);
@@ -203,19 +152,19 @@ test.describe("floating panels", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const after = await Promise.all(parts.map((s) => box(page.locator(s))));
     after.forEach((b, i) => expect(Math.abs(b.y - before[i].y), parts[i]).toBeLessThan(1));
-    // The panel ends inside the viewport.
     const panel = await box(main);
     expect(panel.y + panel.height).toBeLessThanOrEqual(600);
   });
 
   test('data-app-shell="page": main sits on the frame, its cards are panels, and the content scrolls under a sticky app bar', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
+    await withInPage(page);
     await page.goto(PAGE);
     const shell = page.locator("dui-app-shell");
     const main = shell.locator("> main");
     const style = await main.evaluate((el) => {
       const cs = getComputedStyle(el);
-      const card = /** @type {Element} */ (el.querySelector(":scope > [data-card]"));
+      const card = dui.query(":scope > [data-card]", el);
       return { shadow: cs.boxShadow, bg: cs.backgroundColor, overflow: cs.overflowY, cardShadow: getComputedStyle(card).boxShadow };
     });
     expect(style.shadow).toBe("none");
@@ -393,7 +342,6 @@ test.describe("narrow: drawers", () => {
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await expect(dialog.locator(`#${id}`)).toBeVisible();
       expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
-      // Named by its heading (the toggle's text).
       await expect(page.getByRole("dialog", { name })).toBeVisible();
       // The rest of the page is inert while the modal drawer is open.
       expect(await page.locator("main").evaluate((m) => document.elementFromPoint(10, m.getBoundingClientRect().top + 10)?.closest("main") === null)).toBe(true);
@@ -483,19 +431,19 @@ test.describe("first layout", () => {
       await page.setViewportSize(viewport);
       await page.route("**/examples/head-module.html", (route) => route.fulfill({ contentType: "text/html", body: HEAD_MODULE }));
       await page.route("**/css/domestic.css", async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await delay(400); // a slow network, not a wait in the test
         await route.continue();
       });
       // Recorded from outside the page: an inline script would wait for the style sheet itself.
       await page.addInitScript(() => {
         document.addEventListener("DOMContentLoaded", () => {
-          /** @type {any} */ (window).navHiddenAtLoad = document.getElementById("nav")?.hidden;
+          window.navHiddenAtLoad = document.getElementById("nav")?.hidden;
         });
       });
       const errors = /** @type {string[]} */ ([]);
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto("examples/head-module.html");
-      if (!hidden) expect(await page.evaluate(() => /** @type {any} */ (window).navHiddenAtLoad)).toBe(false);
+      if (!hidden) expect(await page.evaluate(() => window.navHiddenAtLoad)).toBe(false);
       await expect(page.locator("#nav")).toHaveJSProperty("hidden", hidden);
       expect(errors).toEqual([]);
     });
@@ -511,7 +459,7 @@ test.describe("the shell follows its own width, not the viewport", () => {
     const toggle = page.getByRole("button", { name: "Menu" });
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await page.locator("dui-app-shell").evaluate((el) => {
-      /** @type {HTMLElement} */ (el).style.inlineSize = "30rem";
+      el.style.inlineSize = "30rem";
     });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#demo-nav")).toBeHidden();
@@ -590,7 +538,7 @@ test.describe("with every web component blocked", () => {
           await page.emulateMedia({ colorScheme });
           await page.goto(path);
           await expect(page.locator("[data-app-shell] > nav")).toBeVisible();
-          const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+          const { violations } = await axe(page);
           expect(violations, summarize(violations)).toEqual([]);
         });
       }
@@ -610,156 +558,3 @@ test.describe("with the module blocked", () => {
   });
 });
 
-test.describe("sidebar navigation", () => {
-  test.use({ viewport: WIDE });
-
-  test("the current link is marked and its group is open", async ({ page }) => {
-    await page.goto(ERP);
-    const nav = page.getByRole("navigation", { name: "Main", exact: true });
-    const current = nav.locator("a[aria-current='page']");
-    await expect(current).toHaveCount(1);
-    await expect(current).toBeVisible();
-    await expect(nav.locator("details:has(a[aria-current='page'])")).toHaveAttribute("open", "");
-    const [selected, other] = await Promise.all([current, nav.locator("details a:not([aria-current])").first()].map((l) =>
-      l.evaluate((a) => {
-        const s = getComputedStyle(a);
-        return { fill: s.backgroundColor, weight: s.fontWeight };
-      }),
-    ));
-    expect(selected.fill).not.toBe(other.fill);
-    expect(selected.weight).not.toBe(other.weight);
-  });
-
-  test("groups open and close with Enter; links follow in Tab order", async ({ page }) => {
-    await page.goto(ERP);
-    const group = page.locator("#app-nav details").filter({ hasText: "Inventory" });
-    const summary = group.locator("summary");
-    await expect(group).not.toHaveAttribute("open", "");
-    await summary.focus();
-    await page.keyboard.press("Enter");
-    await expect(group).toHaveAttribute("open", "");
-    await page.keyboard.press("Tab");
-    await expect(group.getByRole("link", { name: "Products" })).toBeFocused();
-    await summary.focus();
-    await page.keyboard.press("Enter");
-    await expect(group).not.toHaveAttribute("open", "");
-  });
-
-  test("icons are hidden from assistive technology; link names are their text", async ({ page }) => {
-    await page.goto(ERP);
-    const hidden = await page.locator("#app-nav svg").evaluateAll((svgs) => svgs.every((s) => s.getAttribute("aria-hidden") === "true"));
-    expect(hidden).toBe(true);
-    await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
-  });
-});
-
-test.describe("ERP page", () => {
-  test.use({ viewport: WIDE });
-  test.beforeEach(async ({ page }) => withoutMotion(page));
-
-  test("selecting a row shows that order in the aux sidebar", async ({ page }) => {
-    await page.goto(ERP);
-    await expect(page.locator("#aux-title")).toHaveText("Order 1042");
-    await page.getByRole("checkbox", { name: "Select order 1040" }).check();
-    await expect(page.locator("#aux-title")).toHaveText("Order 1040");
-    await expect(page.locator("#aux-customer")).toHaveText("Cobol Systems BV");
-    await expect(page.locator("#aux-announce")).toHaveText("Order 1040 shown in Order details.");
-  });
-
-  test("activating an order link shows it without leaving the page", async ({ page }) => {
-    await page.goto(ERP);
-    const url = page.url();
-    await page.getByRole("link", { name: "1045", exact: true }).focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#aux-title")).toHaveText("Order 1045");
-    await expect(page.locator("#aux-status")).toHaveText("On hold");
-    expect(page.url()).toBe(url);
-  });
-
-  test("when narrow, an order link opens the details drawer", async ({ page }) => {
-    await page.setViewportSize(NARROW);
-    await page.goto(ERP);
-    await page.getByRole("link", { name: "1041", exact: true }).click();
-    await expect(page.locator("dialog[open] #app-aux")).toBeVisible();
-    await expect(page.locator("#aux-title")).toHaveText("Order 1041");
-    await expect(details(page)).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("link", { name: "1041", exact: true })).toBeFocused();
-  });
-
-  test("the filter bar's customer combobox filters the table and updates the count", async ({ page }) => {
-    await page.goto(ERP);
-    const customer = page.getByRole("combobox", { name: "Customer", exact: true });
-    await customer.fill("cobol");
-    await expect(customer).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(customer).toHaveValue("Cobol Systems BV");
-    await page.getByRole("button", { name: "Apply" }).click();
-    await expect(page.locator("#order-count")).toHaveText("1 order");
-    await expect(page.locator("#orders-table tbody tr:not([hidden])")).toHaveCount(1);
-    await page.getByRole("button", { name: "Reset" }).click();
-    await expect(page.locator("#order-count")).toHaveText("8 orders");
-  });
-
-  test("the app bar search opens an order in the aux sidebar", async ({ page }) => {
-    await page.goto(ERP);
-    const search = page.getByRole("combobox", { name: "Search customers and orders" });
-    await search.fill("1039");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(search).toHaveValue("Order 1039");
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#aux-title")).toHaveText("Order 1039");
-  });
-
-  test("the table sorts by a column", async ({ page }) => {
-    await page.goto(ERP);
-    const total = page.getByRole("columnheader", { name: /Total/ });
-    await total.getByRole("button").click();
-    await expect(total).toHaveAttribute("aria-sort", "ascending");
-    await expect(page.locator("#orders-table tbody tr").first().locator("td").last()).toHaveText("€48.50");
-    await total.getByRole("button").click();
-    await expect(total).toHaveAttribute("aria-sort", "descending");
-    await expect(page.locator("#orders-table tbody tr").first().locator("td").last()).toHaveText("€5,210.75");
-  });
-
-  test("every target in the shell is at least 24 by 24 CSS pixels in compact density", async ({ page }) => {
-    await page.goto(ERP);
-    await page.evaluate(() => (document.documentElement.dataset.density = "compact"));
-    const small = await page.evaluate(() =>
-      [...document.querySelectorAll("dui-app-shell :is(a[href], button, input, select, summary, [tabindex]:not([tabindex='-1']))")]
-        .filter((el) => !(el.localName === "a" && getComputedStyle(el).display === "inline"))
-        .filter((el) => el.getClientRects().length > 0)
-        .map((el) => (el.matches("input[type='checkbox']") ? /** @type {Element} */ (el.closest("label")) : el))
-        .map((el) => ({ el, r: el.getBoundingClientRect() }))
-        .filter(({ r }) => r.width < 24 || r.height < 24)
-        .map(({ el, r }) => `${el.localName} "${(el.textContent ?? "").trim().slice(0, 30)}": ${r.width}×${r.height}`),
-    );
-    expect(small).toEqual([]);
-  });
-});
-
-test.describe("motion", () => {
-  test("drawer and collapse transitions are 0s under data-motion=\"none\"", async ({ page }) => {
-    await withoutMotion(page);
-    await page.setViewportSize(NARROW);
-    await page.goto(ERP);
-    await menu(page).click();
-    const durations = await page.locator("dialog[open]").evaluate((d) => [getComputedStyle(d).transitionDuration, getComputedStyle(d, "::backdrop").transitionDuration]);
-    for (const value of durations) expect(value.split(",").every((v) => parseFloat(v) === 0), value).toBe(true);
-    await page.keyboard.press("Escape");
-    await page.setViewportSize(WIDE);
-    const shell = await page.locator("dui-app-shell").evaluate((s) => getComputedStyle(s).transitionDuration);
-    expect(shell.split(",").every((v) => parseFloat(v) === 0), shell).toBe(true);
-    const sidebar = await page.locator("#app-nav").evaluate((s) => getComputedStyle(s).transitionDuration);
-    expect(sidebar.split(",").every((v) => parseFloat(v) === 0), sidebar).toBe(true);
-  });
-
-  test("collapsing a sidebar is instant, so main never re-lays out frame by frame", async ({ page }) => {
-    await page.setViewportSize(WIDE);
-    await page.goto(ERP);
-    const durations = await page.locator("dui-app-shell").evaluate((s) => getComputedStyle(s).transitionDuration);
-    expect(durations.split(",").every((v) => parseFloat(v) === 0), durations).toBe(true);
-  });
-});

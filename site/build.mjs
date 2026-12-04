@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadModel } from "./lib/discovery/index.mjs";
 import { checkDiagrams } from "./lib/diagrams.mjs";
 import { navEntryOf, navLabel, navTree } from "./lib/nav.mjs";
-import { NAV } from "./lib/taxonomy.mjs";
+import { checkSite } from "./lib/invariants.mjs";
 import { generateLlms, generateLlmsFull, generateReadme, searchIndex } from "./lib/outputs.mjs";
 import { redirectMarkdown, redirectPage, renderPage } from "./lib/live.mjs";
 import { LIVE_DEMO } from "./lib/demo-views.mjs";
@@ -55,20 +55,8 @@ export function generate(root = ROOT) {
   // Throws on invalid site/data/other-systems.json; warns about comparable pages with no entry.
   const { pages: withOthers, warnings } = addOtherSystems(buildPages(model), model);
   const pages = dedupeTitles(withOthers);
-  // Every element and pattern page has a valid header diagram, and every diagram a page.
   checkDiagrams(pages, model.diagrams, navLabel, model.vocabulary.tokens);
-  for (const entry of NAV) if (!pages.some((p) => p.path === entry.path)) throw new Error(`The Docs sidebar entry "${entry.title}" links ${entry.path}, which no page builds`);
-  // Every snippet is shown and rendered on exactly one docs page.
-  for (const s of model.snippets) {
-    const on = pages.filter((p) => p.snippets?.includes(s)).map((p) => p.path);
-    if (on.length !== 1) throw new Error(`${s.source}: snippet "${s.name}" must be on exactly one docs page; it is on ${on.join(", ") || "none"} (owner ${s.owner})`);
-  }
-  // Every page a demo view names is built (site/data/demo-views.json).
-  for (const v of model.demoViews?.views ?? []) {
-    for (const page of [...v.pages, ...Object.keys(v.notes ?? {})]) {
-      if (!pages.some((p) => p.path === `${page}.html`)) throw new Error(`site/data/demo-views.json: view "${v.id}" names ${page}, which no page builds`);
-    }
-  }
+  checkSite(model, pages);
   const twins = new Set(pages.map((p) => p.path));
   const tree = navTree(pages);
   const titleOf = (/** @type {string} */ path) => pages.find((p) => p.path === path)?.title ?? "domestic-ui";
@@ -103,6 +91,46 @@ export function generate(root = ROOT) {
 }
 
 /**
+ * Copy unchanged, so docs and render pages load the real CSS and web components by relative path.
+ * @param {string} root
+ * @param {string} out
+ */
+function copyAssets(root, out) {
+  cpSync(join(root, "css"), join(out, "css"), { recursive: true });
+  if (existsSync(join(root, "web-components"))) cpSync(join(root, "web-components"), join(out, "web-components"), { recursive: true });
+  // The plain HTML demo needs no build: publish it as-is, at the same depth, so ../../css/ resolves.
+  if (existsSync(join(root, LIVE_DEMO))) cpSync(join(root, LIVE_DEMO), join(out, LIVE_DEMO), { recursive: true, filter: (src) => !src.endsWith(".md") });
+  for (const name of ["site.css", "site.js", "highlight.js"]) cpSync(join(ASSETS, name), join(out, name));
+  // GitHub Pages: serve files as-is, no Jekyll processing.
+  writeFileSync(join(out, ".nojekyll"), "");
+}
+
+/**
+ * Write every page, its Markdown twin, the render pages (live/), the redirects at the old
+ * example URLs (see ./lib/live.mjs), the search index and the llms files.
+ * @param {ReturnType<typeof generate>} result
+ * @param {string} out
+ */
+function writePages(result, out) {
+  /** @type {Record<string, string>} */
+  const html = {};
+  const put = (/** @type {string} */ path, /** @type {string} */ text) => {
+    mkdirSync(dirname(join(out, path)), { recursive: true });
+    writeFileSync(join(out, path), text);
+  };
+  for (const page of result.pages) {
+    html[page.path] = result.html(page);
+    put(page.path, html[page.path]);
+    put(twinPath(page.path), result.markdown(page));
+  }
+  for (const [path, text] of Object.entries(result.live)) put(path, text);
+  for (const [path, r] of Object.entries(result.redirects)) put(path, r.html);
+  put("examples.md", redirectMarkdown("index.html", "Getting started"));
+  put("search-index.json", searchIndex(result.pages, html));
+  for (const name of /** @type {const} */ (["llms.txt", "llms-full.txt"])) put(name, result.files[name]);
+}
+
+/**
  * Build the site into outDir (wiped first) and, unless writeRoot is false,
  * write the generated files at the root.
  * @param {{ root?: string, outDir?: string, writeRoot?: boolean }} [options]
@@ -114,36 +142,8 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
 
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  // Copied unchanged, so docs and render pages load the real CSS and web components by relative path.
-  cpSync(join(root, "css"), join(out, "css"), { recursive: true });
-  if (existsSync(join(root, "web-components"))) cpSync(join(root, "web-components"), join(out, "web-components"), { recursive: true });
-  // The plain HTML demo needs no build: publish it as-is, at the same depth, so ../../css/ resolves.
-  if (existsSync(join(root, LIVE_DEMO))) cpSync(join(root, LIVE_DEMO), join(out, LIVE_DEMO), { recursive: true, filter: (src) => !src.endsWith(".md") });
-  cpSync(join(ASSETS, "site.css"), join(out, "site.css"));
-  cpSync(join(ASSETS, "site.js"), join(out, "site.js"));
-  cpSync(join(ASSETS, "highlight.js"), join(out, "highlight.js"));
-  // GitHub Pages: serve files as-is, no Jekyll processing.
-  writeFileSync(join(out, ".nojekyll"), "");
-
-  /** @type {Record<string, string>} */
-  const html = {};
-  for (const page of result.pages) {
-    const file = join(out, page.path);
-    mkdirSync(dirname(file), { recursive: true });
-    html[page.path] = result.html(page);
-    writeFileSync(file, html[page.path]);
-    writeFileSync(join(out, twinPath(page.path)), result.markdown(page));
-  }
-  // Render pages (live/), then redirects at the old example URLs (see ./lib/live.mjs).
-  const put = (/** @type {string} */ path, /** @type {string} */ text) => {
-    mkdirSync(dirname(join(out, path)), { recursive: true });
-    writeFileSync(join(out, path), text);
-  };
-  for (const [path, text] of Object.entries(result.live)) put(path, text);
-  for (const [path, r] of Object.entries(result.redirects)) put(path, r.html);
-  put("examples.md", redirectMarkdown("index.html", "Getting started"));
-  writeFileSync(join(out, "search-index.json"), searchIndex(result.pages, html));
-  for (const name of /** @type {const} */ (["llms.txt", "llms-full.txt"])) writeFileSync(join(out, name), result.files[name]);
+  copyAssets(root, out);
+  writePages(result, out);
   if (writeRoot) for (const name of GENERATED) writeFileSync(join(root, name), result.files[name]);
   return result;
 }

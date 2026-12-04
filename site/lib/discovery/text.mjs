@@ -37,7 +37,10 @@ export function parseFrontMatter(text) {
 export const str = (v) => (typeof v === "string" ? v : "");
 
 /** A front matter value as a list: a list as-is, one string as one item. @param {unknown} v @returns {string[]} */
-export const strList = (v) => (Array.isArray(v) ? v.map(String) : typeof v === "string" && v ? [v] : []);
+export const strList = (v) => {
+  if (Array.isArray(v)) return v.map(String);
+  return typeof v === "string" && v ? [v] : [];
+};
 
 /**
  * Specs from front matter ("Label: https://…") or else from URLs, labelled by host.

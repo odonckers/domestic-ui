@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * scripts/check-markup.mjs: the vocabulary check that backs "Writing pages
  * with no CSS". It reads files, not a browser, so it runs in Chromium only.
@@ -14,9 +13,7 @@ import { undocumentedWords } from "../site/lib/vocabulary.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 
-test.describe("markup check", () => {
-  test.skip(({ browserName }) => browserName !== "chromium", "reads files only; one engine is enough");
-
+test.describe("markup check", { tag: "@chromium" }, () => {
   const vocab = loadVocabulary(createRepo(ROOT));
   /** @type {string} */
   let dir;

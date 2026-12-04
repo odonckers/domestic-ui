@@ -1,6 +1,6 @@
 # domestic-ui
 
-> domestic-ui is a CSS design system built on native HTML, custom properties and cascade layers. Link one stylesheet and semantic HTML is styled in light and dark, with WCAG 2.2 AA as the baseline. Theme it by overriding semantic tokens. It packages existing web standards and patterns; nothing here is original.
+> domestic-ui is a CSS design system built on native HTML, custom properties and cascade layers. Link one stylesheet and semantic HTML is styled in light and dark, with WCAG 2.2 AA as the baseline. Theme it by overriding semantic tokens. It packages existing web standards and patterns. Nothing here is original.
 
 Link `css/domestic.css` (copy `css/` from the v0.1.0 release, https://github.com/odonckers/domestic-ui/releases/tag/v0.1.0); semantic HTML needs no classes. Components: one `data-<component>` attribute of space-separated words matched with `~=` (`data-button="primary small"`), no classes; state via native attributes and ARIA. Layout primitives and utilities: `data-action-bar`, `.cluster`, `.grid`, `data-card`, `data-scroll`, `.stack`, `.visually-hidden`. Theme only with semantic `--dui-*` tokens; primitives are internal.
 
@@ -23,7 +23,7 @@ A page built this way links one stylesheet and writes no CSS. Everything it look
 7. Load `web-components/<name>.js` as a module for each `dui-*` element on the page. Without it the markup still works as plain HTML ([progressive enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)).
 8. Check the page from a clone of this repository: `node scripts/check-markup.mjs page.html` fails on a `<style>`, an undocumented attribute, word or class, an inline style that sets anything else, and a `dui-*` element whose module is not loaded. Then check it with [axe](https://github.com/dequelabs/axe-core) and at 320px wide ([WCAG 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)).
 
-Compose before you invent: most interface "components" are arrangements of elements that already look finished together, such as a sign-in card (a `data-card` holding a form), a stat row (a `data-dashboard` of headed sections) or a confirm dialog (a `data-dialog` with a `<footer>` of buttons). This is rung 3 of the [decision ladder](https://github.com/odonckers/domestic-ui/blob/main/docs/ARCHITECTURE.md#3-the-decision-ladder). When a page needs something no composition can say, that is a gap in domestic-ui: [open an issue](https://github.com/odonckers/domestic-ui/issues/new) instead of adding CSS to the page. The vocabulary is part of the [public API](https://github.com/odonckers/domestic-ui/blob/main/docs/ARCHITECTURE.md#4-public-api-and-naming).
+Compose before you invent. Most interface "components" are arrangements of elements that already look finished together, such as a sign-in card (a `data-card` holding a form), a stat row (a `data-dashboard` of headed sections) or a confirm dialog (a `data-dialog` with a `<footer>` of buttons). This is rung 3 of the [decision ladder](https://github.com/odonckers/domestic-ui/blob/main/docs/ARCHITECTURE.md#3-the-decision-ladder). When a page needs something no composition can say, that is a gap in domestic-ui. [Open an issue](https://github.com/odonckers/domestic-ui/issues/new) instead of adding CSS to the page. The vocabulary is part of the [public API](https://github.com/odonckers/domestic-ui/blob/main/docs/ARCHITECTURE.md#4-public-api-and-naming).
 
 ### An application page
 
@@ -430,7 +430,7 @@ Knobs, the only custom properties a `style` attribute should set besides semanti
 
 Page: https://odonckers.github.io/domestic-ui/index.html
 
-domestic-ui is a CSS design system built on native HTML, custom properties and cascade layers. Link one stylesheet and semantic HTML is styled in light and dark, with WCAG 2.2 AA as the baseline. Theme it by overriding semantic tokens. It packages existing web standards and patterns; nothing here is original.
+domestic-ui is a CSS design system built on native HTML, custom properties and cascade layers. Link one stylesheet and semantic HTML is styled in light and dark, with WCAG 2.2 AA as the baseline. Theme it by overriding semantic tokens. It packages existing web standards and patterns. Nothing here is original.
 
 ### Install and use
 
@@ -475,7 +475,7 @@ The sidebar follows Brad Frost's [Atomic Design](https://atomicdesign.bradfrost.
 Page: https://odonckers.github.io/domestic-ui/principles/index.html
 
 domestic-ui packages existing web standards and well-known patterns. Nothing here is
-original: the rules below come from the [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/),
+original. The rules below come from the [WHATWG HTML Living Standard](https://html.spec.whatwg.org/multipage/),
 the [W3C CSS specifications](https://www.w3.org/Style/CSS/specs.en.html),
 [WCAG 2.2](https://www.w3.org/TR/WCAG22/), the
 [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/) and
@@ -555,11 +555,11 @@ Every example must pass, and every token pair is tested against, these criteria:
 | Forced colors | Borders and outlines switch to system colors | [MDN `forced-colors`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) |
 
 - Never remove an outline without a visible replacement.
-- Forms: every control has a `<label>`; groups use `<fieldset>` and `<legend>`
+- Forms: every control has a `<label>`. Groups use `<fieldset>` and `<legend>`
   ([W3C forms tutorial](https://www.w3.org/WAI/tutorials/forms/)).
 - Tables: a `<caption>` and `th` with `scope` ([W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/)).
 - Images: meaningful `alt` text ([W3C images tutorial](https://www.w3.org/WAI/tutorials/images/)).
-- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`, or flip a band to the other scheme from the page around it with `data-surface="inverse"`. Use these, not hand-set color tokens, for a dark band on a light page: tokens derived from the text color (muted text, hairlines, links) follow the scheme, not a hand-set `--dui-color-text`.
+- Force a scheme on the page or any subtree with `data-color-scheme="light"` or `"dark"`, or flip a band to the other scheme from the page around it with `data-surface="inverse"`. Use these, not hand-set color tokens, for a dark band on a light page. Tokens derived from the text color (muted text, hairlines, links) follow the scheme, not a hand-set `--dui-color-text`.
 
 ## Cascade layers
 
@@ -631,7 +631,7 @@ Color primitives are [`oklch()`](https://developer.mozilla.org/en-US/docs/Web/CS
 
 On a Display P3 screen ([`@media (color-gamut: p3)`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/color-gamut)) the accent solids (indigo 9 and 10) and the status solids (step 9) take more chroma at the same lightness and hue: the sRGB chroma times how much further P3 reaches there, so they are as saturated relative to P3 as they are to sRGB, and stay inside it ([gamut mapping](https://www.w3.org/TR/css-color-4/#gamut-mapping)). Contrast pairs keep their ratios, and `npm test` checks them with P3 emulated. Text steps (11 and 12) and neutrals do not change. [Geist](https://vercel.com/geist/colors) also uses P3 where supported, for comparison.
 
-Red, green, amber and blue have steps 3, 9 and 11. [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) numbers a scale the same way; [Tailwind v4](https://tailwindcss.com/docs/colors) and [Geist](https://vercel.com/geist/colors) also ship OKLCH ramps. Those are other systems, for comparison.
+Red, green, amber and blue have steps 3, 9 and 11. [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) numbers a scale the same way. [Tailwind v4](https://tailwindcss.com/docs/colors) and [Geist](https://vercel.com/geist/colors) also ship OKLCH ramps. Those are other systems, for comparison.
 
 **Our choice:** the default is warm paper. Neutrals are ivory on the pale steps and brown ink on step 12 (hue 85 toward 45, chroma 0.035 at most), and step 2 (raised) is lighter than step 1 (the page), so cards and panels sit on the page like brighter paper. `--dui-color-primary` is neutral step 12, the ink (brown on a light page, ivory on a dark one), and `--dui-color-primary-contrast` is the paper on that fill. `--dui-color-primary-hover` is a [relative color](https://www.w3.org/TR/css-color-5/#relative-colors) of the primary ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Colors/Using_relative_colors)), so it keeps the primary's hue. Primary buttons and `type="submit"` read these three. The accent is clay, `oklch(57% 0.17 42)`, the same in both schemes: links (as the accent text), focus, checks, switches and selection. Titles (h1 to h3) use the transitional serif stack (`--dui-font-display`), and a dotted grid (`--dui-pattern-image`) sits on the page and an app shell's frame. The earlier achromatic look, closer to [shadcn/ui's neutral theme](https://ui.shadcn.com/docs/theming), is the opt-in `neutral` theme. `--dui-color-accent-indigo` keeps an indigo solid for themes such as calm.
 
@@ -671,15 +671,15 @@ the same trio ([how they redesigned the UI](https://linear.app/blog/how-we-redes
 [relative color](https://www.w3.org/TR/css-color-5/#relative-colors), and `--dui-tint-amount` and
 `--dui-border-tint-amount` scale, so tinted surfaces and borders stand out more.
 [`prefers-contrast: more`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-contrast)
-sets it to `1.5`, and so does `data-contrast="more"` on any element for its subtree; an empty `data-contrast`
+sets it to `1.5`, and so does `data-contrast="more"` on any element for its subtree. An empty `data-contrast`
 scopes your own value. Forced colors are handled separately. Our choice: below `1` only hairlines and tints
 soften and muted text never moves, and there is no "less" value, so text stays at 4.5:1
 ([1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)) and control boundaries at 3:1
-([1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)) at every setting; `npm test`
+([1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)) at every setting. `npm test`
 checks the pairs at 0.8, 1 and 1.5. A theme that sets `--dui-color-text-muted` or `--dui-color-border` itself
 (the soft theme does) takes those values as they are.
 Shape has one knob: `--dui-radius-scale` multiplies `--dui-radius-control` (8px) and
-`--dui-radius-surface` (12px); `0` gives square corners and `1.5` rounder ones, while pills stay round.
+`--dui-radius-surface` (12px). `0` gives square corners and `1.5` rounder ones, while pills stay round.
 Radix Themes has the same idea ([`--radius-factor`](https://www.radix-ui.com/themes/docs/theme/radius)), for comparison.
 
 Nested corners are concentric: an item inside a rounded container takes the container's radius less the
@@ -693,8 +693,8 @@ and Vercel's [Web Interface Guidelines](https://vercel.com/design/guidelines) as
 Our choice: nav rows in a sidebar, code blocks in cards and the floating panels keep their own radii, because
 their padding is as large as the outer radius or larger, so the concentric value would be square.
 Type has one opt-in: link `css/fonts/inter.css` and set `--dui-font-body: Inter, system-ui, sans-serif` to use the
-self-hosted Inter instead of the system stack (see "Opinions we hold"); nothing else changes.
-Check your theme's contrast in both schemes; `tests/tokens.spec.js` shows how.
+self-hosted Inter instead of the system stack (see "Opinions we hold"). Nothing else changes.
+Check your theme's contrast in both schemes. `tests/tokens.spec.js` shows how.
 
 ### Prebuilt themes
 
@@ -714,7 +714,7 @@ To write your own, copy one of these files: keep the `@layer` statement and the 
 set only semantic tokens, give each color a light and a dark value, and add your scope to
 `registerContrastTests` in `tests/tokens.spec.js`. **Our choice:** each file repeats the layer order and
 puts its overrides in the tokens layer, so it works linked before or after `css/domestic.css` and your
-unlayered CSS still wins. Themes never change type sizes; density changes spacing and targets only.
+unlayered CSS still wins. Themes never change type sizes. Density changes spacing and targets only.
 Radix Themes, shadcn/ui and Carbon ship themes the same way, as token sets, for comparison.
 
 A few semantic tokens are defined in terms of others (`--dui-color-accent-text`,
@@ -734,12 +734,12 @@ headings, controls), but not inherited text color, background or derived tokens.
 ### Semantic tokens (public API)
 
 Renaming or removing a semantic token is a **breaking change** (see [Versioning](https://odonckers.github.io/domestic-ui/contributing.md#versioning)). Primitives are internal and
-may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitives.css`.
+may change. Fluid `--dui-step-*` values are `clamp()` expressions. See `primitives.css`.
 
 | Token | Purpose | Default (primitive, light / dark) |
 | --- | --- | --- |
 | `--dui-color-surface` | Page and control background: ivory paper (neutral step 1) | light: `neutral-1` (`oklch(96.6% 0.012 85)`)<br>dark: `neutral-dark-1` (`oklch(18.5% 0.012 55)`) |
-| `--dui-color-surface-raised` | Brighter paper on the page: cards, panels, neutral buttons, table row hover (step 2) | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-2` (`oklch(21.5% 0.014 55)`) |
+| `--dui-color-surface-raised` | Brighter paper on the page: cards, panels, table row hover (step 2) | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-2` (`oklch(21.5% 0.014 55)`) |
 | `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(22% 0.015 55)`) |
 | `--dui-color-surface-hover` | Hover fill of quiet buttons, nav, menu and listbox rows (step 4) | light: `neutral-4` (`oklch(92.4% 0.016 80)`)<br>dark: `neutral-dark-4` (`oklch(27% 0.016 55)`) |
 | `--dui-color-surface-active` | Pressed fill of quiet buttons (step 5) | light: `neutral-5` (`oklch(89.8% 0.018 78)`)<br>dark: `neutral-dark-5` (`oklch(31% 0.018 55)`) |
@@ -902,7 +902,7 @@ except the two knobs, the eight density tokens (`--dui-size-control`, `--dui-siz
 
 ### Density
 
-`data-density="compact"` on any element tightens every component inside it; `data-density="comfortable"`
+`data-density="compact"` on any element tightens every component inside it. `data-density="comfortable"`
 is the default and restores it inside a compact area. Density changes space only: control heights
 (36px to 32px), row heights (32px to 28px), padding, gaps and table cells. Text size never changes, and every target stays at least
 24 by 24 CSS pixels ([2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
@@ -918,7 +918,7 @@ is the default and restores it inside a compact area. Density changes space only
   because both shrink text against the user's text size and scale targets below 24px.
 
 [`examples/patterns/density.html`](https://odonckers.github.io/domestic-ui/patterns/density.md) shows the same form, table and toolbar at
-both densities side by side; [`explainers/density.md`](https://odonckers.github.io/domestic-ui/explainers/density.md) has the full contract.
+both densities side by side. [`explainers/density.md`](https://odonckers.github.io/domestic-ui/explainers/density.md) has the full contract.
 
 ### Live example
 
@@ -1551,11 +1551,11 @@ buttons, links and the switch. Nothing waits on a transition to work.
   ([Media Queries 5](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion)) movement becomes `0`:
   the drawer fades in place, popovers fade without growing, the switch thumb jumps while its color
   still fades. This is what [2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
-  asks for: motion animation triggered by interaction can be disabled. **Our choice:** keep opacity
+  asks for. It says that motion animation triggered by interaction can be disabled. **Our choice:** keep opacity
   and color transitions under reduced motion, because a fade is not motion animation and it still
   shows where a change came from.
 - **`data-motion` on any element.** `data-motion="reduced"` behaves exactly like the media query for
-  everything inside; `data-motion="none"` sets `--dui-motion-enabled` to `0`, so every duration is `0s`
+  everything inside. `data-motion="none"` sets `--dui-motion-enabled` to `0`, so every duration is `0s`
   even where a `--dui-motion-scale` is set inside it. An empty `data-motion` is a scope
   for your own `--dui-motion-*` overrides: motion tokens are re-declared on it, as theme tokens are on
   `[data-theme]` ([CSS Variables](https://www.w3.org/TR/css-variables-1/#cycles)).
@@ -1787,10 +1787,10 @@ Each has a `-surface` twin (`--dui-elevation-2-surface`, `--dui-elevation-overla
   (`--dui-elevation-ring`) plus one or two layers with a negative spread, at 12% alpha or less in
   light: level 1 is `0 1px 2px -1px`; level 2 `0 2px 4px -2px` and `0 4px 12px -4px`; level 3
   `0 4px 8px -4px` and `0 12px 24px -8px`; level 4 `0 8px 16px -8px` and `0 24px 48px -12px`. The ring is
-  part of the role, so **an elevated component draws no border of its own**; it keeps a transparent
+  part of the role, so **an elevated component draws no border of its own**. It keeps a transparent
   border for forced colors (below). Radix Themes builds its shadows the same way
   ([shadows](https://www.radix-ui.com/themes/docs/theme/shadows)), for comparison.
-- **Light scheme: the shadow does the work.** Every level keeps `--dui-color-surface`; shadows grow
+- **Light scheme: the shadow does the work.** Every level keeps `--dui-color-surface`. Shadows grow
   with the level.
 - **Dark scheme: lighter surfaces.** Shadows barely show on a dark page, so each level mixes
   `--dui-elevation-surface-step` more of the text color into the surface with
@@ -1802,7 +1802,7 @@ Each has a `-surface` twin (`--dui-elevation-2-surface`, `--dui-elevation-overla
   Text, muted text, links, control borders and the focus ring meet
   [4.5:1](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and
   [3:1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) on every level, in light and
-  dark, in the default and forest themes; `tests/tokens.spec.js` checks it.
+  dark, in the default and forest themes. `tests/tokens.spec.js` checks it.
 - **Theme knobs.** `--dui-color-shadow` (shadow color), `--dui-elevation-strength` (0% to 100% of it) and
   `--dui-elevation-surface-step` (dark-scheme step per level). The levels are re-derived on every theme
   scope, like the other dependent tokens.
@@ -1978,14 +1978,14 @@ Each of these is a choice between valid options, not a standard.
   [`font-display: swap`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-display),
   an optical size axis that [`font-optical-sizing`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/font-optical-sizing)
   uses automatically, [SIL OFL 1.1](https://openfontlicense.org/)). Opt in by linking it and setting
-  `--dui-font-body: Inter, system-ui, sans-serif`; the docs site does.
+  `--dui-font-body: Inter, system-ui, sans-serif`. The docs site does.
 - **Our choice:** a productive and an expressive type scale (as [Carbon](https://carbondesignsystem.com/elements/typography/overview/)
   splits them, for comparison): steps up to `--dui-step-2` are fixed, and `--dui-step-3` to `-5` are fluid with
   [`clamp()`](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp) in `rem`, so display text grows with the viewport
   and everything respects the user's font size ([1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
 - **Our choice:** interface text (buttons, fields, nav, menus, tabs, badges, tooltips, table cells) is 14px
-  (`--dui-font-size-ui`), as in Primer, Fluent 2, Radix Themes and shadcn/ui, for comparison; prose stays 16px.
-  An app page title (`--dui-font-size-page-title`) is step 4, 38px at most, one step above h2; step 5 is for docs and marketing heroes.
+  (`--dui-font-size-ui`), as in Primer, Fluent 2, Radix Themes and shadcn/ui, for comparison. Prose stays 16px.
+  An app page title (`--dui-font-size-page-title`) is step 4, 38px at most, one step above h2. Step 5 is for docs and marketing heroes.
 - **Our choice:** text fields, selects and text areas use `--dui-font-size-field`: the UI size on a fine pointer and at
   least 16px under a coarse one ([`pointer`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/pointer),
   [`max()`](https://developer.mozilla.org/en-US/docs/Web/CSS/max)), because iOS Safari zooms the page into a focused
@@ -1996,7 +1996,7 @@ Each of these is a choice between valid options, not a standard.
 - **Our choice:** rhythm from the "lobotomized owl" selector (`* + *`) inside flow containers
   ([Heydon Pickering](https://alistapart.com/article/axiomatic-css-and-lobotomized-owls/)), wrapped in
   `:where()` so it has zero specificity.
-- **Our choice:** `type="submit"` buttons get the accent fill and other buttons stay neutral,
+- **Our choice:** `type="submit"` buttons get the primary fill and other buttons stay neutral,
   so the primary action is marked by its native type, with no class.
 - **Our choice:** checkboxes, radios and range keep native rendering tinted with
   [`accent-color`](https://developer.mozilla.org/en-US/docs/Web/CSS/accent-color), because
@@ -2008,10 +2008,10 @@ Each of these is a choice between valid options, not a standard.
 - **Our choice:** molecules follow the same rule (`data-card="link"`, `data-dialog="drawer end"`),
   or use the native element or ARIA role when that already says everything (`<search>`,
   `role="toolbar"`). The molecule choices are listed with their reasons in the
-  [molecules index](https://github.com/odonckers/domestic-ui/blob/main/css/components/molecules/README.md#our-choices); the main ones:
+  [molecules index](https://github.com/odonckers/domestic-ui/blob/main/css/components/molecules/README.md#our-choices). The main ones:
   - **Our choice:** tabs select on focus (automatic activation), as the
     [APG recommends](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/#deciding-when-to-make-selection-automatically-follow-focus)
-    when panels show at once; `activation="manual"` is available.
+    when panels show at once. `activation="manual"` is available.
   - **Our choice:** the drawer is a `<dialog>` variant, so the browser handles modality, focus and
     <kbd>Esc</kbd> ([explainer](https://odonckers.github.io/domestic-ui/explainers/drawer.md)).
   - **Our choice:** a clickable card links its heading and stretches that link over the card, so the
@@ -2027,21 +2027,21 @@ Each of these is a choice between valid options, not a standard.
 - **Our choice:** organisms (page header, filter bar, form sections, data table) follow the same one-attribute rule
   (`data-page-header`, `data-filter-bar`, `data-form-sections`, `data-table`) and take the rest of their layout from their
   children's native elements. Their choices are listed in the
-  [organisms index](https://github.com/odonckers/domestic-ui/blob/main/css/components/organisms/README.md#our-choices); the main ones:
+  [organisms index](https://github.com/odonckers/domestic-ui/blob/main/css/components/organisms/README.md#our-choices). The main ones:
   - **Our choice:** the filter bar is a `<form method="get">` in `<search>` with an Apply button and a
     `role="status"` result count present from page load, so filters live in the URL, work without
     JavaScript and are announced ([4.1.3 Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)).
   - **Our choice:** form sections are headed `<section>` elements with a `<header>` and one body of fields,
-    not fieldsets, because a `<legend>` cannot be placed in a grid column; related controls still go in a
+    not fieldsets, because a `<legend>` cannot be placed in a grid column. Related controls still go in a
     `<fieldset>` inside the body.
   - **Our choice:** the data table (`data-table` on a native `<table>`) has sortable headers that are plain
-    text in the markup; `<dui-table>` turns them into buttons and follows the
+    text in the markup. `<dui-table>` turns them into buttons and follows the
     [APG Sortable Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/) example
     (`aria-sort` on the sorted header only, a visually hidden caption hint, nothing else announced), so with
     JavaScript off there are no buttons that do nothing. A selected row shows a checked checkbox, a bar on its
-    leading edge and a tint, never color alone; the count is a `role="status"` element present from load.
+    leading edge and a tint, never color alone. The count is a `role="status"` element present from load.
   - **Our choice:** a sticky table header sticks to the nearest scroll container, so a sticky table goes in
-    `data-scroll="block inline"` (at most `--dui-size-pane` tall) or in none; numeric columns are marked per
+    `data-scroll="block inline"` (at most `--dui-size-pane` tall) or in none. Numeric columns are marked per
     cell with the same attribute (`data-table="number"`), because words on the table cannot target a column.
 - **Our choice:** layout primitives come from [Every Layout](https://every-layout.dev/)'s
   Stack, Cluster and Grid. Their custom properties are registered with
@@ -2051,7 +2051,7 @@ Each of these is a choice between valid options, not a standard.
 ### Links: visited state
 
 [`:visited`](https://developer.mozilla.org/en-US/docs/Web/CSS/:visited) tells a reader which
-destinations they have already seen. WCAG does not require it:
+destinations they have already seen. WCAG does not require it.
 [Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) says conveying a
 link's visited status "is not an author responsibility". The visited color still meets 4.5:1.
 
@@ -2069,16 +2069,16 @@ link's visited status "is not an author responsibility". The visited color still
 
 ### Icons
 
-- **Our choice:** [Lucide](https://lucide.dev) is the icon set, because its SVGs already use our 24px grid, 2px round
-  `currentColor` stroke and need no build. Credit: Lucide is under the [ISC licence](https://lucide.dev/license); the
+- **Our choice:** [Lucide](https://lucide.dev) is the icon set, because its SVGs already use our 24px grid and a round
+  `currentColor` stroke and need no build. We draw the stroke at `--dui-icon-stroke-width` (1.75 units), not Lucide's 2. Credit: Lucide is under the [ISC license](https://lucide.dev/license). The
   icons it took from [Feather](https://github.com/feathericons/feather) are under the
-  [MIT licence](https://github.com/feathericons/feather/blob/main/LICENSE). [Tabler](https://tabler.io/icons) and
+  [MIT license](https://github.com/feathericons/feather/blob/main/LICENSE). [Tabler](https://tabler.io/icons) and
   [Heroicons](https://heroicons.com) were the alternatives considered.
 - **Our choice:** icons are inline SVG, copied from the official set into the markup. The repository ships no icon
   files, sprite, font or package. The recipe: copy the icon from lucide.dev, replace its `class` with
   [`data-icon`](https://odonckers.github.io/domestic-ui/components/atoms/icon.md), add `aria-hidden="true" focusable="false"`, keep everything else
   (`viewBox`, `fill="none"`, `stroke="currentColor"`, `width` and `height`) as Lucide ships it, and note the icon's name
-  in a comment. `data-icon` sizes it to `--dui-size-icon` and keeps it from shrinking; the stroke follows the text color
+  in a comment. `data-icon` sizes it to `--dui-size-icon` and keeps it from shrinking. The stroke follows the text color
   through [`currentColor`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value#currentcolor), so it follows
   themes and [forced colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) with no extra CSS.
 
@@ -2091,7 +2091,7 @@ link's visited status "is not an author responsibility". The visited color still
   ([4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html),
   [APG: names and descriptions](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/)).
 - **Contrast.** An icon that is the only sign of a control or a state meets 3:1
-  ([1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)); a selected state
+  ([1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)). A selected state
   changes the drawing (filled or outlined), not only its color.
 - **Our choice:** icon plus a visible label is the default. Label only is always fine, and better when no icon comes to
   mind at once. If the label is visible, the accessible name contains it
@@ -2103,19 +2103,19 @@ link's visited status "is not an author responsibility". The visited color still
     inside it;
   - shows a visible tooltip with the same words on hover **and** keyboard focus, which <kbd>Esc</kbd> hides and the
     pointer can move onto ([1.4.13 Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)).
-    The tooltip is `<dui-tooltip>` with a `popover="hint"`: no browser can show a popover on hover and focus without
+    The tooltip is `<dui-tooltip>` with a `popover="hint"`. No browser can show a popover on hover and focus without
     script except Chromium, through [`interestfor`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#interestfor),
     which Firefox and Safari do not support yet;
   - is a square of `--dui-size-control` (36px comfortable, 32px compact, 44px under a coarse pointer), never smaller than 24 by 24 pixels
     ([2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
-- **Our choice:** no icon-only destructive actions. Delete, remove, empty and reset always show their word; a trash icon
+- **Our choice:** no icon-only destructive actions. Delete, remove, empty and reset always show their word. A trash icon
   may sit beside it. For that reason delete is not on the list above, even in a toolbar.
 - **Our choice:** navigation keeps visible text. Icons in nav links and app bar buttons are decoration.
 - **Our choice:** in right-to-left text, flip only icons whose meaning has a direction, with `data-icon="mirror"`
   (flipped under [`:dir(rtl)`](https://developer.mozilla.org/en-US/docs/Web/CSS/:dir), which follows the nearest `dir`
   attribute): arrows, chevrons, back and forward, undo and redo, indent and outdent, text alignment to the start or end.
   Never flip search, close, play, check, clocks or logos.
-- **Icon fonts are rejected.** A ligature or private-use glyph is text: user text spacing
+- **Icon fonts are rejected.** A ligature or private-use glyph is text. User text spacing
   ([1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)) can break the ligature into
   words, a font that fails to load shows letters or empty boxes, and screen readers may read the ligature name.
 
@@ -2151,7 +2151,7 @@ are shown in [`examples/layouts/`](https://odonckers.github.io/domestic-ui/index
 | `data-app-shell`, `data-app-shell="contained"` | The frame of an application: `<header>`, a primary sidebar (`<nav>`), `<main>`, an optional auxiliary `<aside>` and `<footer>` in named grid areas; `<dui-app-shell>` makes the sidebars collapsible and drawers when narrow |
 
 Each one is side by side when its wrapper is wide and stacked when it is narrow, from 320px up, and keeps
-source order (the reading and Tab order) in both. A settings page needs no API of its own: it is a
+source order (the reading and Tab order) in both. A settings page needs no API of its own. It is a
 `data-list-detail` of in-page links beside `data-form-sections` with a `data-action-bar`
 ([example](https://odonckers.github.io/domestic-ui/patterns/list-detail.md)).
 
@@ -2167,26 +2167,26 @@ source order (the reading and Tab order) in both. A settings page needs no API o
   ([2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html),
   technique [C43](https://www.w3.org/WAI/WCAG22/Techniques/css/C43)).
 - **Our choice:** the app shell is the landmarks HTML already has, in source order, placed with
-  `grid-template-areas`; parts are recognized by element and position, so none needs an attribute
+  `grid-template-areas`. Parts are recognized by element and position, so none needs an attribute
   ([APG Landmark Regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/),
   [explainer](https://odonckers.github.io/domestic-ui/explainers/app-shell.md)). Without JavaScript both sidebars are always shown (stacked when narrow)
   and the toggles stay `hidden`, so no button does nothing.
 - **Our choice:** one copy of each sidebar. Beside main it is a plain landmark that its toggle hides with
-  `hidden`; on a narrow shell `<dui-app-shell>` moves the same element into a modal drawer `<dialog>` while the
+  `hidden`. On a narrow shell `<dui-app-shell>` moves the same element into a modal drawer `<dialog>` while the
   drawer is open, so screen readers hear "dialog" only while it is one and the navigation is never duplicated.
 - **Our choice:** the shell switches on its own width (container queries at 48rem for the primary sidebar
   and 64rem for the auxiliary one, and a `ResizeObserver` in the element), and `<main>` and each sidebar are
   named size containers, so a contained shell works anywhere and the layouts inside main follow main's width.
 - **Our choice:** the sidebar navigation is the nav molecule (`data-nav="vertical"`) with optional decorative
-  icons, not a tree view: an [APG Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) is for
-  hierarchies users navigate as data (file trees) with roving focus and arrow keys; site navigation is links,
+  icons, not a tree view. An [APG Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) is for
+  hierarchies users navigate as data (file trees) with roving focus and arrow keys. Site navigation is links,
   so disclosure groups and links ([APG Disclosure Navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/))
   are the right semantics.
 - **Our choice:** the selected item of a list-detail is marked like a selected table row: a
   `--dui-border-width-emphasis` bar on its leading edge, a tint and bold text, with the bar drawn in
   `Highlight` in forced colors mode ([1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html),
   [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
-- **Our choice:** splits have a fixed ratio and no draggable divider; a resizable one would follow the
+- **Our choice:** splits have a fixed ratio and no draggable divider. A resizable one would follow the
   [APG Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern
   ([explainer](https://odonckers.github.io/domestic-ui/explainers/split-view.md)).
 
@@ -2208,9 +2208,9 @@ and a named `<section>` is a [region landmark](https://www.w3.org/TR/html-aam-1.
 screen reader users hear what that focus stop is. **Our choice:** `<section>` rather than
 `<div role="region">`, because the native element already has the role. Data tables
 may scroll sideways under [1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html);
-the page itself must not. Never set `display: block` on the `<table>` instead: it can drop table
+the page itself must not. Never set `display: block` on the `<table>` instead. It can drop table
 semantics in some browsers ([Adrian Roselli](https://adrianroselli.com/2018/02/tables-css-display-properties-and-aria.html)).
-A `<pre>` already scrolls (`overflow-x: auto`); authors MUST give every `<pre>` (and any
+A `<pre>` already scrolls (`overflow-x: auto`). Authors MUST give every `<pre>` (and any
 `data-scroll="inline"` container) `tabindex="0"` so it can be scrolled from the keyboard.
 
 ## Web components
@@ -2224,7 +2224,7 @@ custom element each: `<dui-tabs>`, `<dui-menu>`, `<dui-combobox>`, `<dui-toolbar
 (collapsing sidebars and turning them into modal drawers on a narrow shell, which a button cannot do by itself). HTML does have `<datalist>`, but its popup cannot be styled and differs between engines,
 so `<dui-combobox>` upgrades it to a listbox the page owns.
 
-- **Light DOM.** No shadow root: the molecule CSS and your CSS style the markup directly.
+- **Light DOM.** No shadow root. The molecule CSS and your CSS style the markup directly.
 - **Progressive enhancement.** The markup works before the script runs and with JavaScript off:
   tabs are a `<nav>` of in-page links and headed sections, toolbar buttons are Tab stops, a menu's
   popover still opens, a tooltip is still the button's description, a data table keeps the server's order
@@ -2243,8 +2243,8 @@ A pattern with no native element and no APG pattern is written up like a platfor
 [`explainers/`](https://odonckers.github.io/domestic-ui/explainers/index.md): problem, use cases, goals and non-goals, markup and API,
 keyboard, accessibility mappings, alternatives, prior art and open questions, with normative
 text in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) keywords. The card, pagination, drawer
-and toast molecules have one, and so do density, the combobox, the split view, the app shell and
-its auxiliary sidebar, which record the choices their
+and toast molecules have one, and so do density, the combobox, the split view, the app shell,
+its auxiliary sidebar, the search dialog and code highlighting, which record the choices their
 standards leave open. Names follow HTML and ARIA conventions, so a pattern could map onto
 a future native element or attribute.
 
@@ -2263,19 +2263,22 @@ Page: https://odonckers.github.io/domestic-ui/principles/tooling.html
 | `test:a11y` | [Playwright](https://playwright.dev/) + [axe-core](https://github.com/dequelabs/axe-core) | Every `examples/**/*.html` (atoms and molecules included) in light and dark, in Chromium, Firefox and WebKit, with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, including open dialogs and drawers, open popovers and menus, shown tooltips and toasts, every tab selected and every details expanded; no horizontal page overflow and no axe violations at 320×640 and 375×812; no external requests; token contrast pairs (atoms and molecules included) in the default and forest themes; rendered focus-ring and indicator contrast; atom and molecule states through accessibility APIs; molecule keyboard behavior against the APG; no-JavaScript fallbacks; fallbacks for engine-specific features; scoped theming of atoms and molecules; layouts and organisms side by side when wide and stacked when narrow, the sticky action bar never covering the focused field, data table sorting, selection, sticky header and loading state (with and without JavaScript), and 24px targets in compact density; the app shell's landmarks and grid areas, collapse when wide, modal drawers with focus return when narrow, one copy of each sidebar, no-JavaScript fallbacks and axe with the drawers open |
 
 Preview locally with `npm run serve` (a zero-dependency static server) and open
-<http://127.0.0.1:4173/examples/base.html>. To run tests from two checkouts at once, give each its own port, e.g. `PORT=4273 npm test`.
+<http://127.0.0.1:4173/examples/base.html>. To run tests from two checkouts at once, give each its own port, for example `PORT=4273 npm test`.
 
 Rule relaxations, each with its reason:
 
 - **Stylelint `custom-property-pattern`** is replaced, not disabled. The standard kebab-case
   pattern rejects `--dui-step--1` (the double hyphen marks a negative step, a common naming for
   type scales below zero). The replacement still requires kebab-case and only allows names
-  starting with `--dui-` or the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`).
+  starting with `--dui-`, the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`),
+  or a private `--_*` property. **Our choice:** a private property names a value computed inside
+  one component (a tone, a direction sign, the app bar height) so it is written once. The token
+  check fails when one is read in a second file or set in markup.
 - **Engine-specific test**: the field test also reads the `invalid` state from the accessibility
-  tree through the Chrome DevTools Protocol, which only Chromium offers; Firefox and WebKit run the
+  tree through the Chrome DevTools Protocol, which only Chromium offers. Firefox and WebKit run the
   rest of that test (attribute and accessible description). The molecule tests do the same for the
   expanded state of `<summary>` and of a `popovertarget` button, which browsers expose natively but
-  Playwright's role engine does not compute; the other engines check the `open` attribute and the
+  Playwright's role engine does not compute. The other engines check the `open` attribute and the
   popover's visibility instead. No browser is skipped.
 - **Feature fallbacks**: where every engine in the test run supports a feature (anchor positioning,
   `@starting-style`, `closedby`, `popover="hint"`), the molecule tests also exercise the fallback path
@@ -2301,7 +2304,7 @@ No web standard covers this. The method is prior art, not a spec: Karri Saarinen
 [Apple Human Interface Guidelines: Layout](https://developer.apple.com/design/human-interface-guidelines/layout),
 as packaged by the [gridlines](https://github.com/pritamux/gridlines) skill. Standards win any conflict:
 [2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), focus outlines
-and forced-colors borders are never reduced to close a gap; the gap is left and written down.
+and forced-colors borders are never reduced to close a gap. The gap is left and written down.
 
 - **Box line and text line.** Boxed rows and controls (nav links, menu items, list rows, tabs, table rows, buttons)
   put their box on the container's content edge and their label one control padding in. **Our choice:** the box never
@@ -2310,7 +2313,7 @@ and forced-colors borders are never reduced to close a gap; the gap is left and 
 - **Icons on one column, labels on one line.** In a list, every row's icon starts on the same column and every
   label on the same line, whatever sits before them (an indicator bar, a disclosure marker).
 - **Bars centre on one line.** Items in a toolbar, app bar, dialog header or page header title row are centred on one
-  horizontal line (`align-items: center`); the first item starts on the box line, the last ends on the trailing line.
+  horizontal line (`align-items: center`). The first item starts on the box line, the last ends on the trailing line.
 - Lines use `--dui-space-*` and the other semantic tokens with logical properties (`padding-inline-start`), never px.
   A line that needs a value off the scale means the container's padding is wrong.
 
@@ -2337,7 +2340,7 @@ most rows already used. [`CONTRIBUTING.md`](https://odonckers.github.io/domestic
 Page: https://odonckers.github.io/domestic-ui/principles/design-principles.html
 
 Sections 1 to 13 cover engineering choices. This one names the design principles behind the look and the behavior,
-and where each is applied. The principles are borrowed and linked; only the "how we apply it" lines are ours.
+and where each is applied. The principles are borrowed and linked. Only the "how we apply it" lines are ours.
 
 ### Composition
 
@@ -2354,7 +2357,7 @@ and where each is applied. The principles are borrowed and linked; only the "how
 - **Repetition and consistency.** One element, one look, everywhere: a `<button>` is styled once in
   [button](https://odonckers.github.io/domestic-ui/components/atoms/button.md) and reused, and the same control keeps the same name across pages
   ([WCAG 3.2.4](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html)).
-- **Balance.** Surfaces are quiet and neutral so content and the one primary action carry the weight; elevation
+- **Balance.** Surfaces are quiet and neutral so content and the one primary action carry the weight. Elevation
   separates layers rather than decorating them. See [§ 7 Elevation](https://odonckers.github.io/domestic-ui/principles/elevation.md).
 
 ### Dieter Rams' principles for good design
@@ -2362,12 +2365,12 @@ and where each is applied. The principles are borrowed and linked; only the "how
 Named from [Vitsœ's page on Dieter Rams' ten principles](https://www.vitsoe.com/us/about/good-design). How
 domestic-ui applies nine of them:
 
-- **Useful:** every component exists because a real view needs it; nothing ships as a showcase.
+- **Useful:** every component exists because a real view needs it. Nothing ships as a showcase.
 - **Aesthetic:** the default theme looks finished with zero CSS written by the consumer ([§ 5](https://odonckers.github.io/domestic-ui/principles/theming.md)).
-- **Understandable:** the markup is the API; a native element looks and behaves like itself
+- **Understandable:** the markup is the API. A native element looks and behaves like itself
   ([§ 1](https://odonckers.github.io/domestic-ui/principles/native-element-first.md)).
 - **Unobtrusive:** paper surfaces, brown ink and one accent leave room for the product's own content.
-- **Honest:** a control never looks like something it is not; links stay underlined, buttons look pressable
+- **Honest:** a control never looks like something it is not. Links stay underlined, buttons look pressable
   ([§ 8](https://odonckers.github.io/domestic-ui/principles/opinions-we-hold.md)).
 - **Long-lasting:** we build on web standards, so the system ages with the platform rather than a framework.
 - **Thorough down to the last detail:** focus, forced colors, reduced motion, right-to-left and 320px widths are
@@ -2376,7 +2379,7 @@ domestic-ui applies nine of them:
   runtime dependencies, so a page costs few bytes and no extra requests.
 - **As little design as possible:** a few semantic tokens and no per-component knobs.
 
-We leave out **Innovative**: domestic-ui packages the platform and claims no originality.
+We leave out **Innovative**, because domestic-ui packages the platform and claims no originality.
 
 ### Laws of UX
 
@@ -2398,15 +2401,15 @@ From [Laws of UX](https://lawsofux.com/):
 
 ### Rules of thumb
 
-- **Reduce cognitive load.** Show one task at a time; progressive disclosure with `<details>` and dialogs keeps
+- **Reduce cognitive load.** Show one task at a time. Progressive disclosure with `<details>` and dialogs keeps
   secondary options out of the way ([disclosure](https://odonckers.github.io/domestic-ui/patterns/disclosure.md)).
-- **One primary action per view.** `type="submit"` gets the primary fill; a second primary on the same view is a smell.
-- **Intentional spacing.** Every gap comes from `--dui-space-*`; a value off the scale means the layout is wrong
+- **One primary action per view.** `type="submit"` gets the primary fill. A second primary on the same view points to a problem.
+- **Intentional spacing.** Every gap comes from `--dui-space-*`. A value off the scale means the layout is wrong
   ([§ 13](https://odonckers.github.io/domestic-ui/principles/edges-and-alignment.md)).
 - **Compose before you create.** Most of what a design system calls a component is native elements put together
   well. Before adding a component class or a web component, try a canonical example: a snippet in `examples/` that
   combines existing elements (a card of a heading, text and actions; a settings form of fieldsets) and looks finished
-  as written. Add a new component only when composition can't express it; the
+  as written. Add a new component only when composition can't express it. The
   [decision ladder](https://github.com/odonckers/domestic-ui/blob/main/docs/ARCHITECTURE.md#3-the-decision-ladder) says what comes next.
 - **Familiarity over novelty.** Use the pattern people already know, the native element or the
   [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/), before inventing one.
@@ -3396,7 +3399,7 @@ _Diagram: Visually hidden text names an icon-only button, such as the close butt
 
 ### Accessibility
 
-- Screen readers read the content; it stays off screen until it is focused.
+- Screen readers read the content. It stays off screen until it is focused.
 
 ### Specifications
 
@@ -4293,7 +4296,7 @@ Background and border colors fade over `--dui-motion-duration-fast` with `--dui-
 
 ### Accessibility
 
-- `aria-disabled="true"` stays focusable, so a description can say why; your script must ignore activation ([APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols)).
+- `aria-disabled="true"` stays focusable, so a description can say why. Your script must ignore activation ([APG](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols)).
 - With `aria-busy="true"`, also change the label ("Saving…") and announce the result in a `role="status"` region.
 
 ### Specifications
@@ -4701,7 +4704,7 @@ _Diagram: Badges label the status of each row in a table's Status column, such a
 
 ### Accessibility
 
-- The words carry the meaning, not the tone ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)); add "Status:" with `.visually-hidden` if only position gives context.
+- The words carry the meaning, not the tone ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). Add "Status:" with `.visually-hidden` if only position gives context.
 - Text on each tone has 4.5:1 contrast ([WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)), checked by `npm test`.
 
 ### Specifications
@@ -5304,7 +5307,7 @@ Wrap the heading and a one-line description in a `<header>` to set them close to
 
 - Every card has a heading. Use `<article>` when it stands on its own.
 - Images need `alt`, or `alt=""` when decorative.
-- `data-card="link"` stretches the heading's link over the card, so the link name is the heading ([Inclusive Components](https://inclusive-components.design/cards/)). Footer actions stay focusable; card text cannot be selected with the mouse.
+- `data-card="link"` stretches the heading's link over the card, so the link name is the heading ([Inclusive Components](https://inclusive-components.design/cards/)). Footer actions stay focusable. Card text cannot be selected with the mouse.
 
 ### Specifications
 
@@ -5425,7 +5428,7 @@ Children: an optional `<header>` (heading and close button) and `<footer>` (acti
 
 #### Motion
 
-Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. Browsers without these features simply open and close with no transition (the declaration without allow-discrete comes first, so an engine that rejects the keyword keeps it).
+Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. transition-behavior and `@starting-style` are Baseline in every supported engine, so there is no fallback declaration.
 
 #### Elevation
 
@@ -5443,7 +5446,7 @@ Dialogs and drawers use `--dui-elevation-dialog` and its surface (the highest le
 
 - `showModal()` or `command="show-modal"` makes the page inert, moves focus in and returns it on close.
 - Name each dialog with `aria-labelledby`. Put `autofocus` on the least destructive action.
-- <kbd>Esc</kbd> and the close buttons always work ([WCAG 2.1.2](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)); [`closedby="any"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#closedby) adds light dismiss.
+- <kbd>Esc</kbd> and the close buttons always work ([WCAG 2.1.2](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)). [`closedby="any"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog#closedby) adds light dismiss.
 
 ### Specifications
 
@@ -5553,8 +5556,8 @@ _Diagram: Disclosures are summary rows in the content area, such as an accordion
 
 ### Accessibility
 
-- `<summary>` is a button with `aria-expanded` ([HTML-AAM](https://www.w3.org/TR/html-aam-1.0/#el-summary)); no ARIA to write.
-- Unlike the [APG Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), headers are not headings and have no arrow keys; both are optional there.
+- `<summary>` is a button with `aria-expanded` ([HTML-AAM](https://www.w3.org/TR/html-aam-1.0/#el-summary)), so there is no ARIA to write.
+- Unlike the [APG Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/), headers are not headings and have no arrow keys. Both are optional there.
 - Avoid exclusive groups ([`name`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details#name)) when people compare sections.
 
 ### Specifications
@@ -5844,7 +5847,7 @@ Panels use `--dui-elevation-popover` and `--dui-elevation-popover-surface`; tool
 
 ### Accessibility
 
-- A popover does not trap focus; decisions belong in a modal `<dialog>`. For actions, use the [menu button](https://odonckers.github.io/domestic-ui/patterns/menu-button.md).
+- A popover does not trap focus. Decisions belong in a modal `<dialog>`. For actions, use the [menu button](https://odonckers.github.io/domestic-ui/patterns/menu-button.md).
 - A tooltip supplements the trigger's name, shows on focus and hover, and closes on <kbd>Esc</kbd> ([WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html); [APG Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/) is a draft).
 
 ### Specifications
@@ -5924,8 +5927,8 @@ _Diagram: Site search sits in the app bar as a search input with a Search button
 
 ### Accessibility
 
-- `<search>` is a landmark; label it only when there are several.
-- The input needs a `<label>`, visually hidden if space is short; a placeholder is not a label ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)).
+- `<search>` is a landmark. Label it only when there are several.
+- The input needs a `<label>`, visually hidden if space is short. A placeholder is not a label ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)).
 
 ### Specifications
 
@@ -6001,9 +6004,9 @@ _Diagram: A search dialog opens from the Search button in the app bar, over the 
 ### Accessibility
 
 - The browser does the modal work: `showModal()` or `command="show-modal"` makes the page inert, moves focus to the field (`autofocus`) and returns it to the opener or wherever it was on close ([APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)).
-- The dialog is named by its heading; the field has a visible label ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)).
+- The dialog is named by its heading. The field has a visible label ([WCAG 3.3.2](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)).
 - Results are combobox options: focus stays in the field, arrow keys move the active result, and the count is announced after typing pauses ([WCAG 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)).
-- The shortcut needs a modifier, so it never fires while typing ([WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)); `aria-keyshortcuts` on the opener exposes it.
+- The shortcut needs a modifier, so it never fires while typing ([WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)). `aria-keyshortcuts` on the opener exposes it.
 - A result on the same page moves focus to its heading ([WCAG 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
 - The opener stays hidden until the script that fills the results runs, so nothing broken shows without JavaScript.
 - Why it is built this way, and the choices that are ours: the [search dialog explainer](https://odonckers.github.io/domestic-ui/explainers/search-dialog.md).
@@ -6119,10 +6122,10 @@ Horizontal dropdowns use `--dui-elevation-popover` and its surface, like a popov
 
 ### Accessibility
 
-- Native `<details>` in place of the [APG disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/); not an ARIA menu.
+- Native `<details>` in place of the [APG disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), not an ARIA menu.
 - [`aria-current="page"`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current) is shown with a bar, a tint and bold text ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
 - Give each `<nav>` a distinct `aria-label` when there are several.
-- Groups do not close on <kbd>Esc</kbd>; <kbd>Enter</kbd> on the summary does.
+- Groups do not close on <kbd>Esc</kbd>. <kbd>Enter</kbd> on the summary does.
 
 ### Specifications
 
@@ -6265,7 +6268,7 @@ _Diagram: Tabs are a row of labels under a heading in the content area, with the
 
 - The selected tab has a bar and full-strength text, not color alone ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
 - Without JavaScript, every section shows and the links work as a table of contents.
-- **Our choice:** automatic activation, as the [APG recommends](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/#deciding-when-to-make-selection-automatically-follow-focus) for fast panels; `activation="manual"` otherwise.
+- **Our choice:** automatic activation, as the [APG recommends](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/#deciding-when-to-make-selection-automatically-follow-focus) for fast panels. `activation="manual"` otherwise.
 
 ### Specifications
 
@@ -8414,7 +8417,7 @@ Page: https://odonckers.github.io/domestic-ui/explainers/index.html
 An explainer describes a pattern that has **no native HTML element and no
 [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/)**, written the way a platform feature
 would be proposed. The format follows the [W3C TAG explainer guidance](https://tag.w3.org/explainers/)
-and the explainers published by [Open UI](https://open-ui.org/). Nothing here is a standard; each
+and the explainers published by [Open UI](https://open-ui.org/). Nothing here is a standard. Each
 file says which parts are **Our choice** and why.
 
 ### When an explainer is required
@@ -8445,7 +8448,7 @@ Every explainer has these sections, in this order:
 6. **Keyboard interaction**.
 7. **Accessibility mappings**: roles, states, and what assistive technology users should hear.
 8. **Alternatives considered**, each with why it was rejected.
-9. **Prior art**, with links. We cite; we do not copy.
+9. **Prior art**, with links. We cite. We do not copy.
 10. **Mapping to a future standard**: the nearest standards effort (an Open UI component, a WHATWG or CSSWG
     issue) or "none known", how our markup would map onto it, and what a page would rename if it shipped.
     Where an effort exists, our names follow it.
@@ -8515,10 +8518,10 @@ into drawers on a phone. Common implementations:
   ([2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
 - One copy of each sidebar in the DOM, in every mode.
 - Everything visible and usable with JavaScript off: no dead buttons, the current page marked.
-- Wide: each sidebar collapses and expands with a disclosure button; main takes the space.
+- Wide: each sidebar collapses and expands with a disclosure button. Main takes the space.
 - Narrow: each sidebar opens as a modal drawer with everything a modal dialog does.
 - The mode follows the shell's own width, so a contained shell works anywhere.
-- Layouts and organisms inside main respond to the width main actually has.
+- Layouts and organisms inside main respond to the width main has.
 - No horizontal scrolling at 320px ([1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html));
   motion from the tokens, off under reduced motion
   ([2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)).
@@ -8527,9 +8530,9 @@ into drawers on a phone. Common implementations:
 
 - Resizable sidebars (see [Open questions](#open-questions)).
 - A sidebar shrunk to a rail of icons. A rail needs tooltips or visible names for every icon and a second
-  layout of the same links; collapsing to hidden is simpler and fully accessible.
+  layout of the same links. Collapsing to hidden is simpler and fully accessible.
 - Persisting the collapsed state across visits (an event makes it possible; storage is the page's job).
-- Routing: links in the navigation load pages; a single-page app may intercept them.
+- Routing: links in the navigation load pages. A single-page app may intercept them.
 
 ### Proposed markup and API
 
@@ -8545,15 +8548,15 @@ into drawers on a phone. Common implementations:
   `<aside aria-label>` holding the primary `<nav>` when it also holds things that are not links (a
   workspace switcher). It MUST NOT be a `<div>`: it would not be a landmark.
 - Every `<nav>` and `<aside>` MUST have an accessible name that does not repeat its role ("Main",
-  "Order details"); two landmarks of the same kind MUST have different names.
+  "Order details"). Two landmarks of the same kind MUST have different names.
 - A sidebar with a toggle MUST have an `id`. Its toggle is a `<button type="button" aria-controls="id"
   aria-expanded="true" hidden>`; it MUST carry `hidden` in the markup, so it never shows without the
   script. `aria-expanded="false"` in the markup starts the sidebar collapsed when it sits beside main (an
   aux sidebar on a busy screen). At least one toggle MUST be outside the sidebar.
-- `data-app-shell="contained"` makes the shell `--dui-size-pane` tall with its own scroll area; set
+- `data-app-shell="contained"` makes the shell `--dui-size-pane` tall with its own scroll area. Set
   `--dui-size-pane` on it to size it.
 - Tokens: `--dui-size-sidebar` (16rem) and `--dui-size-sidebar-aux` (20rem) are the sidebar widths beside
-  main; `--dui-size-pane` bounds a sidebar's height beside main.
+  main. `--dui-size-pane` bounds a sidebar's height beside main.
 
 ```html
 <a class="visually-hidden" href="#main">Skip to main content</a>
@@ -8586,7 +8589,7 @@ property), and the same two numbers are in the script.
   Close button, opened with [`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal).
   When it closes, the sidebar is moved back to where it was.
 - `<main>` and each sidebar are named size containers (`dui-app-shell-main`, `dui-app-shell-start`,
-  `dui-app-shell-end`); every layout and organism in domestic-ui switches on its own box, so they adapt to
+  `dui-app-shell-end`). Every layout and organism in domestic-ui switches on its own box, so they adapt to
   main's width. A page MAY write its own `@container dui-app-shell-main` rules.
 - Methods `show(edge)`, `hide(edge)`, `toggle(edge)` and `isDrawer(edge)` (`"start"` or `"end"`) let a page
   open the details when a record is chosen. A `dui-app-shell-toggle` event reports every change.
@@ -8601,9 +8604,9 @@ viewport, so a contained shell behaves like a full-window one.
 
 - Tab / Shift+Tab: the skip link, the app bar, the primary sidebar, main, the auxiliary sidebar, the
   footer, in source order. A collapsed sidebar is `hidden`, so it is skipped.
-- Enter / Space on a toggle (native button): collapses or expands its sidebar; on a narrow shell, opens it
+- Enter / Space on a toggle (native button): collapses or expands its sidebar. On a narrow shell, opens it
   as a drawer and moves focus to the drawer's first focusable element (its Close button).
-- Esc in a drawer: closes it; focus returns to the element that opened it (the toggle, or a link that
+- Esc in a drawer: closes it. Focus returns to the element that opened it (the toggle, or a link that
   called `show()`), and the toggle's `aria-expanded` becomes `false`.
 - A click on the backdrop closes a drawer (`closedby="any"`, with a script fallback where it is not supported).
 - Enter / Space on a group summary in the navigation: opens or closes the group (native `<details>`).
@@ -8623,8 +8626,8 @@ viewport, so a contained shell behaves like a full-window one.
 
 What a screen reader user hears, for example: on a wide screen, "Menu, button, expanded", and in the
 landmarks list "banner, Main navigation, main, Order details complementary, content information". On a
-phone, "Menu, button, collapsed"; after Enter, "Menu, dialog, Close, button", then the "Main" navigation
-inside it; after Esc, focus is back on "Menu, button, collapsed".
+phone, "Menu, button, collapsed". After Enter, "Menu, dialog, Close, button", then the "Main" navigation
+inside it. After Esc, focus is back on "Menu, button, collapsed".
 
 ### Alternatives considered
 
@@ -8639,7 +8642,7 @@ inside it; after Esc, focus is back on "Menu, button, collapsed".
 - **(c) A [`popover`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover) instead
   of a dialog for the narrow mode.** A popover can be the sidebar itself (no move) and light-dismisses, but
   it is not modal: the page behind stays in the Tab order and the accessibility tree, which a full-height
-  navigation drawer covering the page should not allow. Rejected for the drawer; it remains a candidate for
+  navigation drawer covering the page should not allow. Rejected for the drawer. It remains a candidate for
   a non-modal side panel (see the drawer explainer).
 - **[`<details>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details) for
   collapse.** Works without script, but the summary must sit inside the sidebar, so the toggle cannot live
@@ -8668,7 +8671,7 @@ inside it; after Esc, focus is back on "Menu, button, collapsed".
   Primer [PageLayout](https://primer.style/components/page-layout),
   Atlassian [Page layout](https://atlassian.design/components/page-layout),
   GOV.UK [Service navigation](https://design-system.service.gov.uk/components/service-navigation/).
-- [Open UI](https://open-ui.org/) has no app shell or sidebar proposal; this explainer is written so the
+- [Open UI](https://open-ui.org/) has no app shell or sidebar proposal. This explainer is written so the
   parts could map onto native landmarks unchanged.
 
 ### Mapping to a future standard
@@ -8687,12 +8690,12 @@ once a command can toggle `hidden`.
   [APG Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern (a focusable
   `role="separator"` with `aria-valuenow` and arrow keys), as noted for the [split view](https://odonckers.github.io/domestic-ui/explainers/split-view.md). Not
   built until a real use needs it.
-- **Persisting the collapsed state.** The `dui-app-shell-toggle` event carries `expanded`; a page MAY store
+- **Persisting the collapsed state.** The `dui-app-shell-toggle` event carries `expanded`. A page MAY store
   it (a cookie the server reads, so the markup can start with `aria-expanded="false"`, avoids a flash;
   [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) works too).
   Should the element do this itself?
 - **A flash on narrow screens.** With JavaScript on, the stacked sidebars show until the module runs. A
-  server that knows the client is narrow can render the sidebars `hidden` and the toggles visible; should
+  server that knows the client is narrow can render the sidebars `hidden` and the toggles visible. Should
   the element offer a hook for that?
 - **Rails.** Is there a version of an icon rail that keeps names visible and needs no duplicate links?
 
@@ -8748,15 +8751,15 @@ or rebuild the panel as a modal on phones with a second copy of its content.
   (`aria-label` or `aria-labelledby`) that stays the same when its content changes ("Order details", not
   "Order 1042").
 - Its toggle is a `<button type="button" aria-controls="id" aria-expanded="true" hidden>` in the app bar
-  (see the [app shell explainer](https://odonckers.github.io/domestic-ui/explainers/app-shell.md)); `aria-expanded="false"` in the markup starts it collapsed.
+  (see the [app shell explainer](https://odonckers.github.io/domestic-ui/explainers/app-shell.md)). `aria-expanded="false"` in the markup starts it collapsed.
 - It sits beside main from 64rem of the shell's width (`--dui-size-sidebar-aux` wide, 20rem by default).
   Between 48rem and 64rem it is stacked under main without JavaScript and a drawer at the end with it, so
-  on mid widths it starts collapsed; below 48rem it is a drawer at the end. **Our choice:** 64rem, because
+  on mid widths it starts collapsed. Below 48rem it is a drawer at the end. **Our choice:** 64rem, because
   below that main would be narrower than a data table needs once both sidebars take their space.
 - When a page changes its content (a row selected), it SHOULD say so in a polite
   [`role="status"`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role)
   element inside it, present from load, and it SHOULD NOT move focus. When the user explicitly asks to see a
-  record (activates its link) and the aside is a drawer, the page MAY call `shell.show("end")`; focus moves
+  record (activates its link) and the aside is a drawer, the page MAY call `shell.show("end")`. Focus moves
   into the drawer and returns to the link on Esc.
 - Without JavaScript every record link SHOULD load a URL that renders the aside for that record (`?order=1042`).
 
@@ -8774,7 +8777,7 @@ change under the user, while heading navigation finds the record.
 ### Keyboard interaction
 
 - Tab: reaches the aside after main (source order), when it is shown.
-- Enter / Space on its toggle: collapses or expands it; when narrow, opens it as a drawer at the end.
+- Enter / Space on its toggle: collapses or expands it. When narrow, opens it as a drawer at the end.
 - Esc in the drawer: closes it and returns focus to the element that opened it.
 
 ### Accessibility mappings
@@ -8794,7 +8797,7 @@ without losing their place in the table.
 - **A popover at the inline end.** Non-modal and light-dismissed, so it covers the table while the table is
   still in the Tab order behind it. Rejected.
 - **The details inside main, under the table** (a list-detail). Good when the details are the point of the
-  screen; use [`data-list-detail`](https://odonckers.github.io/domestic-ui/patterns/list-detail.md) then. The aside is for context that the
+  screen. Use [`data-list-detail`](https://odonckers.github.io/domestic-ui/patterns/list-detail.md) then. The aside is for context that the
   user may hide.
 - **A second copy of the details for phones.** Rejected for the same reason as a duplicated navigation: one
   copy, moved into the drawer while it is open.
@@ -8810,7 +8813,7 @@ without losing their place in the table.
 
 ### Mapping to a future standard
 
-None known. The sidebar is an `<aside>` landmark placed after `<main>`, so the semantics are already native; only the
+None known. The sidebar is an `<aside>` landmark placed after `<main>`, so the semantics are already native. Only the
 placement and the narrow-screen drawer are ours, and they follow the [app shell](https://odonckers.github.io/domestic-ui/explainers/app-shell.md#mapping-to-a-future-standard).
 
 ### Open questions
@@ -8897,7 +8900,7 @@ names the destination (WCAG 2.4.4).
 - Tab: moves to the heading link, then to each footer action, in DOM order.
 - Enter: follows the focused link.
 
-A link card is one Tab stop plus its footer actions; body text is not focusable.
+A link card is one Tab stop plus its footer actions. Body text is not focusable.
 
 ### Accessibility mappings
 
@@ -8983,7 +8986,7 @@ no element or attribute for a token's kind.
 
 ### Non-goals
 
-- A tokenizer. Which ranges get which name is up to the page; the domestic-ui docs site registers
+- A tokenizer. Which ranges get which name is up to the page. The domestic-ui docs site registers
   them from `site/assets/highlight.js`.
 - Languages other than HTML, CSS and JavaScript, line numbers, and diff markers.
 - Bold or italic tokens: `::highlight()` cannot set `font-weight` or `font-style`.
@@ -9006,7 +9009,7 @@ creates [`Highlight`](https://developer.mozilla.org/en-US/docs/Web/API/Highlight
 | `dui-code-punctuation` | `<`, `>`, `</`, `/>`, `{`, `}`, `(`, `)`, `[`, `]`, `:`, `;`, `,`, `=` | `--dui-color-code-punctuation` |
 
 Anything not covered (CSS keyword values, identifiers, text content) stays `--dui-color-text`.
-A range SHOULD NOT belong to two names; if it does, the later-registered highlight wins
+A range SHOULD NOT belong to two names. If it does, the later-registered highlight wins
 ([priority](https://drafts.csswg.org/css-highlight-api-1/#priorities)).
 
 ```js
@@ -9023,7 +9026,7 @@ None. Highlights do not change focus, selection or the text.
 
 ### Accessibility mappings
 
-- Highlights are not in the accessibility tree; screen readers read the plain text, as with no
+- Highlights are not in the accessibility tree. Screen readers read the plain text, as with no
   highlighting at all.
 - Color is the only difference between tokens, and nothing depends on it (WCAG 1.4.1).
 - In forced-colors mode every highlight is `CanvasText`.
@@ -9051,7 +9054,7 @@ None. Highlights do not change focus, selection or the text.
 The pattern is already built on a standard, the [CSS Custom Highlight
 API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API). What is ours is the set of
 `dui-code-*` highlight names and their tokens. If a shared vocabulary of syntax highlight names emerges, the names
-would be renamed to match it; no markup changes, because highlights never touch the DOM.
+would be renamed to match it. No markup changes, because highlights never touch the DOM.
 
 ### Open questions
 
@@ -9099,7 +9102,7 @@ no `aria-expanded`, or results that change silently.
 - The value is the input's value: forms, labels, `name` and validation do not change.
 - Screen reader users hear how many options match after typing.
 - Works at 320px wide, with targets at least 24 by 24 CSS pixels at every density.
-- No fetch code inside the component; the page decides where options come from.
+- No fetch code inside the component. The page decides where options come from.
 
 ### Non-goals
 
@@ -9117,7 +9120,7 @@ no `aria-expanded`, or results that change silently.
   of `<dui-combobox>`: put hints and errors after the component and point at them with
   `aria-describedby`.
 - Each `<option value>` in the datalist is a suggestion. An option MAY have a `label` that is
-  shown as a hint after the value; filtering matches both.
+  shown as a hint after the value. Filtering matches both.
 - On upgrade the component MUST keep the same `<input>` element, MUST remove its `list`
   attribute (so the native popup never shows beside the listbox) and MUST add `role="combobox"`,
   `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` and `autocomplete="off"`.
@@ -9130,7 +9133,7 @@ no `aria-expanded`, or results that change silently.
 - On every `input` the component MUST dispatch `dui-combobox-filter` on itself (bubbles, cancelable,
   `detail: { query }`). A page that loads options itself MUST cancel it, then replace the options
   with `element.setOptions(values)` (strings or `{ value, label }` objects) or by changing the
-  datalist's children; the component watches the datalist and re-reads it. While the event is
+  datalist's children. The component watches the datalist and re-reads it. While the event is
   canceled the component shows the options as given, unfiltered.
 - When an option is accepted the component MUST set the input's value and dispatch `change` on the
   input, so forms and frameworks see the new value.
@@ -9174,12 +9177,12 @@ follow [density](https://odonckers.github.io/domestic-ui/explainers/density.md).
 
 Focus stays in the input throughout.
 
-- Down Arrow: opens the list and moves to the next option (the first if none); wraps from last to first.
-- Up Arrow: opens the list and moves to the previous option (the last if none); wraps from first to last.
+- Down Arrow: opens the list and moves to the next option (the first if none). Wraps from last to first.
+- Up Arrow: opens the list and moves to the previous option (the last if none). Wraps from first to last.
 - Alt+Down Arrow: opens the list without moving to an option. Alt+Up Arrow closes it.
 - Enter: accepts the active option and closes the list. With no active option it does nothing
   special, so it submits the form.
-- Escape: closes the list; if it is already closed, clears the input (as in the APG example).
+- Escape: closes the list. If it is already closed, clears the input (as in the APG example).
   An empty, closed combobox lets Escape through, so a surrounding dialog still closes.
 - Home / End: move the caret to the start or end of the input, and the list loses its active
   option. **Our choice:** follow the APG for editable comboboxes, where Home and End belong to the
@@ -9188,7 +9191,7 @@ Focus stays in the input throughout.
   Left and Right Arrow do the same.
 - Typing: filters the options and opens the list when any match.
 - Tab: accepts nothing, closes the list and moves on.
-- Pointer: clicking an option accepts it; focus stays in the input.
+- Pointer: clicking an option accepts it. Focus stays in the input.
 
 ### Accessibility mappings
 
@@ -9201,7 +9204,7 @@ Focus stays in the input throughout.
 
 A screen reader user hears, for example, "City, combobox, collapsed, editable", then after typing
 "ber": "2 results", and on Down Arrow "Berlin, 1 of 2". Following the APG example, `aria-selected`
-marks the option with visual focus; once accepted, the value lives in the input.
+marks the option with visual focus. Once accepted, the value lives in the input.
 
 ### Alternatives considered
 
@@ -9209,7 +9212,7 @@ marks the option with visual focus; once accepted, the value lives in the input.
   cannot be styled, differs between engines, gives no result count and is unreliable with some
   assistive technology.
 - **`<select>` as the fallback.** Rejected: a select allows only its options and its enhanced form
-  would be a select-only combobox; this pattern is free text with suggestions. Use `<select>` when
+  would be a select-only combobox. This pattern is free text with suggestions. Use `<select>` when
   the value must be one of a fixed set.
 - **Customizable select (`appearance: base-select`).** The
   [customizable select](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select)
@@ -9218,11 +9221,11 @@ marks the option with visual focus; once accepted, the value lives in the input.
   `<select>` popup stylable. It is not interoperable yet, and it is still a select: no free text and
   no typing to filter. When it ships everywhere it is the answer for select-only comboboxes.
 - **Open UI combobox research.** The [Open UI combobox explainer](https://open-ui.org/components/combobox.explainer/)
-  explores a native, stylable combobox element. Nothing has shipped; we follow its direction (a
+  explores a native, stylable combobox element. Nothing has shipped. We follow its direction (a
   native input plus options in the DOM) so a future element can replace the component.
 - **Moving DOM focus into the list.** Rejected: the APG list autocomplete pattern keeps focus in
-  the input so typing can continue; `aria-activedescendant` conveys the active option.
-- **A popover in the top layer.** Rejected for now; see Our choice above.
+  the input so typing can continue. `aria-activedescendant` conveys the active option.
+- **A popover in the top layer.** Rejected for now. See Our choice above.
 
 ### Prior art
 
@@ -9278,14 +9281,14 @@ people can reliably hit, or shrink the text with them.
 
 ### Goals
 
-- One attribute on any element; everything inside follows, including nested components.
+- One attribute on any element. Everything inside follows, including nested components.
 - Density changes space only: control heights, padding, gaps and table cells. Text size never
   changes ([WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) is about
   the user's text size, which density must not fight).
 - Compact keeps every target at least 24 by 24 CSS pixels
   ([WCAG 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)).
-- Comfortable is the default; no attribute means comfortable.
-- Plain CSS custom properties; themes can retune it.
+- Comfortable is the default. No attribute means comfortable.
+- Plain CSS custom properties. Themes can retune it.
 
 ### Non-goals
 
@@ -9319,7 +9322,7 @@ people can reliably hit, or shrink the text with them.
   token computed once on `:root` would not follow a knob changed lower down.
 - Each token interpolates between its comfortable and compact value:
   `compact + (comfortable − compact) × --dui-density-scale`. A theme MAY set the knob between `0`
-  and `1`; it MUST NOT go below `0`, which could take targets under 24px.
+  and `1`. It MUST NOT go below `0`, which could take targets under 24px.
 - Comfortable values come from other semantic tokens (`--dui-size-target`, the space scale), so a
   theme that changes them moves comfortable density with it.
 - `small` and `large` buttons keep their sizes at every density.
@@ -9367,7 +9370,7 @@ controls; checkboxes, radios and switches are targeted through their 32px tall `
 ### Mapping to a future standard
 
 If a density user preference ever arrives as a media feature, a page would set
-`data-density="compact"` on `:root` inside that media query; nothing else changes.
+`data-density="compact"` on `:root` inside that media query. Nothing else changes.
 
 ### Open questions
 
@@ -9406,7 +9409,7 @@ Esc, leaves the page behind it reachable, and is hard-coded to the left or right
 - Everything a modal dialog does: focus moves in, the rest of the page is inert, Esc closes,
   focus returns to the opener.
 - Start and end edges that follow the writing direction.
-- Full block size of the viewport; the content scrolls with the header kept in view.
+- Full block size of the viewport. The content scrolls with the header kept in view.
 - An open and close transition that is off under reduced motion and harmless where unsupported.
 - No JavaScript.
 
@@ -9462,7 +9465,7 @@ rely on (inertness, focus, Esc, the top layer) already comes with `<dialog>`.
 | Close button | `button` | "Close" |
 
 A screen reader user hears, for example, "Filters, dialog" and then the focused control. The
-drawer's position is visual only; nothing about "start" or "end" is announced.
+drawer's position is visual only. Nothing about "start" or "end" is announced.
 
 ### Alternatives considered
 
@@ -9470,7 +9473,7 @@ drawer's position is visual only; nothing about "start" or "end" is announced.
   and Esc, all of which `<dialog>` already does correctly.
 - **A `popover` element positioned at an edge.** Rejected as the default: a popover is not
   modal, so the page behind stays interactive and is not inert. It MAY be a reasonable
-  non-modal drawer; see the open questions.
+  non-modal drawer. See the open questions.
 - **`left`/`right` keywords.** Rejected: they break in right-to-left languages. `start` and
   `end` follow [logical properties](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values).
 
@@ -9493,7 +9496,7 @@ The variant only changes position and motion. It could become a presentational h
 
 ### Open questions
 
-- Swipe to close on touch screens needs script; should a small component offer it?
+- Swipe to close on touch screens needs script. Should a small component offer it?
 - Non-modal drawers (a side panel that leaves the page usable): `dialog.show()` or a popover?
 - Should a `start` drawer used for navigation be closed automatically when the viewport
   becomes wide enough to show the navigation inline?
@@ -9568,8 +9571,8 @@ and goes nowhere.
 </nav>
 ```
 
-Visuals: links are outlined boxes; the current page is filled with the accent color and bold,
-with an inner focus ring in its text color; a disabled end has muted text (still 4.5:1) and a
+Visuals: links are outlined boxes. The current page is filled with the accent color and bold,
+with an inner focus ring in its text color. A disabled end has muted text (still 4.5:1) and a
 dashed border.
 
 ### Keyboard interaction
@@ -9616,7 +9619,7 @@ current page".
 ### Mapping to a future standard
 
 The contract is "a navigation landmark of page links with one current page". The names already
-used (`nav`, `aria-current`, `rel`) are the standard ones; a future native element would need
+used (`nav`, `aria-current`, `rel`) are the standard ones. A future native element would need
 none of the `data-pagination` styling hooks.
 
 ### Open questions
@@ -9624,14 +9627,14 @@ none of the `data-pagination` styling hooks.
 - Should "load more" and infinite scroll get their own explainer, including focus management
   and a live region for new items?
 - For very long ranges, should there be a "go to page" form instead of more numbers?
-- Search engines no longer use `rel="prev"`/`rel="next"` for indexing; is it still worth
+- Search engines no longer use `rel="prev"`/`rel="next"` for indexing. Is it still worth
   recommending for other user agents?
 
 ## Search dialog (command palette)
 
 Page: https://odonckers.github.io/domestic-ui/explainers/search-dialog.html
 
-Status: used by the domestic-ui docs site; markup and page script over shipped parts, no new component.
+Status: used by the domestic-ui docs site. Markup and page script over shipped parts, no new component.
 CSS: [`css/components/molecules/dialog.css`](https://odonckers.github.io/domestic-ui/patterns/dialog.md),
 [`css/components/molecules/combobox.css`](https://odonckers.github.io/domestic-ui/patterns/typeahead.md) ·
 Script: [`web-components/dui-combobox.js`](https://github.com/odonckers/domestic-ui/blob/main/web-components/dui-combobox.js) plus a few lines of page script ·
@@ -9665,11 +9668,11 @@ count changes silently, or a single-letter shortcut fires while the user is typi
 ### Goals
 
 - The browser does the modal work: `showModal()` (or `command="show-modal"`) makes the page inert,
-  moves focus in and returns it on close; no focus-trap script.
+  moves focus in and returns it on close. No focus-trap script.
 - The field is the APG list autocomplete combobox: focus stays in it, results are options, the count
   is announced.
 - Nothing broken shows without JavaScript.
-- No request outside the page's own origin; the index loads only when someone searches.
+- No request outside the page's own origin. The index loads only when someone searches.
 - Works at 320px wide.
 
 ### Non-goals
@@ -9693,14 +9696,14 @@ count changes silently, or a single-letter shortcut fires while the user is typi
 - Results are the datalist's options: `value` is the text shown and matched, `label` a hint (the
   section). **Our choice:** a page is "Title" and a section is "Title › Heading", so a section
   result says where it is, and every page comes before any section, so a page whose title matches
-  is first. There is no other ranking; the combobox's case-insensitive "contains" filter decides.
+  is first. There is no other ranking. The combobox's case-insensitive "contains" filter decides.
 - **Our choice:** results load on first open (`toggle` on the dialog, or the opener's click), from
   one same-origin JSON file, not on page load, so pages that are only read pay nothing. If loading
   fails the dialog MUST say so in a `role="status"` message and SHOULD try again on the next open.
 - Accepting an option (the combobox's `change`) MUST close the dialog, then go to its target. A
   target on the same page MUST move focus to that section's heading
   ([WCAG 2.4.3](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
-- When nothing matches, the dialog SHOULD show "No results for “…”" as plain text; the combobox's
+- When nothing matches, the dialog SHOULD show "No results for “…”" as plain text. The combobox's
   status region already announces "No results".
 - The list SHOULD sit in the flow of the dialog, not as the combobox's absolutely positioned popup,
   so the dialog's own scrolling never clips it.
@@ -9727,14 +9730,14 @@ Outside a sectioning element a `<header>` is a page banner, so a dialog placed a
 ### Keyboard interaction
 
 - Cmd-K (macOS) or Ctrl-K: opens the dialog with focus in the field, from anywhere except a text
-  field, text area, select or contenteditable outside the dialog; pressed while it is open, keeps
+  field, text area, select or contenteditable outside the dialog. Pressed while it is open, keeps
   focus in the field. **Our choice:** a modifier shortcut only and no single key such as `/`, so it
   never fires while typing ([WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html)).
   The browser's default for the keys is prevented only when the dialog opens or holds focus.
 - Typing, Down Arrow, Up Arrow, Enter: as the combobox (filters, moves the active result, goes to it).
-- Esc: closes the list, then clears the field, then closes the dialog; focus returns to whatever had
+- Esc: closes the list, then clears the field, then closes the dialog. Focus returns to whatever had
   it before.
-- Tab: moves between the field and the close button; the rest of the page is inert.
+- Tab: moves between the field and the close button. The rest of the page is inert.
 
 ### Accessibility mappings
 
@@ -9758,11 +9761,11 @@ exposes it, and the hint would otherwise join the button's name.
   docs site: requests to another origin or a new dependency, and a page list does not need full-text
   ranking. A larger site can swap the data source and keep this markup.
 - **A list of links instead of a combobox.** Rejected: arrow keys would not move through results and
-  the count would not be announced unless rebuilt by hand; the combobox already does both.
+  the count would not be announced unless rebuilt by hand. The combobox already does both.
 - **A non-modal popover under the field.** Rejected: the palette covers the page and the page should
   be inert while it is open, which is what a modal `<dialog>` gives.
-- **A `/` shortcut.** Rejected; see Keyboard interaction.
-- **Loading the index on page load.** Rejected; see Our choice above.
+- **A `/` shortcut.** Rejected. See Keyboard interaction.
+- **Loading the index on page load.** Rejected. See Our choice above.
 
 ### Prior art
 
@@ -9790,7 +9793,7 @@ script go away and the dialog markup stays as it is.
 
 Page: https://odonckers.github.io/domestic-ui/explainers/split-view.html
 
-Status: shipped in domestic-ui as two layouts, `data-split` and `data-list-detail`; no resizable divider.
+Status: shipped in domestic-ui as two layouts, `data-split` and `data-list-detail`. No resizable divider.
 CSS: [`css/layout/split.css`](https://odonckers.github.io/domestic-ui/patterns/split.md), [`css/layout/list-detail.css`](https://odonckers.github.io/domestic-ui/patterns/list-detail.md) ·
 Examples: [`examples/layouts/split.html`](https://odonckers.github.io/domestic-ui/patterns/split.md),
 [`examples/layouts/list-detail.html`](https://odonckers.github.io/domestic-ui/patterns/list-detail.md)
@@ -9833,14 +9836,14 @@ Common implementations:
   ([1.3.2 Meaningful Sequence](https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html),
   [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)).
 - Each region is a landmark screen reader users can jump to.
-- For list-detail: real links, so URLs, history and the no-JavaScript case work; the detail scrolls on its
+- For list-detail: real links, so URLs, history and the no-JavaScript case work. The detail scrolls on its
   own when side by side, so a long list does not push it out of view.
 - No JavaScript.
 
 ### Non-goals
 
 - A resizable or collapsible divider (see [Open questions](#open-questions)).
-- More than two regions; nest a split inside a region instead.
+- More than two regions. Nest a split inside a region instead.
 - Remembering a user's preferred ratio.
 - Swapping the order of the regions at some widths.
 
@@ -9891,7 +9894,7 @@ Common implementations:
 </div>
 ```
 
-- The first child MUST hold a `<ul>` or `<ol>` whose items are each one `<a href>`; it SHOULD be a
+- The first child MUST hold a `<ul>` or `<ol>` whose items are each one `<a href>`. It SHOULD be a
   `<nav>` with an `aria-label`. Items MAY be `<button>`s only when the detail has no URL of its own.
 - The selected item MUST have `aria-current="page"` (on a link) or `aria-current="true"` (on a button), and
   MUST be shown with more than color: implementations draw an accent bar, a tint and bold text.
@@ -9945,7 +9948,7 @@ selected item.
   without any query, and the threshold can be a custom property. Rejected because the switch cannot change
   anything else (the list-detail pane must stop scrolling on its own when stacked), and exact ratios with a
   gap are harder to keep than with grid tracks. Container queries were not interoperable when those
-  techniques were written; they are now.
+  techniques were written. They are now.
 - **A viewport media query.** Simple, but wrong for a split inside a narrower region, which is the common
   case inside an app shell. Rejected in favor of
   [container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries).
@@ -9967,10 +9970,10 @@ selected item.
 
 ### Mapping to a future standard
 
-None known for a fixed-ratio split or a list-detail pair; both are standard CSS layout switched by a [container
+None known for a fixed-ratio split or a list-detail pair. Both are standard CSS layout switched by a [container
 query](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries). A resizable divider would
 map onto the [APG Window Splitter](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/) pattern, or onto a native
-splitter if HTML ever gains one; that is why this explainer leaves the divider out today.
+splitter if HTML ever gains one. That is why this explainer leaves the divider out today.
 
 ### Open questions
 
@@ -9986,7 +9989,7 @@ splitter if HTML ever gains one; that is why this explainer leaves the divider o
   instead of stacking. That is the app shell's job (a later session) and may reuse the
   [drawer](https://odonckers.github.io/domestic-ui/explainers/drawer.md).
 - **Focus after a selection without a page load.** Whether moving focus to the detail heading or keeping it
-  on the list link is better for screen reader users needs testing with users; the current rule (leave it)
+  on the list link is better for screen reader users needs testing with users. The current rule (leave it)
   is the conservative one.
 
 ## Toast
@@ -10040,7 +10043,7 @@ users have read it; move focus to the message; or say "error" only with red.
 - A message is a child with a tone, `data-alert="info | success | warning | danger"`, whose text
   MUST start with a word for the tone ("Success:").
 - `element.show(text, { tone, prefix })` builds a message and returns it. `tone` defaults to
-  `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:"; pass your own for
+  `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:". Pass your own for
   other languages, or `""` for none.
 - Each message gets a Dismiss button (`data-alert="dismiss"`) whose description is the message.
   `data-dismiss-label` on the region changes its text (default "Dismiss").
@@ -10048,7 +10051,7 @@ users have read it; move focus to the message; or say "error" only with red.
   the event bubbles and is cancelable.
 - Messages MUST NOT be removed on a timer by the component. **Our choice:** no timeout option at
   all, so nobody can opt into breaking WCAG 2.2.1 by accident.
-- Messages rendered by the server inside the region show with JavaScript off; the component
+- Messages rendered by the server inside the region show with JavaScript off. The component
   adds their Dismiss buttons when it loads.
 
 ```html
@@ -10114,6 +10117,6 @@ and `show()` would become that element's method or a declarative child.
   open dialog?
 - Should the Dismiss button be kept out of the announcement (for example by adding it a moment
   after the text)?
-- Messages with an action ("Undo") need a way to reach them quickly; is a keyboard shortcut
+- Messages with an action ("Undo") need a way to reach them quickly. Is a keyboard shortcut
   acceptable, and how is it discovered?
 - Should there be a limit on the number of messages kept on screen?

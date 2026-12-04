@@ -1,7 +1,7 @@
 # Dependencies
 
 What domestic-ui depends on, why, and the security review behind each one. The published system
-(`css/`, `web-components/`) has **no runtime dependencies**: nothing here ships to a page that uses it.
+(`css/`, `web-components/`) has **no runtime dependencies**. Nothing here ships to a page that uses it.
 Everything below is dev tooling, CI, or a demo app that shows the library inside a framework.
 
 ## Rules
@@ -12,10 +12,10 @@ Everything below is dev tooling, CI, or a demo app that shows the library inside
   scaffolding writes. Every `package-lock.json` is committed and CI installs with `npm ci`, so CI installs what
   was reviewed.
 - A dependency may never be imported by anything under `css/` or `web-components/`.
-- A review covers: who publishes it, licence, where it runs, install scripts (`hasInstallScript` in the
+- A review covers: who publishes it, license, where it runs, install scripts (`hasInstallScript` in the
   lockfile), known advisories (`npm audit`), and what it can touch when it runs. Transitive packages are not
-  reviewed one by one: the lockfiles pin them and `npm audit` covers them.
-- A high or critical advisory, a copyleft licence beyond MPL-2.0, or an install script that downloads code needs
+  reviewed one by one, because the lockfiles pin them and `npm audit` covers them.
+- A high or critical advisory, a copyleft license beyond MPL-2.0, or an install script that downloads code needs
   the maintainer's approval in the PR.
 
 `npm run lint:deps` (part of `npm test` and the CI `lint` job) enforces the inventory. It collects every direct
@@ -36,6 +36,9 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
 | [`html-validate`](https://gitlab.com/html-validate/html-validate) 11.21 | root, `demos/a11y` | Lint only | MIT | David Sveningsson | None | 0 vulnerabilities | 2026-11-27 |
 | [`stylelint`](https://github.com/stylelint/stylelint) 18.1 | root | Lint only | MIT | stylelint org | None | 0 vulnerabilities | 2026-11-27 |
 | [`stylelint-config-standard`](https://github.com/stylelint/stylelint-config-standard) 41.1 | root | Lint only | MIT | stylelint org | None | 0 vulnerabilities | 2026-11-27 |
+| [`eslint`](https://github.com/eslint/eslint) 10.16 | root | Lint only (`npm run lint:js`); a gate on JavaScript structure (file and function size, complexity, bans) | MIT | OpenJS Foundation (`openjsfoundation`, `eslintbot`) | None (`hasInstallScript` unset); its transitive `cross-spawn` is on 7.1.2 in the lockfile after `npm audit fix` cleared an advisory in 7.0.6 | 0 vulnerabilities (`npm audit`, after that bump) | 2026-12-04 |
+| [`@eslint/js`](https://github.com/eslint/eslint/tree/main/packages/js) 10.0 | root | Lint only; the `recommended` rule set | MIT | OpenJS Foundation (`openjsfoundation`, `eslintbot`) | None | 0 vulnerabilities | 2026-12-04 |
+| [`globals`](https://github.com/sindresorhus/globals) 17.15 | root | Lint only; names the browser and Node globals `no-undef` accepts | MIT | Sindre Sorhus and co-maintainers (npm: `sindresorhus`, `byk`, `nzakas`, `lo1tuma`) | None | 0 vulnerabilities | 2026-12-04 |
 | [`@commitlint/cli`](https://github.com/conventional-changelog/commitlint) 21.2 | root | Commit and PR title lint (CI) | MIT | conventional-changelog org | None | 0 vulnerabilities | 2026-11-27 |
 | [`@commitlint/config-conventional`](https://github.com/conventional-changelog/commitlint) 21.2 | root | Commit lint | MIT | conventional-changelog org | None | 0 vulnerabilities | 2026-11-27 |
 | [`git-cliff`](https://github.com/orhun/git-cliff) 2.14 | root | Release time only (`npm run changelog`) | MIT OR Apache-2.0 | Orhun Parmaksız | None (prebuilt binary picked through platform `optionalDependencies`) | 0 vulnerabilities | 2026-11-27 |
@@ -83,7 +86,7 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
 - The only install scripts are in the demo trees: the optional, macOS-only `fsevents` (React, Angular, Astro, Vue, Svelte) and the
   Angular build stack's native binaries (`esbuild`, `@parcel/watcher`, `lmdb`, `msgpackr-extract`). They run only when
   someone builds that demo.
-- None of the demo packages reaches a user of domestic-ui: they live in each demo's own `package.json`, and nothing
+- None of the demo packages reaches a user of domestic-ui. They live in each demo's own `package.json`, and nothing
   under `css/` or `web-components/` imports them.
 - **Our choice:** first-party `actions/*` are pinned to a major tag, because GitHub owns both the actions and the
   runner. A third-party action must be pinned to a full commit SHA, as
@@ -104,7 +107,7 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
 - **Maintainers:** the WebDX Community Group, with npm maintainers from browser vendors and the community
   (including Google's release bot). It is the data source MDN uses for its Baseline badges. Releases are
   frequent (weekly), so a stale pin only means older data.
-- **Licence:** Apache-2.0, compatible with our MIT licence for a development tool.
+- **License:** Apache-2.0, compatible with our MIT license for a development tool.
 - **What it pulls in:** nothing. It has no dependencies.
 - **Install scripts:** none run on install. Its only script is `prepare`, which npm runs when building from
   a git checkout, not when installing from the registry.

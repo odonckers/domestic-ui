@@ -113,9 +113,6 @@ dui-combobox > [role="listbox"] {
   scale: var(--dui-motion-zoom);
   transition:
     opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
-    scale calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
-  transition:
-    opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
     scale calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
     display var(--dui-motion-duration-fast) allow-discrete;
 }

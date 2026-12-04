@@ -12,7 +12,6 @@
  */
 import { unescapeHtml } from "./util.mjs";
 
-/** Where the files are, relative to the repository root. */
 export const DIAGRAM_DIR = "site/assets/diagrams";
 
 const VIEWBOX = "0 0 320 180";
@@ -73,6 +72,66 @@ export function parseDiagram(file, text) {
   return { name: file.slice(0, -4), path: `${DIAGRAM_DIR}/${file}`, svg, title: plain("title"), desc: plain("desc") };
 }
 
+/** The root <svg>'s attribute reader, or undefined values when there is no root. @param {string} svg */
+function rootAttrs(svg) {
+  const attrs = svg.match(/^<svg\b([^>]*)>/)?.[1] ?? "";
+  return { attrs, get: (/** @type {string} */ name) => attrs.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] };
+}
+
+/** The root <svg> must be alone, sized by viewBox only, and exposed as an image. @param {Diagram} d @returns {string[]} */
+function rootProblems(d) {
+  const problems = [];
+  const { svg } = d;
+  if (!/^<svg\b([^>]*)>/.test(svg) || !svg.endsWith("</svg>") || (svg.match(/<svg\b/g) ?? []).length !== 1) problems.push("must be exactly one root <svg>…</svg>, with nothing before or after it");
+  const { attrs, get: attr } = rootAttrs(svg);
+  if (attr("viewBox") !== VIEWBOX) problems.push(`the root svg needs viewBox="${VIEWBOX}"`);
+  if (attr("width") !== undefined || attr("height") !== undefined) problems.push("the root svg must not have width or height (viewBox only; site.css sizes it)");
+  if (attr("role") !== "img") problems.push('the root svg needs role="img"');
+  if (/\saria-hidden=/.test(attrs)) problems.push("must not be aria-hidden");
+  return problems;
+}
+
+/** The root's aria-labelledby and aria-describedby, and the <title> and <desc> ids they point at. @param {Diagram} d @returns {string[]} */
+function labelProblems(d) {
+  const problems = [];
+  const { svg } = d;
+  const attr = rootAttrs(svg).get;
+  const ids = { title: `diagram-${d.name}-title`, desc: `diagram-${d.name}-desc` };
+  const shown = (/** @type {string | undefined} */ v) => (v === undefined ? "missing" : `"${v}"`);
+  // SVG-AAM: the name is the <title> alone, the description the <desc> (https://www.w3.org/TR/svg-aam-1.0/#mapping_additional_nd).
+  const labelledby = attr("aria-labelledby");
+  if (labelledby !== ids.title) problems.push(`the root svg needs aria-labelledby="${ids.title}" (the title id alone; it is ${shown(labelledby)})`);
+  const describedby = attr("aria-describedby");
+  if (describedby !== ids.desc) problems.push(`the root svg needs aria-describedby="${ids.desc}" (the desc id; it is ${shown(describedby)})`);
+  if (!new RegExp(`<title id="${ids.title}">`).test(svg)) problems.push(`needs <title id="${ids.title}">`);
+  if (!new RegExp(`<desc id="${ids.desc}">`).test(svg)) problems.push(`needs <desc id="${ids.desc}">`);
+  return problems;
+}
+
+/** The <title> must name the page and the <desc> be one sentence. @param {Diagram} d @param {string[]} names @returns {string[]} */
+function wordingProblems(d, names) {
+  const problems = [];
+  const subject = d.title.match(/^Where (.+) (?:is|are) used$/)?.[1]?.toLowerCase();
+  // The name from a word start, so "Where a data table is used" and "Where switches are used" pass.
+  if (!subject || !names.some((n) => (` ${subject}`).includes(` ${n.toLowerCase()}`))) {
+    problems.push(`<title> must be "Where … is used" (or "are used") and name the page (${names.join(" or ")}); it is "${d.title}"`);
+  }
+  if (!/^[A-Z][^.]*[^.\s]\.$/.test(d.desc)) problems.push(`<desc> must be one sentence ending in a full stop; it is "${d.desc}"`);
+  return problems;
+}
+
+/** The problem with one colour attribute, if any. @param {string} name @param {string} value @param {Set<string>} tokens @returns {string | undefined} */
+function colorProblem(name, value, tokens) {
+  const token = value.match(/^var\((--dui-[a-z0-9-]+)\)$/)?.[1];
+  const known = token ? tokens.has(token) : ["currentColor", "none", "transparent"].includes(value);
+  if (!known) return `${name}="${value}": use currentColor, none, transparent or var(--dui-…) with a semantic token${token ? ` (${token} is not in css/tokens/semantic.css)` : ""}`;
+  const allowed = FORCED[/** @type {keyof typeof FORCED} */ (name)];
+  if (allowed && !allowed.includes(value) && !(name === "stroke" && token?.startsWith("--dui-color-accent-"))) {
+    return `${name}="${value}": site.css has no forced-colours rule for it; use one of ${allowed.join(", ")}`;
+  }
+  return undefined;
+}
+
 /**
  * Problems with one diagram file.
  * @param {Diagram} d
@@ -80,39 +139,12 @@ export function parseDiagram(file, text) {
  * @param {Set<string>} tokens semantic token names (css/tokens/semantic.css)
  */
 export function diagramProblems(d, names, tokens) {
-  const problems = [];
   const { svg } = d;
-  const root = svg.match(/^<svg\b([^>]*)>/);
-  if (!root || !svg.endsWith("</svg>") || (svg.match(/<svg\b/g) ?? []).length !== 1) problems.push("must be exactly one root <svg>…</svg>, with nothing before or after it");
-  const attrs = root?.[1] ?? "";
-  const attr = (/** @type {string} */ name) => attrs.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
-  if (attr("viewBox") !== VIEWBOX) problems.push(`the root svg needs viewBox="${VIEWBOX}"`);
-  if (attr("width") !== undefined || attr("height") !== undefined) problems.push("the root svg must not have width or height (viewBox only; site.css sizes it)");
-  if (attr("role") !== "img") problems.push('the root svg needs role="img"');
-  if (/\saria-hidden=/.test(attrs)) problems.push("must not be aria-hidden");
-  const ids = { title: `diagram-${d.name}-title`, desc: `diagram-${d.name}-desc` };
-  // SVG-AAM: the name is the <title> alone, the description the <desc> (https://www.w3.org/TR/svg-aam-1.0/#mapping_additional_nd).
-  const labelledby = attr("aria-labelledby");
-  if (labelledby !== ids.title) problems.push(`the root svg needs aria-labelledby="${ids.title}" (the title id alone; it is ${labelledby === undefined ? "missing" : `"${labelledby}"`})`);
-  const describedby = attr("aria-describedby");
-  if (describedby !== ids.desc) problems.push(`the root svg needs aria-describedby="${ids.desc}" (the desc id; it is ${describedby === undefined ? "missing" : `"${describedby}"`})`);
-  if (!new RegExp(`<title id="${ids.title}">`).test(svg)) problems.push(`needs <title id="${ids.title}">`);
-  if (!new RegExp(`<desc id="${ids.desc}">`).test(svg)) problems.push(`needs <desc id="${ids.desc}">`);
-  const subject = d.title.match(/^Where (.+) (?:is|are) used$/)?.[1]?.toLowerCase();
-  // The name from a word start, so "Where a data table is used" and "Where switches are used" pass.
-  if (!subject || !names.some((n) => (` ${subject}`).includes(` ${n.toLowerCase()}`))) {
-    problems.push(`<title> must be "Where … is used" (or "are used") and name the page (${names.join(" or ")}); it is "${d.title}"`);
-  }
-  if (!/^[A-Z][^.]*[^.\s]\.$/.test(d.desc)) problems.push(`<desc> must be one sentence ending in a full stop; it is "${d.desc}"`);
+  const problems = [...rootProblems(d), ...labelProblems(d), ...wordingProblems(d, names)];
   for (const [re, what] of FORBIDDEN) if (/** @type {RegExp} */ (re).test(svg)) problems.push(`must not contain ${what}`);
-  for (const m of svg.matchAll(new RegExp(`\\s(${COLOR_ATTRS.join("|")})="([^"]*)"`, "g"))) {
-    const [, name, value] = m;
-    const token = value.match(/^var\((--dui-[a-z0-9-]+)\)$/)?.[1];
-    if (token ? !tokens.has(token) : !["currentColor", "none", "transparent"].includes(value)) {
-      problems.push(`${name}="${value}": use currentColor, none, transparent or var(--dui-…) with a semantic token${token ? ` (${token} is not in css/tokens/semantic.css)` : ""}`);
-    } else if (name in FORCED && !FORCED[/** @type {keyof typeof FORCED} */ (name)].includes(value) && !(name === "stroke" && token?.startsWith("--dui-color-accent-"))) {
-      problems.push(`${name}="${value}": site.css has no forced-colours rule for it; use one of ${FORCED[/** @type {keyof typeof FORCED} */ (name)].join(", ")}`);
-    }
+  for (const [, name, value] of svg.matchAll(new RegExp(`\\s(${COLOR_ATTRS.join("|")})="([^"]*)"`, "g"))) {
+    const problem = colorProblem(name, value, tokens);
+    if (problem) problems.push(problem);
   }
   if (!/="var\(--dui-color-accent[a-z-]*\)"/.test(svg)) problems.push("must highlight the element with the accent token (var(--dui-color-accent…))");
   const bytes = Buffer.byteLength(svg);

@@ -24,7 +24,7 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | File | Does |
 | --- | --- |
 | `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
-| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`). the data files, diagrams and themes (`data.mjs`), and the markup vocabulary (`vocabulary.mjs`). `repo.mjs` is the one memoized file reader: nothing else in `site/lib/` touches the filesystem. |
+| `site/lib/discovery/` | Reads the repository into one model (`index.mjs`, which writes down the `Model` type): principles, token files and content (`content.mjs`), components and overrides (`components.mjs`), patterns (`patterns.mjs`), snippets (`snippets.mjs`), the data files, diagrams and themes (`data.mjs`), and the markup vocabulary (`vocabulary.mjs`). `repo.mjs` is the one memoized file reader: nothing else in `site/lib/` touches the filesystem. |
 | `site/lib/taxonomy.mjs` | One table, `NAV`: the sidebar entries in order. A page's `section`, the app bar's top sections, the levels and the component groups all derive from it. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
@@ -40,10 +40,13 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | `site/check-other-systems.mjs` | Dead-link check for that file; run by `npm test`. |
 | `site/lib/demo-views.mjs` | The demo views from `site/data/demo-views.json` as Markdown (see [Demo views](#demo-views)). |
 | `site/lib/diagrams.mjs` | Parses and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
+| `site/lib/invariants.mjs` | Checks the finished pages before anything is written: nav entries, each snippet on one page, demo views. The build stops with every problem listed. |
+| `site/lib/icons.mjs` | The sidebar icons: Lucide SVGs, inline. |
+| `site/lib/util.mjs` | Small shared helpers: repo URLs, HTML escaping, slugs, Markdown cells and the docs theme list. |
 | `site/assets/diagrams/<slug>.svg` | One header diagram per element and pattern page, inlined into the page (not copied as a file). |
 | `site/assets/site.css` | Docs layout only, with semantic `--dui-*` tokens and the layout primitives. |
 | `site/assets/site.js` | Progressive enhancement only: scrolls the current sidebar link into view, fits live frames, runs the token filter. |
-| `site/assets/highlight.js` | Syntax highlighting for every `pre > code` with the CSS Custom Highlight API ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API)). A block opts out with `class="language-text"`. Owned by the Lead. |
+| `site/assets/highlight.js` | Syntax highlighting for every `pre > code` with the CSS Custom Highlight API ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API)). A block opts out with `class="language-text"`. |
 
 `_site/` is wiped and rebuilt each time. `css/` and `web-components/` are copied into it unchanged,
 so the docs and the render pages load the real CSS and components by relative path, at `/_site/`
@@ -157,7 +160,7 @@ closed except the current one.
   (text), the entry's index page and the page itself with `aria-current="page"`.
 - **Previous and next** (`data-pagination`, "Previous: Badge") in the footer, before its small print, in sidebar order.
 - **On this page:** the `<aside>` lists the page's `h2`s when it has two or more. It is the shell's
-  auxiliary sidebar from `64rem`; narrower it is left out (the same links are just below).
+  auxiliary sidebar from `64rem`; narrower it is left out (the same links are below).
 
 `llms.txt` has one H2 per sidebar entry, in the same order. `README.md` is short: the intro, links,
 install and use, the principles list, one components table (Base, Layout and the component levels),
@@ -214,7 +217,7 @@ has no page, or a file breaks these rules:
 
 - One root `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img"
   aria-labelledby="diagram-<slug>-title" aria-describedby="diagram-<slug>-desc">`, no `width` or
-  `height`: site.css sizes it: the width of the content column up to 28rem (448×252 CSS pixels),
+  `height`. site.css sizes it to the width of the content column, up to 28rem (448×252 CSS pixels),
   at the column's start edge. The
   accessible name is the title alone and the accessible description is the desc
   ([SVG-AAM](https://www.w3.org/TR/svg-aam-1.0/#mapping_additional_nd)); the build fails when
@@ -222,12 +225,12 @@ has no page, or a file breaks these rules:
 - `<title id="diagram-<slug>-title">Where … is used</title>` naming the page ("Where buttons are
   used", "Where a data table is used"), and `<desc id="diagram-<slug>-desc">`: one sentence, what it
   is and where it sits. Base it on the page's own text and examples.
-- Colours only in `fill` and `stroke` attributes, and only the values the forced-colours rules
+- Colors only in `fill` and `stroke` attributes, and only the values the forced-colors rules
   below cover: `fill` is `currentColor`, `none`, `transparent`, `var(--dui-color-surface)`,
   `var(--dui-color-accent-surface)`, `var(--dui-color-accent)` or `var(--dui-color-backdrop)`;
   `stroke` is `currentColor`, `none`, `var(--dui-color-border)` or `var(--dui-color-accent)` (or
   another `var(--dui-color-accent-…)` token from `css/tokens/semantic.css`, which site.css matches
-  by prefix). No hex, `rgb()`, `hsl()` or named colours; no `<script>`, `<style>`, `style` or `class` attributes, `href`, `<use>`, `<image>` or
+  by prefix). No hex, `rgb()`, `hsl()` or named colors; no `<script>`, `<style>`, `style` or `class` attributes, `href`, `<use>`, `<image>` or
   `url()`. Under 3 KB.
 
 One look for every diagram (`site.css` sets `color: var(--dui-color-text-muted)` on the figure, so
@@ -240,16 +243,16 @@ One look for every diagram (`site.css` sets `color: var(--dui-color-text-muted)`
 | Text | Bars `height="6" rx="2"`, `currentColor` at `fill-opacity=".3"`; headings `height="10"` at `.6` |
 | Other controls | Outlines `rx="3"`, `currentColor` at `stroke-opacity=".5"` |
 | Backdrop | A frame-sized rect, fill `var(--dui-color-backdrop)` |
-| The element | The only accent-coloured thing: stroke `var(--dui-color-accent)`, `stroke-width="2"`, fill `var(--dui-color-accent-surface)` (or `none` for a region); its text bars fill `var(--dui-color-accent)`. A dashed stroke (`4 3`) marks something with no box of its own (a cluster, a stack's flow, hidden text). |
+| The element | The only accent-colored thing: stroke `var(--dui-color-accent)`, `stroke-width="2"`, fill `var(--dui-color-accent-surface)` (or `none` for a region); its text bars fill `var(--dui-color-accent)`. A dashed stroke (`4 3`) marks something with no box of its own (a cluster, a stack's flow, hidden text). |
 
 Each file groups its shapes in that order, one `<g>` per part with the shared attributes and a short
 comment, 2-space indent, plain `rect`, `path` and `circle`.
 
-In forced colours (`@media (forced-colors: active)` in `site.css`) the diagram keeps its shapes and
-swaps the colours for system colours, chosen by the presentation attributes above (CSS beats them, so
+In forced colors (`@media (forced-colors: active)` in `site.css`) the diagram keeps its shapes and
+swaps the colors for system colors, chosen by the presentation attributes above (CSS beats them, so
 the files do not change), all at full opacity:
 
-| Attribute | Forced colour |
+| Attribute | Forced color |
 | --- | --- |
 | `stroke="currentColor"`, `stroke="var(--dui-color-border)"` (frame, regions, other controls) | `CanvasText` |
 | `fill="currentColor"` (text bars) | `CanvasText` |
@@ -271,7 +274,7 @@ optional `notes` (page → a few words shown after the view's name on that page)
 a path does not exist or a page is not built. The file is read only when `demos/` has apps.
 
 To link a demo view from a page, add the page to the view's `pages` after reading the view's source:
-list only the patterns the markup really uses. The page's See also then gets one line, "Demos:
+list only the patterns the markup uses. The page's See also then gets one line, "Demos:
 Orders view (Plain HTML, React, Angular, Astro, Vue, Svelte)", each app linking its source; a page several views
 use gets them on the same line, separated by semicolons. The plain HTML demo (`LIVE_DEMO` in
 `site/lib/demo-views.mjs`) needs no build, so `site/build.mjs` copies it to `_site/demos/vanilla/` and the
@@ -333,7 +336,7 @@ does not exist fails the build.
 
 If the name matches a registered pattern (see [Patterns](#patterns)), the files fill in that
 pattern page instead. The "coming in …" note for a group disappears from `<group>/index.html`
-and `README.md` as soon as the group has one CSS file or one available pattern.
+and `README.md` once the group has one CSS file or one available pattern.
 
 A layout primitive works the same way: add `<name>.css` to `css/layout/`, `css/layouts/` or
 `css/components/layouts/`, and optionally `examples/layout/<name>.html` or
@@ -656,7 +659,7 @@ explanation and its live example. Example markup has one source: named snippet r
   `<!-- /dui:snippet -->`. `name` is required (the build fails without one), is the snippet's
   heading, and is unique in its file. Nothing else is a snippet: not `<pre><code>`, not `<main>`.
 - **No copies.** Never add a `<pre><code>` copy of a demo; the docs print the region itself. A
-  `<pre>` outside a region fails `tests/docs.spec.js` (a `<pre>` demo goes inside one).
+  `<pre>` outside a region fails `tests/docs-build.spec.js` (a `<pre>` demo goes inside one).
 - **Which page.** A snippet goes on the page of the component or pattern its example belongs to
   (`examples/atoms/button.html` → Buttons). `page="layouts/stack"` (a site path without `.html`) sends
   it elsewhere: `examples/base.html` uses it for the layout primitives and the utility,
@@ -675,7 +678,7 @@ the source slice with that indentation removed line by line.
 On the page: `## Live example`, then per snippet its name (`###`), its render (an iframe of its
 render page) and directly below, `<pre data-snippet>` with the code. The Markdown twin and
 `llms-full.txt` have the name and a fenced block of the same text, with a fence longer than any
-backtick run inside. `tests/docs.spec.js` checks that every snippet is printed and rendered on exactly
+backtick run inside. `tests/docs-build.spec.js` checks that every snippet is printed and rendered on exactly
 one page, byte for byte with the example, its render page, the twin and `llms-full.txt`, and that no
 prose repeats a line of it.
 
@@ -702,7 +705,7 @@ a dialog, popover, menu, toast or tooltip; `site.js` fits each frame to its cont
 `README.md`, `llms.txt` and `llms-full.txt` are committed. Edit their sources, never the files
 themselves, then run `node site/build.mjs`. Two checks catch a forgotten rebuild:
 
-- `npm test` runs `tests/docs.spec.js`, which compares freshly generated content with the committed
+- `npm test` runs `tests/docs-build.spec.js`, which compares freshly generated content with the committed
   files byte for byte.
 - The Pages workflow runs `node site/build.mjs --check` before building.
 
@@ -715,13 +718,14 @@ overflow (`overflow-wrap: break-word`); inline code wraps as css/base/typography
 Tables and multi-line code blocks scroll inside named `data-scroll="inline"` regions. Header
 diagrams are `role="img"` named by their `<title>` and described by their `<desc>` (see [Diagrams](#diagrams)).
 
-`tests/docs.spec.js` (Chromium) runs html-validate and axe (WCAG 2.2 AA tags, light and dark) on
-every page and every render page, blocks external requests, and checks the navigation (sidebar order, every built page reachable, one `aria-current` and only the
-current group open, the app bar's current section, the breadcrumb, previous and next in sidebar order,
-no ARIA menu roles, no example links), the snippets (see
-[Snippet convention](#snippet-convention)), the redirects (html-validate, axe, landing on their page),
-the web components working in their frames, the token tables and parser, the filter, and the page
-with JavaScript off.
+`tests/docs-pages.spec.js` (Chromium) runs axe (WCAG 2.2 AA tags, light and dark) on every page and
+every render page, blocks external requests, and checks the navigation (sidebar order, every built page
+reachable, one `aria-current` and only the current group open, the app bar's current section, the
+breadcrumb, previous and next in sidebar order, no ARIA menu roles, no example links), the redirects
+(axe, landing on their page), the web components working in their frames, the token filter, and the page
+with JavaScript off. `tests/docs-build.spec.js` runs html-validate on every page, render page and
+redirect, and checks the snippets (see [Snippet convention](#snippet-convention)) and the token tables
+and parser.
 
 `tests/docs-mobile.spec.js` runs in every Playwright project (Chromium, Firefox, WebKit). For every
 built docs page (every `.html` in `_site/` outside `css/`, `web-components/`, `live/` and the
