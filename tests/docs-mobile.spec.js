@@ -52,7 +52,7 @@ for (const path of builtPages) {
         return svg && column ? { svg: svg.getBoundingClientRect().width, column: column.clientWidth } : null;
       });
       if (diagram) expect(diagram.svg, `${path} at ${viewport.width}px: diagram wider than the content column`).toBeLessThanOrEqual(diagram.column);
-      // Framed render pages (live/) hold examples/ markup, checked by tests/a11y.spec.js and axe-checked on their own in tests/docs.spec.js; the frame itself is checked here.
+      // Framed render pages (live/) hold examples/ markup, checked by tests/a11y.spec.js and axe-checked on their own in tests/docs-pages.spec.js; the frame itself is checked here.
       const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).exclude("iframe").analyze();
       expect(violations, `${path} at ${viewport.width}px\n${summarize(violations)}`).toEqual([]);
     }
