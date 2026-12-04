@@ -88,7 +88,6 @@ class DuiMenu extends HTMLElement {
       event.preventDefault();
       this.open({ focus: event.key === "ArrowUp" ? "last" : "first" });
     });
-    // A pointer or Enter/Space click toggles natively; focus the first item when it opens.
     button.addEventListener("click", () => {
       this.#focusOnOpen = "first";
     });
