@@ -303,3 +303,22 @@ test.describe("dui-app-shell", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });
+
+test.describe("dui-toaster", () => {
+  test("a moved toaster dismisses a toast with one event", async ({ page }) => {
+    await mount(page, `<dui-toaster data-alert="toasts"></dui-toaster><section id="elsewhere" aria-label="Elsewhere"></section>`, ["dui-toaster"]);
+    await page.evaluate(() => {
+      const toaster = /** @type {any} */ (document.querySelector("dui-toaster"));
+      document.getElementById("elsewhere")?.append(toaster);
+      toaster.show("Saved");
+      let count = 0;
+      Object.assign(window, { dismissals: () => count });
+      toaster.addEventListener("dui-toast-dismiss", (/** @type {Event} */ event) => {
+        count += 1;
+        event.preventDefault();
+      });
+    });
+    await page.getByRole("button", { name: "Dismiss" }).click();
+    expect(await page.evaluate(() => /** @type {any} */ (window).dismissals())).toBe(1);
+  });
+});
