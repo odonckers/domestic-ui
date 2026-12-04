@@ -51,7 +51,11 @@
  *   close-label="…"             the accessible name and tooltip of the drawers'
  *                               icon-only close button (default "Close")
  *   element.show(edge)          expands the "start" or "end" sidebar, or
- *                               opens it as a drawer when narrow
+ *                               opens it as a drawer when narrow. Before the
+ *                               shell has a width (not laid out yet, or
+ *                               inside a hidden ancestor) it only records
+ *                               the choice for when the sidebar sits beside
+ *                               main, and opens no drawer
  *   element.hide(edge)          collapses it, or closes its drawer
  *   element.toggle(edge)        either, as its toggle does
  *   element.isDrawer(edge)      true while that sidebar does not fit beside main
@@ -86,7 +90,7 @@ const BREAKPOINTS = { start: 48, end: 64 };
  * @property {"start" | "end"} edge
  * @property {HTMLButtonElement[]} toggles
  * @property {boolean} expanded   the user's choice for when it sits beside main
- * @property {boolean | null} docked  beside main (true) or a drawer (false)
+ * @property {boolean | null} docked  beside main (true), a drawer (false), or not measured yet (null)
  * @property {HTMLDialogElement | null} dialog
  * @property {Comment} marker      where the sidebar goes back to
  * @property {Element | null} opener
@@ -154,16 +158,16 @@ class DuiAppShell extends HTMLElement {
   show(edge) {
     const sidebar = this.#find(edge);
     if (!sidebar) return;
-    if (sidebar.docked) this.#setDocked(sidebar, true);
-    else this.#open(sidebar, document.activeElement);
+    if (sidebar.docked === false) this.#open(sidebar, document.activeElement);
+    else this.#setDocked(sidebar, true);
   }
 
   /** @param {"start" | "end"} edge */
   hide(edge) {
     const sidebar = this.#find(edge);
     if (!sidebar) return;
-    if (sidebar.docked) this.#setDocked(sidebar, false);
-    else sidebar.dialog?.close();
+    if (sidebar.docked === false) sidebar.dialog?.close();
+    else this.#setDocked(sidebar, false);
   }
 
   /** @param {"start" | "end"} edge */
@@ -184,7 +188,8 @@ class DuiAppShell extends HTMLElement {
 
   /** @param {Sidebar} sidebar @param {Element | null} opener */
   #toggle(sidebar, opener) {
-    if (sidebar.docked) this.#setDocked(sidebar, !sidebar.expanded);
+    // Not measured yet: no drawer can be open, so only the docked choice changes.
+    if (sidebar.docked !== false) this.#setDocked(sidebar, !sidebar.expanded);
     else if (sidebar.dialog?.open) sidebar.dialog.close();
     else this.#open(sidebar, opener);
   }
@@ -202,14 +207,16 @@ class DuiAppShell extends HTMLElement {
       const docked = width >= BREAKPOINTS[sidebar.edge] * rem;
       if (docked === sidebar.docked) continue;
       sidebar.docked = docked;
-      if (sidebar.dialog?.open) sidebar.dialog.close(); // its close handler puts it back at once
+      // close() queues the close event; #closed then puts the sidebar back and syncs it again.
+      // https://html.spec.whatwg.org/multipage/interactive-elements.html#close-the-dialog
+      if (sidebar.dialog?.open) sidebar.dialog.close();
       this.#sync(sidebar);
     }
   }
 
-  /** hidden and aria-expanded from the state, unless the sidebar is open as a drawer. @param {Sidebar} sidebar */
+  /** hidden and aria-expanded from the state, unless the sidebar is open as a drawer or not measured yet. @param {Sidebar} sidebar */
   #sync(sidebar) {
-    if (sidebar.dialog?.open) return;
+    if (sidebar.docked === null || sidebar.dialog?.open) return;
     const shown = Boolean(sidebar.docked && sidebar.expanded);
     sidebar.element.hidden = !shown;
     for (const toggle of sidebar.toggles) toggle.setAttribute("aria-expanded", String(shown));
@@ -302,7 +309,7 @@ class DuiAppShell extends HTMLElement {
 
   /** @param {Sidebar} sidebar */
   #announce(sidebar) {
-    const drawer = !sidebar.docked;
+    const drawer = sidebar.docked === false;
     const expanded = drawer ? Boolean(sidebar.dialog?.open) : sidebar.expanded;
     this.dispatchEvent(new CustomEvent("dui-app-shell-toggle", { bubbles: true, detail: { sidebar: sidebar.element, edge: sidebar.edge, expanded, drawer } }));
   }

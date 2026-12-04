@@ -258,3 +258,48 @@ test.describe("dui-table", () => {
     ]);
   });
 });
+
+test.describe("dui-app-shell", () => {
+  const SHELL = `
+    <div id="host" hidden>
+      <dui-app-shell data-app-shell>
+        <header><button type="button" aria-controls="side" aria-expanded="true" hidden>Menu</button></header>
+        <nav id="side" aria-label="Sections"><a href="#one">One</a></nav>
+        <main><h1>Page</h1></main>
+      </dui-app-shell>
+    </div>`;
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await mount(page, SHELL, ["dui-app-shell"]);
+  });
+
+  /**
+   * Call the method while the shell has no box yet, then show the shell.
+   * @param {import("@playwright/test").Page} page @param {"show" | "hide"} method
+   * @returns {Promise<boolean>} whether a drawer was open right after the call
+   */
+  const callBeforeLayout = (page, method) =>
+    page.evaluate((name) => {
+      const shell = /** @type {any} */ (document.querySelector("dui-app-shell"));
+      shell[name]("start");
+      const drawerOpen = Boolean(document.querySelector("dialog[open]"));
+      /** @type {HTMLElement} */ (document.getElementById("host")).hidden = false;
+      return drawerOpen;
+    }, method);
+
+  test("show() before the first layout opens no drawer on a wide shell", async ({ page }) => {
+    expect(await callBeforeLayout(page, "show")).toBe(false);
+    await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await page.evaluate(() => /** @type {any} */ (document.querySelector("dui-app-shell")).isDrawer("start"))).toBe(false);
+  });
+
+  test("hide() before the first layout collapses the sidebar once it is measured", async ({ page }) => {
+    expect(await callBeforeLayout(page, "hide")).toBe(false);
+    await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#side")).toBeHidden();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
