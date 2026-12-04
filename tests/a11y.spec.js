@@ -16,7 +16,8 @@ const settle = (page) =>
     // Two frames first: under CI load WebKit can report no animations before an
     // @starting-style transition has started, and axe then reads mid-fade colors.
     for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+    // Only time-based animations: scroll-driven ones (css/layout/scroll.css edge fades) never finish.
+    await Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => {})));
   });
 
 for (const path of examples) {
@@ -81,7 +82,11 @@ for (const path of examples) {
         }
 
         // Tooltips show on focus.
-        for (const trigger of await page.locator("dui-tooltip [aria-describedby]").all()) {
+        const triggers = await page.locator("dui-tooltip [aria-describedby]").all();
+        // Tooltips show on keyboard focus only (:focus-visible). Earlier steps used the mouse,
+        // so a Tab press puts the page back in keyboard modality for the script's focus().
+        if (triggers.length) await page.keyboard.press("Tab");
+        for (const trigger of triggers) {
           await trigger.focus();
           await expect(page.locator("[role='tooltip']:popover-open")).toHaveCount(1);
           await settle(page);

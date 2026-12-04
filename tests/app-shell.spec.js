@@ -756,12 +756,10 @@ test.describe("motion", () => {
     expect(sidebar.split(",").every((v) => parseFloat(v) === 0), sidebar).toBe(true);
   });
 
-  test("by default the collapse animates the columns; reduced motion makes it instant", async ({ page }) => {
+  test("collapsing a sidebar is instant, so main never re-lays out frame by frame", async ({ page }) => {
     await page.setViewportSize(WIDE);
     await page.goto(ERP);
-    const duration = () => page.locator("dui-app-shell").evaluate((s) => parseFloat(getComputedStyle(s).transitionDuration));
-    expect(await duration()).toBeGreaterThan(0);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    expect(await duration()).toBe(0);
+    const durations = await page.locator("dui-app-shell").evaluate((s) => getComputedStyle(s).transitionDuration);
+    expect(durations.split(",").every((v) => parseFloat(v) === 0), durations).toBe(true);
   });
 });
