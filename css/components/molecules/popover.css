@@ -96,7 +96,7 @@
  *   https://open-ui.org/components/interest-invokers.explainer/
  */
 
-[popover]:is([data-popover], [role="tooltip"]) {
+:where([popover]):is([data-popover], [role="tooltip"]) {
   /* Fallback without anchor positioning: centered at the bottom of the viewport. */
   inset: auto 0 var(--dui-space-l);
   margin-inline: auto;
@@ -104,7 +104,7 @@
   color: var(--dui-color-text);
 }
 
-[popover][data-popover] {
+:where([popover])[data-popover] {
   overscroll-behavior: contain;
   padding: var(--dui-space-s) var(--dui-space-m);
   background-color: var(--dui-elevation-popover-surface);
@@ -120,21 +120,21 @@
     overlay var(--dui-motion-duration-fast) allow-discrete;
 }
 
-[popover][data-popover]:popover-open {
+:where([popover])[data-popover]:popover-open {
   opacity: 1;
   scale: 1;
   transition-timing-function: var(--dui-motion-easing-spring);
 }
 
 @starting-style {
-  [popover][data-popover]:popover-open {
+  :where([popover])[data-popover]:popover-open {
     opacity: 0;
     scale: var(--dui-motion-zoom);
   }
 }
 
 /* Tooltip: small, inverse colors, never interactive content. */
-[popover][role="tooltip"] {
+:where([popover])[role="tooltip"] {
   padding: var(--dui-space-2xs) var(--dui-space-xs);
   max-inline-size: calc(var(--dui-measure) / 2);
   background-color: var(--dui-color-surface-inverse);
@@ -148,7 +148,7 @@
 
 /* Anchored next to the invoker where the browser supports anchor positioning. */
 @supports (position-area: block-end) {
-  [popover]:is([data-popover], [role="tooltip"]) {
+  :where([popover]):is([data-popover], [role="tooltip"]) {
     inset: auto;
     margin: var(--dui-space-2xs);
     position-area: block-end span-inline-end;
@@ -159,32 +159,32 @@
    * Menus grow out of the corner next to their invoker, not their own
    * centre (our choice, so the zoom reads as coming from the button).
    */
-  [popover][data-popover] {
+  :where([popover])[data-popover] {
     transform-origin: top left;
   }
 
-  [popover][data-popover]:dir(rtl) {
+  :where([popover])[data-popover]:dir(rtl) {
     transform-origin: top right;
   }
 
-  [popover][data-popover~="block-start"] {
+  :where([popover])[data-popover~="block-start"] {
     position-area: block-start span-inline-end;
     transform-origin: bottom left;
   }
 
-  [popover][data-popover~="block-start"]:dir(rtl) {
+  :where([popover])[data-popover~="block-start"]:dir(rtl) {
     transform-origin: bottom right;
   }
 
-  [popover][data-popover~="inline-start"] {
+  :where([popover])[data-popover~="inline-start"] {
     position-area: inline-start span-block-end;
   }
 
-  [popover][data-popover~="inline-end"] {
+  :where([popover])[data-popover~="inline-end"] {
     position-area: inline-end span-block-end;
   }
 
-  [popover][role="tooltip"] {
+  :where([popover])[role="tooltip"] {
     position-area: block-start;
   }
 }
@@ -196,7 +196,7 @@
    * white system background. Set both explicitly.
    * https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors
    */
-  [popover]:is([data-popover], [role="tooltip"]) {
+  :where([popover]):is([data-popover], [role="tooltip"]) {
     background-color: canvas;
     color: canvastext;
     border-color: canvastext;
