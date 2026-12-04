@@ -21,15 +21,16 @@ export const COMPONENT_GROUPS = /** @type {const} */ ([
 ]);
 
 /**
- * The levels the docs are organized by, in order. A pattern's `level`
- * front matter (molecule, organism, layout, token) maps to one of these.
+ * The levels the docs are organized by, in Docs sidebar order (./nav.mjs).
+ * A pattern's `level` front matter (molecule, organism, layout, token)
+ * maps to one of these.
  */
 export const LEVELS = /** @type {const} */ ([
   { level: "tokens", title: "Tokens", singular: "token" },
+  { level: "layouts", title: "Layouts", singular: "layout" },
   { level: "atoms", title: "Atoms", singular: "atom" },
   { level: "molecules", title: "Molecules", singular: "molecule" },
   { level: "organisms", title: "Organisms", singular: "organism" },
-  { level: "layouts", title: "Layouts", singular: "layout" },
 ]);
 
 /** Layout primitives may live in any of these; the first file of a name wins. */
