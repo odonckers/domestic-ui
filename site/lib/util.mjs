@@ -49,6 +49,12 @@ export const slugify = (text) =>
     .trim()
     .replace(/[\s-]+/g, "-");
 
+/** "visually hidden" → "Visually hidden". @param {string} text */
+export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The Markdown twin of a site page: "tokens/index.html" → "tokens/index.md". @param {string} path */
+export const twinPath = (path) => path.replace(/\.html$/, ".md");
+
 /** Codepoint order, so output never depends on the machine's locale. @param {string} a @param {string} b */
 export const byString = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 

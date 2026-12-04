@@ -16,6 +16,7 @@
  * selector does not include :root are conditions on the token, not tokens.
  */
 import { stripDecoration } from "./css-comments.mjs";
+import { capitalize } from "./util.mjs";
 
 /**
  * @typedef {{ condition: string, value: string, light: string, dark: string }} Condition
@@ -27,7 +28,7 @@ import { stripDecoration } from "./css-comments.mjs";
  * @property {string} description   from its comment, or ""
  * @property {Condition[]} conditions
  * @property {string} file          repo path
- * @typedef {{ name: string, slug: string, note: string, tokens: Token[] }} TokenGroup
+ * @typedef {{ name: string, note: string, tokens: Token[] }} TokenGroup
  * @typedef {object} TokenFile
  * @property {string} path          repo path, e.g. "css/tokens/semantic.css"
  * @property {string} slug          file name without .css
@@ -44,15 +45,9 @@ function groupFrom(comment) {
   const colon = text.match(/^([^:(]+):\s*([\s\S]*)$/);
   const paren = text.match(/^([^(]+?)\s*\(([^)]*)\)\s*\.?$/);
   const [name, note] = colon ? [colon[1].trim(), colon[2].trim()] : paren ? [paren[1].trim(), paren[2].trim()] : [text.replace(/\.$/, ""), ""];
-  return { name, slug: slugifyName(name), note, tokens: /** @type {Token[]} */ ([]) };
+  return { name, note, tokens: /** @type {Token[]} */ ([]) };
 }
 
-/** @param {string} name */
-const slugifyName = (name) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 /**
  * Parse one token file. Values are not resolved yet (see resolveTokens()).
@@ -66,7 +61,7 @@ export function parseTokenFile(css, path) {
   const headerText = header ? stripDecoration(header[1]) : "";
   const [first = "", ...rest] = headerText.split(/\n\s*\n/);
   const head = first.replace(/\s+/g, " ").trim().match(/^(.*?)\s*(?:\(([^)]*)\))?\.?$/);
-  const title = head?.[1] || `${slug.charAt(0).toUpperCase()}${slug.slice(1)} tokens`;
+  const title = head?.[1] || `${capitalize(slug)} tokens`;
   const tier = head?.[2] ?? "";
 
   /** @type {TokenGroup[]} */

@@ -6,12 +6,12 @@
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
-import { comments, dedent, headerComment, htmlKeyboard, parseHeader, parseKeyboard, parseLayerOrder, specLabel, specName } from "./css-comments.mjs";
+import { comments, dedent, findUrls, headerComment, htmlKeyboard, parseHeader, parseKeyboard, parseLayerOrder, specLabel, specName } from "./css-comments.mjs";
 import { splitSections, tokenize, plainText } from "./markdown.mjs";
 import { loadDemoViews } from "./demo-views.mjs";
 import { loadDiagrams } from "./diagrams.mjs";
 import { parseTokenFile, resolveTokens } from "./tokens.mjs";
-import { byString, firstSentence, readTitle, slugify, unescapeHtml } from "./util.mjs";
+import { byString, firstSentence, readTitle, slugify, unescapeHtml, capitalize } from "./util.mjs";
 
 /** Component groups under css/components/, and the milestone each lands in. */
 export const COMPONENT_GROUPS = /** @type {const} */ ([
@@ -276,10 +276,7 @@ const metaDescription = (html) => {
 };
 
 /** "visually-hidden" → "Visually hidden". @param {string} name */
-const titleFromName = (name) => {
-  const words = name.replace(/[-_]+/g, " ").trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
+const titleFromName = (name) => capitalize(name.replace(/[-_]+/g, " ").trim());
 
 /**
  * Where the markup API is used in the examples: a class="x" or an
@@ -341,7 +338,7 @@ export function loadModel(root) {
       const title = h1?.type === "heading" ? plainText(h1.text).replace(/^domestic-ui demos?:\s*/i, "") : d;
       const para = blocks.find((b) => b.type === "paragraph");
       const description = para?.type === "paragraph" ? firstSentence(para.text) : "";
-      return { name: d, title: title.charAt(0).toUpperCase() + title.slice(1), path: `demos/${d}/`, description };
+      return { name: d, title: capitalize(title), path: `demos/${d}/`, description };
     });
   const demosIntro = exists("demos/README.md") ? (tokenize(rootLinks(read("demos/README.md"), "demos")).find((b) => b.type === "paragraph")?.raw ?? "") : "";
 
@@ -589,7 +586,7 @@ export function loadModel(root) {
   });
   const baseOver = override("base");
   const baseExample = exists("examples/base.html") ? "examples/base.html" : null;
-  const allUrls = [...new Set(baseFiles.flatMap((f) => findAllUrls(f.css)))];
+  const allUrls = [...new Set(baseFiles.flatMap((f) => comments(f.css).flatMap(findUrls)))];
   /** @type {Component} */
   const base = {
     group: "base",
@@ -614,7 +611,7 @@ export function loadModel(root) {
     usedIn: [],
     files: baseFiles.map((f) => {
       const text = (f.doc.label || f.doc.summary).replace(/^Base:\s*/, "");
-      return { path: f.path, summary: text.charAt(0).toUpperCase() + text.slice(1) };
+      return { path: f.path, summary: capitalize(text) };
     }),
     overridePath: baseOver?.path ?? null,
     ourChoice: str(baseOver?.data["our-choice"]),
@@ -735,9 +732,6 @@ const restOfFirst = (first, summary) => {
   const rest = first.startsWith(summary) ? first.slice(summary.length).trim() : "";
   return rest ? [rest] : [];
 };
-
-/** Every URL in every comment of a CSS file. @param {string} css */
-const findAllUrls = (css) => comments(css).flatMap((c) => [...c.matchAll(/https?:\/\/[^\s<>"'`]+/g)].map((m) => m[0].replace(/[.,;:)]+$/, "")));
 
 /**
  * Specs from front matter ("Label: https://…") or else from URLs, labelled by host.

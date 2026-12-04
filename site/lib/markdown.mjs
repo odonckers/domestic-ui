@@ -96,6 +96,18 @@ const splitRow = (line) =>
     .map((cell) => cell.trim().replace(/\\\|/g, "|"));
 
 /**
+ * The rows of the pipe table that starts at line i, and the line after it.
+ * @param {string[]} lines
+ * @param {number} i a line where isTableStart() holds
+ */
+function readTable(lines, i) {
+  const rows = [splitRow(lines[i])];
+  let end = i + 2;
+  while (end < lines.length && lines[end].trim().startsWith("|")) rows.push(splitRow(lines[end++]));
+  return { rows, end };
+}
+
+/**
  * Parse Markdown into blocks. Each block keeps its raw source text.
  * @param {string} md
  * @returns {Block[]}
@@ -126,9 +138,8 @@ export function tokenize(md) {
       i++;
       blocks.push({ type: "heading", level: m[1].length, text: m[2], raw: line });
     } else if (isTableStart(lines, i)) {
-      const rows = [splitRow(line)];
-      i += 2;
-      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(splitRow(lines[i++]));
+      const { rows, end } = readTable(lines, i);
+      i = end;
       blocks.push({ type: "table", rows, raw: lines.slice(start, i).join("\n") });
     } else if (LIST_ITEM.test(line)) {
       i++;
@@ -292,9 +303,8 @@ function itemContent(text, options, table) {
   for (let i = 0; i < lines.length; ) {
     if (isTableStart(lines, i)) {
       flush();
-      const rows = [splitRow(lines[i])];
-      i += 2;
-      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(splitRow(lines[i++]));
+      const { rows, end } = readTable(lines, i);
+      i = end;
       parts.push(table(rows));
     } else run.push(lines[i++]);
   }

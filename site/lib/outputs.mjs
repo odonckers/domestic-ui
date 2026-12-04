@@ -6,9 +6,9 @@
 import { COMPONENT_GROUPS } from "./discovery.mjs";
 import { shiftHeadings } from "./markdown.mjs";
 import { NAV, navEntryOf } from "./nav.mjs";
-import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, rewriteRepoLinks, sortedPatterns } from "./pages.mjs";
+import { apiSummary, conventionShortMd, demoListMd, followsMd, installMd, patternStatus, principleListMd, rewriteRepoLinks, sortedPatterns } from "./pages.mjs";
 import { resolveSiteLinks, renderMarkdown } from "./templates.mjs";
-import { BLOB_URL, RAW_URL, REPO_URL, SITE_URL, releaseUrl, escapeMdCell, mdCode, unescapeHtml } from "./util.mjs";
+import { BLOB_URL, RAW_URL, REPO_URL, SITE_URL, releaseUrl, escapeMdCell, mdCode, unescapeHtml, twinPath } from "./util.mjs";
 
 /**
  * @typedef {import("./discovery.mjs").Model} Model
@@ -22,8 +22,6 @@ const README_HEADER =
 export function generateReadme(model) {
   const link = (/** @type {string} */ md) => resolveSiteLinks(md);
 
-  const principles = model.principles.sections.map((s, i) => `${i + 1}. [${s.title}](site:${s.sitePath})`).join("\n");
-
   // The API column is the group README's index cell where there is one, else the first word of each API line.
   const row = (/** @type {string} */ group, /** @type {import("./discovery.mjs").Component} */ c) => {
     const api = c.indexApi ? [c.indexApi] : apiSummary(c).map(mdCode);
@@ -32,7 +30,7 @@ export function generateReadme(model) {
   };
   // Available patterns are listed at their level; planned ones only under Patterns.
   const patternRow = (/** @type {string} */ level, /** @type {import("./discovery.mjs").Pattern} */ p) => {
-    const api = p.doc ? [...(p.doc.api ? p.doc.api.split("\n").map((l) => l.trim().split(/\s{2,}/)[0]).filter(Boolean) : []), ...p.doc.apiInline] : [];
+    const api = p.doc ? apiSummary(p.doc) : [];
     return `| ${level} | ${escapeMdCell(p.title)} | ${escapeMdCell(api.map(mdCode).join(", ") || "see the pattern page")} | [${p.title}](site:${p.sitePath}) |`;
   };
   const available = (/** @type {string} */ level) => sortedPatterns(model).filter((p) => p.available && p.level === level);
@@ -64,7 +62,7 @@ ${conventionShortMd(model)} Theme by overriding semantic \`--dui-*\` tokens ([To
 
 ## Principles
 
-${principles}
+${principleListMd(model)}
 
 ## Components
 
@@ -110,7 +108,7 @@ Link \`css/domestic.css\` (${model.version ? `copy \`css/\` from the v${model.ve
     model.guides.some((g) => g.sitePath === AUTHORING_GUIDE)
       ? `
 
-Writing a page? Read [Writing pages with no CSS](${SITE_URL}${AUTHORING_GUIDE.replace(/\.html$/, ".md")}) first: the rules, a whole page to start from and every documented attribute, word, class and element. A page written to it needs no CSS of its own; \`node scripts/check-markup.mjs page.html\` checks that.`
+Writing a page? Read [Writing pages with no CSS](${SITE_URL}${twinPath(AUTHORING_GUIDE)}) first: the rules, a whole page to start from and every documented attribute, word, class and element. A page written to it needs no CSS of its own; \`node scripts/check-markup.mjs page.html\` checks that.`
       : ""
   }`;
 }
@@ -123,12 +121,12 @@ const AUTHORING_GUIDE = "guides/writing-pages.html";
  * @param {Page[]} pages
  */
 export function generateLlms(model, pages) {
-  const entry = (/** @type {Page} */ p) => `- [${p.title}](${SITE_URL}${p.path.replace(/\.html$/, ".md")}): ${p.description}`;
+  const entry = (/** @type {Page} */ p) => `- [${p.title}](${SITE_URL}${twinPath(p.path)}): ${p.description}`;
   // Available patterns link to their Markdown twin; planned ones are named with their milestone only.
   const patterns = new Map(
     sortedPatterns(model).map((p) => {
       const note = `${p.summary} ${p.standards.length ? `Follows ${followsMd(p)}.` : followsMd(p)}`;
-      return [p.sitePath, p.available ? `- [${p.title}](${SITE_URL}${p.sitePath.replace(/\.html$/, ".md")}): Available. ${note}` : `- ${p.title}: ${patternStatus(p)}. ${note}`];
+      return [p.sitePath, p.available ? `- [${p.title}](${SITE_URL}${twinPath(p.sitePath)}): Available. ${note}` : `- ${p.title}: ${patternStatus(p)}. ${note}`];
     }),
   );
   const demos = model.demos.map(

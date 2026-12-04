@@ -17,6 +17,7 @@
  * between the tables. "on <element>" at the start of the second column
  * becomes the Where column.
  */
+import { capitalize, escapeMdCell } from "./util.mjs";
 
 /** A row start: something, two or more spaces, something. */
 const ROW_RE = /^(\S.*?)\s{2,}(\S.*)$/;
@@ -101,9 +102,6 @@ function splitWhere(text) {
   return { where: text.slice(3).trim(), effect: "" };
 }
 
-/** Escape a Markdown table cell. @param {string} text */
-const cell = (text) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
-
 /**
  * Rows to a Markdown table: Attribute or value | Where | Effect (Where
  * only when a row has one).
@@ -116,13 +114,13 @@ function tableMd(rows, prose) {
   const head = where ? ["Attribute or value", "Where", "Effect"] : ["Attribute or value", "Effect"];
   const lines = parsed.map((r) => {
     const cells = [`\`${r.attr.replace(/`/g, "")}\``, ...(where ? [codeMd(r.where, prose)] : []), codeMd(r.effect, prose)];
-    return `| ${cells.map(cell).join(" | ")} |`;
+    return `| ${cells.map(escapeMdCell).join(" | ")} |`;
   });
   return [`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...lines].join("\n");
 }
 
 /** Sentence case, unless the text opens with code ("data-alert=…"). @param {string} text */
-const capital = (text) => (text.search(CODE_RE) === 0 || /^[a-z][\w-]*[=(]/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1));
+const capital = (text) => (text.search(CODE_RE) === 0 || /^[a-z][\w-]*[=(]/.test(text) ? text : capitalize(text));
 
 /**
  * An API block as Markdown: tables of rows, prose paragraphs between them.

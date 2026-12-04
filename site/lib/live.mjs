@@ -13,7 +13,7 @@
  *   static page: <meta http-equiv="refresh"> with no delay (WCAG 2.2.1 allows
  *   an instant redirect), a canonical link, noindex, and a visible link.
  */
-import { SITE_URL, escapeHtml, relativeUrl } from "./util.mjs";
+import { SITE_URL, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 
 /** @typedef {import("./discovery.mjs").Snippet} Snippet */
 
@@ -78,4 +78,4 @@ export function redirectPage(from, to, title) {
  * @param {string} to
  * @param {string} title
  */
-export const redirectMarkdown = (to, title) => `# Moved\n\nThis page moved to [${title}](${SITE_URL}${to.replace(/\.html$/, ".md")}).\n`;
+export const redirectMarkdown = (to, title) => `# Moved\n\nThis page moved to [${title}](${SITE_URL}${twinPath(to)}).\n`;

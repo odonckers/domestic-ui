@@ -18,9 +18,9 @@
  *   [data-scroll="inline"] region (site.css).
  * - Visible focus, color-scheme and forced colors come from the base CSS.
  */
-import { markdownToHtml, uniqueId } from "./markdown.mjs";
+import { inline, markdownToHtml, uniqueId } from "./markdown.mjs";
 import { renderBreadcrumb, renderNav, renderPrevNext, renderSections } from "./nav.mjs";
-import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl } from "./util.mjs";
+import { REPO_URL, SITE_URL, BLOB_URL, THEMES, THEME_KEY, THEME_RESTORE, escapeHtml, relativeUrl, twinPath } from "./util.mjs";
 
 /** @typedef {import("./pages.mjs").Page} Page */
 
@@ -35,8 +35,10 @@ export function renderHtml(page, tree) {
   const link = (/** @type {string} */ target) => relativeUrl(page.path, target);
   const resolveLink = (/** @type {string} */ href) => (href.startsWith("site:") ? link(href.slice(5)) : href);
   const ids = new Set(["main"]);
+  /** @type {import("./pages.mjs").HtmlContext} */
   const ctx = {
     link,
+    inline: (text) => inline(text, { resolveLink }),
     heading: (/** @type {number} */ level, /** @type {string} */ text) => `<h${level} id="${uniqueId(text, ids)}">${escapeHtml(text)}</h${level}>`,
   };
   const body = page.blocks.map((b) => (b.html ? b.html(ctx) : markdownToHtml(b.md, { resolveLink, ids, caption: page.heading }))).join("\n");
@@ -55,7 +57,7 @@ export function renderHtml(page, tree) {
 ${THEMES.map((t) => `    <link rel="stylesheet" href="${link(`css/themes/${t.id}.css`)}">`).join("\n")}
     <script>${THEME_RESTORE}</script>
     <link rel="stylesheet" href="${link("site.css")}">
-    <link rel="alternate" type="text/markdown" href="${link(page.path.replace(/\.html$/, ".md"))}">
+    <link rel="alternate" type="text/markdown" href="${link(twinPath(page.path))}">
     <script type="module" src="${link("web-components/dui-app-shell.js")}"></script>
     <script type="module" src="${link("web-components/dui-tooltip.js")}"></script>
     <script type="module" src="${link("web-components/dui-combobox.js")}"></script>
@@ -174,7 +176,7 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${h.text}</a></li>`).join("\n
 export function resolveSiteLinks(md, twins) {
   return md.replace(/\]\(site:([^)\s]*)\)/g, (_, target) => {
     const [path, hash = ""] = target.split(/(?=#)/);
-    const url = twins?.has(path) ? path.replace(/\.html$/, ".md") : path;
+    const url = twins?.has(path) ? twinPath(path) : path;
     return `](${SITE_URL}${url}${hash})`;
   });
 }

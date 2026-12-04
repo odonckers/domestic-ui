@@ -19,6 +19,7 @@ import { redirectMarkdown, redirectPage, renderPage } from "./lib/live.mjs";
 import { addOtherSystems, loadOtherSystems } from "./lib/other-systems.mjs";
 import { LIVE_DEMO, buildPages } from "./lib/pages.mjs";
 import { renderHtml, renderMarkdown } from "./lib/templates.mjs";
+import { twinPath } from "./lib/util.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..");
@@ -129,7 +130,7 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
     mkdirSync(dirname(file), { recursive: true });
     html[page.path] = result.html(page);
     writeFileSync(file, html[page.path]);
-    writeFileSync(file.replace(/\.html$/, ".md"), result.markdown(page));
+    writeFileSync(join(out, twinPath(page.path)), result.markdown(page));
   }
   // Render pages (live/), then redirects at the old example URLs (see ./lib/live.mjs).
   const put = (/** @type {string} */ path, /** @type {string} */ text) => {

@@ -17,7 +17,7 @@ import { previewKind } from "./tokens.mjs";
 import { loadVocabulary, vocabularyMd } from "./vocabulary.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify } from "./util.mjs";
+import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify, capitalize } from "./util.mjs";
 
 /**
  * @typedef {import("./discovery.mjs").Model} Model
@@ -25,7 +25,10 @@ import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml,
  * @typedef {import("./discovery.mjs").Pattern} Pattern
  * @typedef {import("./discovery.mjs").Guide} Guide
  * @typedef {import("./discovery.mjs").Snippet} Snippet
- * @typedef {{ link: (target: string) => string, heading: (level: number, text: string) => string }} HtmlContext
+ * @typedef {object} HtmlContext what an HTML block needs from the page it renders on
+ * @property {(target: string) => string} link  a site path as a URL relative to the page
+ * @property {(md: string) => string} inline    inline Markdown to HTML, "site:" links resolved
+ * @property {(level: number, text: string) => string} heading  a heading with an id unique on the page
  * @typedef {{ md: string, html?: (ctx: HtmlContext) => string, inFull?: false }} Block  inFull false: on the page and its twin, not in llms-full.txt
  * @typedef {"home" | "principles" | "tokens" | "base" | "layouts" | "atoms" | "molecules" | "organisms" | "patterns" | "web-components" | "guides" | "explainers" | "demos" | "contributing" | "changelog"} Section
  * @typedef {object} Page
@@ -199,17 +202,17 @@ function conventionMd(model) {
   const why = conventionWhy(model);
   return `Each component exposes one \`data-<component>\` attribute. Its value is space-separated words matched with the [\`~=\` selector](${ATTRIBUTE_SELECTORS_URL}), like [\`rel\`](${REL_URL}): \`data-button="primary small"\`. State uses native attributes and ARIA: \`disabled\`, \`aria-disabled\`, \`aria-busy\`, \`aria-invalid\`.
 
-${why ? `**Our choice:** ${why}\n\n` : ""}Layout primitives and utilities: ${classApis(model)}. Base elements need no API.`;
+${why ? `${ourChoiceMd(why)}\n\n` : ""}Layout primitives and utilities: ${classApis(model)}. Base elements need no API.`;
 }
 
 /** The convention in one paragraph, for llms.txt. @param {Model} model */
 export const conventionShortMd = (model) =>
   `Components: one \`data-<component>\` attribute of space-separated words matched with \`~=\` (\`data-button="primary small"\`), no classes; state via native attributes and ARIA. Layout primitives and utilities: ${classApis(model)}.`;
 
-/** One-line API summary: first word of each API line. @param {Component} c */
-export function apiSummary(c) {
-  const lines = c.api ? c.api.split("\n").map((l) => l.trim().split(/\s{2,}/)[0]).filter(Boolean) : [];
-  return [...lines, ...c.apiInline];
+/** One-line API summary: first word of each API line, then the inline ones. @param {{ api: string | null, apiInline: string[] }} doc a component or a pattern's header doc */
+export function apiSummary(doc) {
+  const lines = doc.api ? doc.api.split("\n").map((l) => l.trim().split(/\s{2,}/)[0]).filter(Boolean) : [];
+  return [...lines, ...doc.apiInline];
 }
 
 /** Every component-like page, in docs order. @param {Model} model */
@@ -230,7 +233,7 @@ export const sortedPatterns = (model) => {
 const specLink = (s) => `[${s.label}](${s.url})`;
 
 /** What a pattern follows: its standards, or its Our choice line. @param {Pattern} p */
-export const followsMd = (p) => (p.standards.length ? p.standards.map(specLink).join(", ") : `**Our choice:** ${p.ourChoice}`);
+export const followsMd = (p) => (p.standards.length ? p.standards.map(specLink).join(", ") : ourChoiceMd(p.ourChoice));
 
 /** @param {Pattern} p */
 const patternLine = (p) => `- [${p.title}](site:${p.sitePath}): ${p.summary}${p.available ? "" : ` ${patternStatus(p)}.`}`;
@@ -316,7 +319,6 @@ const HERO_SNIPPETS = [
  * @param {HtmlContext} ctx
  */
 function heroHtml(model, ctx) {
-  const resolveLink = (/** @type {string} */ href) => (href.startsWith("site:") ? ctx.link(href.slice(5)) : href);
   const intro = model.intro.replace(/\s+/g, " ").trim();
   const lead = firstSentence(intro);
   const rest = intro.slice(lead.length).trim();
@@ -327,9 +329,9 @@ function heroHtml(model, ctx) {
     return `<iframe class="example-frame" data-live data-preview src="${escapeHtml(ctx.link(s.live))}" title="Live example: ${escapeHtml(name)}" loading="lazy"></iframe>`;
   });
   return `<div class="docs-hero">
-<p class="docs-hero-lead">${inline(lead, { resolveLink })}</p>
+<p class="docs-hero-lead">${ctx.inline(lead)}</p>
 <p class="docs-hero-actions"><a href="#install-and-use" data-button="primary">Get started</a> <a href="${REPO_URL}" data-button="secondary">GitHub</a></p>
-${rest ? `<p>${inline(rest, { resolveLink })}</p>` : ""}
+${rest ? `<p>${ctx.inline(rest)}</p>` : ""}
 ${frames.length ? `<div class="docs-hero-preview" role="group" aria-label="Live examples">
 ${frames.join("\n")}
 </div>` : ""}
@@ -345,8 +347,8 @@ const organizationMd = (model) => {
   return `The sidebar follows Brad Frost's [Atomic Design](${ATOMIC_DESIGN_URL}): [tokens](site:tokens/index.html), then [base elements](site:${model.base.sitePath}) and [layouts](site:layouts/index.html), then ${levels.slice(0, -1).join(", ")} and ${levels.at(-1)}. [Patterns](site:patterns/index.html) combine them, and [web components](site:${WEB_COMPONENTS_PATH}) add the behavior HTML lacks. The [principles](site:principles/index.html) explain each choice; [explainers](site:explainers/index.html) cover the patterns no standard does.`;
 };
 
-/** @param {Model} model */
-const principleListMd = (model) => model.principles.sections.map((s, i) => `${i + 1}. [${s.title}](site:${s.sitePath})`).join("\n");
+/** The principles as a numbered list of links. @param {Model} model */
+export const principleListMd = (model) => model.principles.sections.map((s, i) => `${i + 1}. [${s.title}](site:${s.sitePath})`).join("\n");
 
 /** Token pages with their counts and groups. @param {Model} model */
 const tokenListMd = (model) =>
@@ -573,6 +575,9 @@ const conditionLines = (t, html) =>
     return `With ${code(c.condition)}: ${code(c.value)}${resolved}.`;
   });
 
+/** A quoted family name made of plain words is the same unquoted ("Cascadia Code" → Cascadia Code). @param {string} value */
+const unquoteFamilies = (value) => value.replace(/"([A-Za-z][\w -]*)"/g, "$1");
+
 /**
  * A decorative preview of one value. Values are literal (resolved), never
  * var(), so the dark preview shows the dark value whatever the page scheme.
@@ -580,8 +585,7 @@ const conditionLines = (t, html) =>
  * @param {string} value
  */
 function previewHtml(kind, value) {
-  // A quoted family name made of plain words is the same unquoted ("Cascadia Code" → Cascadia Code).
-  const css = kind === "font-family" ? value.replace(/"([A-Za-z][\w -]*)"/g, "$1") : value;
+  const css = kind === "font-family" ? unquoteFamilies(value) : value;
   // A value that would need HTML escaping in the style attribute gets no preview (see previewable()).
   if (kind === "text" || !previewable(css)) return "";
   const style = `--preview: ${css}`;
@@ -618,7 +622,7 @@ const previewable = (value) => !/[&<>"';]/.test(value);
  */
 function previewCell(t) {
   const shown = previewKind(t);
-  const kind = previewable(shown === "font-family" ? t.light.replace(/"([A-Za-z][\w -]*)"/g, "$1") : t.light) ? shown : "text";
+  const kind = previewable(shown === "font-family" ? unquoteFamilies(t.light) : t.light) ? shown : "text";
   if (kind === "text") return '<span class="token-text-only" data-text="muted">None</span>';
   const one = (/** @type {"light" | "dark"} */ scheme) => `<span class="token-sample" data-color-scheme="${scheme}"><span aria-hidden="true">${previewHtml(kind, t[scheme])}</span></span>`;
   return t.light === t.dark && kind !== "color" ? one("light") : `${one("light")}${one("dark")}`;
@@ -633,7 +637,7 @@ function previewCell(t) {
 function tokenFilePage(model, f) {
   const count = f.groups.reduce((n, g) => n + g.tokens.length, 0);
   const fileLink = `[\`${f.path}\`](${BLOB_URL}${f.path})`;
-  const intro = [f.tier ? `**${f.tier.charAt(0).toUpperCase()}${f.tier.slice(1)}.** ` : "", f.intro.split("\n\n").map((p) => tokenIntroMd(model, p)).join("\n\n")].join("");
+  const intro = [f.tier ? `**${capitalize(f.tier)}.** ` : "", f.intro.split("\n\n").map((p) => tokenIntroMd(model, p)).join("\n\n")].join("");
   const short = f.title.toLowerCase();
 
   /** @type {Block} */
@@ -648,7 +652,7 @@ function tokenFilePage(model, f) {
   };
 
   const groupBlock = (/** @type {TokenFile["groups"][number]} */ g) => {
-    const note = g.note ? `${commentMd(g.note.charAt(0).toUpperCase() + g.note.slice(1)).replace(/([^.])$/, "$1.")}` : "";
+    const note = g.note ? `${commentMd(capitalize(g.note)).replace(/([^.])$/, "$1.")}` : "";
     const descMd = (/** @type {Token} */ t) => {
       const d = tokenDescription(t);
       return [d.text ? `${d.text}${d.from === "PRINCIPLES.md" ? " †" : ""}` : "No description yet.", ...conditionLines(t, false)].join(" ");
@@ -814,7 +818,7 @@ function liveExampleBlocks(model, snippets, usedIn = []) {
         html: (/** @type {HtmlContext} */ ctx) =>
           [
             ctx.heading(3, s.name),
-            ...(about ? [`<p>${inline(about, { resolveLink: (href) => (href.startsWith("site:") ? ctx.link(href.slice(5)) : href) })}</p>`] : []),
+            ...(about ? [`<p>${ctx.inline(about)}</p>`] : []),
             s.live
               ? `<iframe class="example-frame" data-live${TALL_RE.test(s.code) ? " data-tall" : ""} src="${escapeHtml(ctx.link(s.live))}" title="Live example: ${escapeHtml(s.name)}"></iframe>`
               : `<p>${inline(note)}</p>`,
@@ -840,6 +844,7 @@ const withoutUrls = (text) =>
     .replace(/[,:;]\)/g, ")")
     .replace(/[,:;]\s*$/, ".")
     .trim();
+
 
 /** Sentences of comment prose. @param {string} text */
 const sentences = (text) => text.split(/(?<=[.!?])\s+(?=[A-Z<"`(])/).map((s) => s.trim()).filter(Boolean);
