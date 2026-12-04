@@ -14,7 +14,7 @@ import { schemes, withoutMotion } from "./helpers.js";
 
 /** Wait for CSS transitions to finish, so geometry and colors are final. */
 const settle = (/** @type {import("@playwright/test").Page} */ page) =>
-  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+  page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => {}))));
 
 /**
  * Delete every CSS rule of a given type (and every rule whose text matches) from

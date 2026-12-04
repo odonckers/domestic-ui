@@ -66,6 +66,9 @@
   justify-content: flex-end;
   gap: var(--dui-space-xs);
   padding: var(--dui-space-s) var(--dui-space-m);
+
+  /* Clear of a phone's home bar when the page uses viewport-fit=cover. */
+  padding-block-end: max(var(--dui-space-s), env(safe-area-inset-bottom, 0));
   background-color: var(--dui-elevation-overlay-surface);
   border: var(--dui-border-width) solid transparent;
   border-radius: var(--dui-radius-surface);
