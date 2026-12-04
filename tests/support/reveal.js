@@ -80,7 +80,12 @@ async function revealTabs(page, check) {
 
 /** @param {Page} page @param {Check} check */
 async function revealTooltips(page, check) {
-  for (const trigger of await page.locator("dui-tooltip [aria-describedby]").all()) {
+  const triggers = await page.locator("dui-tooltip [aria-describedby]").all();
+  if (!triggers.length) return;
+  // A tooltip shows on keyboard focus only (:focus-visible). Earlier states were opened with the
+  // mouse, so a Tab press first puts the page back in keyboard modality for the script's focus().
+  await page.keyboard.press("Tab");
+  for (const trigger of triggers) {
     await trigger.focus();
     await expect(page.locator("[role='tooltip']:popover-open")).toHaveCount(1);
     await settleAnimations(page);
@@ -147,8 +152,8 @@ export async function revealEach(page, check) {
   await revealPopovers(page, check);
   await revealComboboxes(page, check);
   await revealTabs(page, check);
-  await revealTooltips(page, check);
   await revealToasts(page, check);
   await revealDrawers(page, check);
+  await revealTooltips(page, check);
   await revealDetails(page, check);
 }

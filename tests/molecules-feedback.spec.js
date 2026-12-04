@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { withoutMotion } from "./helpers.js";
-import { axe, box } from "./support/page.js";
+import { axe, box, withInPage } from "./support/page.js";
 
 /*
  * Molecule behavior, content and feedback: card, alerts and toasts, and the no-JavaScript fallbacks. Axe runs on every page and revealed state in a11y.spec.js.
@@ -8,6 +8,7 @@ import { axe, box } from "./support/page.js";
 
 test.describe("card", () => {
   test.beforeEach(async ({ page }) => {
+    await withInPage(page);
     await page.goto("examples/molecules/card.html");
   });
 
