@@ -154,6 +154,25 @@ table[data-table~="sticky"] > thead > tr > :is(th, td) {
   scroll-padding-block-start: calc(var(--dui-size-control) + var(--dui-space-cell));
 }
 
+/*
+ * In a page-scrolling app shell (css/layout/app-shell.css) the app bar
+ * sticks too: the header sticks under it, and focused rows stay clear of
+ * both. The app bar is one row: a control, its block padding and its
+ * bottom border.
+ */
+@container dui-app-shell (inline-size >= 48rem) {
+  [data-app-shell~="page"] table[data-table~="sticky"]:not([data-scroll] > table) > thead > tr > :is(th, td) {
+    inset-block-start: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width));
+  }
+}
+
+@media (width >= 48rem) {
+  :root:has([data-app-shell~="page"]:not([data-app-shell~="contained"]) table[data-table~="sticky"]:not([data-scroll] > table)),
+  [data-app-shell~="page"][data-app-shell~="contained"]:has(table[data-table~="sticky"]:not([data-scroll] > table)) {
+    scroll-padding-block-start: calc(var(--dui-size-control) * 2 + var(--dui-space-xs) * 2 + var(--dui-border-width) + var(--dui-space-cell));
+  }
+}
+
 /* Number columns */
 table[data-table] :is(th, td)[data-table~="number"] {
   text-align: end;

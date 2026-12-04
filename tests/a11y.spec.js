@@ -16,7 +16,8 @@ const settle = (page) =>
     // Two frames first: under CI load WebKit can report no animations before an
     // @starting-style transition has started, and axe then reads mid-fade colors.
     for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+    // Only time-based animations: scroll-driven ones (css/layout/scroll.css edge fades) never finish.
+    await Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => {})));
   });
 
 for (const path of examples) {
