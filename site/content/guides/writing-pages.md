@@ -30,6 +30,12 @@ A page that is not an app: a site header with the brand and a `<nav>`, the conte
 
 {{page: examples/pages/content-page.html}}
 
+## A landing page
+
+A content page made of bands: each `<section data-band>` in `<main>` runs the full window width with its content kept in the column. `data-band="hero"` opens the page with a hero-size title, and `data-surface="inverse"` turns a band dark for a call to action.
+
+{{page: examples/pages/landing-page.html}}
+
 ## A sign-in page
 
 A `<main>` whose only child is one [card](site:patterns/card.html) is a narrow page, centered on both axes when there is no site header: sign-in, sign-up and error pages.

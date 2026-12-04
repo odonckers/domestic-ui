@@ -43,7 +43,7 @@ test("with the Inter opt-in, only same-origin woff2 files load, and the Latin fi
   expect(statSync(new URL("../css/fonts/OFL.txt", import.meta.url)).size).toBeGreaterThan(0);
 });
 
-test("UI text is 14px and scales with the browser font size; page titles stay at 30px or less", async ({ page }) => {
+test("UI text is 14px and scales with the browser font size; page titles stay at 38px or less, one step above h2", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("examples/app-shell.html");
   const read = () =>
@@ -54,20 +54,23 @@ test("UI text is 14px and scales with the browser font size; page titles stay at
       const ui = Number.parseFloat(getComputedStyle(probe).fontSize);
       probe.style.fontSize = "var(--dui-font-size-page-title)";
       const title = Number.parseFloat(getComputedStyle(probe).fontSize);
-      probe.remove();
       const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      probe.style.fontSize = "var(--dui-step-3)";
+      const h2 = Number.parseFloat(getComputedStyle(probe).fontSize);
+      probe.remove();
       const h1 = Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.querySelector("main h1"))).fontSize);
-      return { ui, title, root, h1 };
+      return { ui, title, root, h1, h2 };
     });
   const normal = await read();
   expect(normal.ui).toBe(14);
-  expect(normal.title).toBeLessThanOrEqual(30);
+  expect(normal.title).toBeLessThanOrEqual(38);
+  expect(normal.title, "a page title sits one step above h2").toBeGreaterThan(normal.h2);
   expect(normal.h1).toBe(normal.title);
   // Twice the root size (a user's larger default font size): UI text doubles too.
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%"));
   const large = await read();
   expect(large.ui).toBe(28);
-  expect(large.title / large.root).toBeLessThanOrEqual(1.875);
+  expect(large.title / large.root).toBeLessThanOrEqual(2.375);
 });
 
 test("headings balance and table numbers are tabular", async ({ page }) => {

@@ -310,7 +310,7 @@
   background-color: var(--dui-elevation-flat-surface);
 }
 
-/* An app page title, not a display heading: 30px at most (--dui-font-size-page-title). */
+/* An app page title, not a display heading: 38px at most (--dui-font-size-page-title). */
 [data-app-shell] > main h1 {
   font-size: var(--dui-font-size-page-title);
 }
