@@ -185,3 +185,76 @@ test.describe("dui-toolbar", () => {
     await expect(page.getByRole("button", { name: "Strike" })).toBeFocused();
   });
 });
+
+test.describe("dui-table", () => {
+  const TABLE = `
+    <dui-table>
+      <div role="toolbar" aria-label="Bulk actions">
+        <button type="button">Ship</button>
+        <button type="button" disabled>Export</button>
+      </div>
+      <p role="status"></p>
+      <table data-table>
+        <caption>Orders</caption>
+        <thead><tr><td></td><th scope="col">Order</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" aria-label="Select order 1"></td><th scope="row">1</th></tr>
+          <tr><td><input type="checkbox" aria-label="Select order 2"></td><th scope="row">2</th></tr>
+        </tbody>
+      </table>
+    </dui-table>`;
+
+  test.beforeEach(async ({ page }) => {
+    await mount(page, TABLE, ["dui-table"]);
+  });
+
+  test("a bulk action the page disabled stays disabled when rows are selected", async ({ page }) => {
+    const ship = page.getByRole("button", { name: "Ship" });
+    const exportButton = page.getByRole("button", { name: "Export" });
+    await expect(ship).toBeDisabled();
+    await page.getByRole("checkbox", { name: "Select order 1" }).check();
+    await expect(ship).toBeEnabled();
+    await expect(exportButton).toBeDisabled();
+    await page.getByRole("checkbox", { name: "Select order 1" }).uncheck();
+    await page.getByRole("checkbox", { name: "Select order 2" }).check();
+    await expect(exportButton).toBeDisabled();
+  });
+
+  test("focus moves to select all when a bulk action clears the selection", async ({ page }) => {
+    await page.getByRole("button", { name: "Ship" }).evaluate((ship) => {
+      ship.addEventListener("click", () => {
+        for (const box of document.querySelectorAll("tbody input:checked")) /** @type {HTMLInputElement} */ (box).click();
+      });
+    });
+    await page.getByRole("checkbox", { name: "Select order 1" }).check();
+    await page.getByRole("button", { name: "Ship" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Ship" })).toBeDisabled();
+    await expect(page.getByRole("checkbox", { name: "Select all rows" })).toBeFocused();
+  });
+
+  test("select all fires input and change on each row it changes", async ({ page }) => {
+    await page.getByRole("checkbox", { name: "Select order 2" }).check();
+    await page.evaluate(() => {
+      /** @type {string[]} */
+      const log = [];
+      Object.assign(window, { log });
+      for (const box of document.querySelectorAll("tbody input")) {
+        const input = /** @type {HTMLInputElement} */ (box);
+        for (const type of ["input", "change"]) input.addEventListener(type, () => log.push(`${type}:${input.getAttribute("aria-label")}:${input.checked}`));
+      }
+    });
+    await page.getByRole("checkbox", { name: "Select all rows" }).check();
+    await expect(page.getByRole("checkbox", { name: "Select order 1" })).toBeChecked();
+    expect(await page.evaluate(() => /** @type {any} */ (window).log)).toEqual(["input:Select order 1:true", "change:Select order 1:true"]);
+    await page.getByRole("checkbox", { name: "Select all rows" }).uncheck();
+    expect(await page.evaluate(() => /** @type {any} */ (window).log)).toEqual([
+      "input:Select order 1:true",
+      "change:Select order 1:true",
+      "input:Select order 1:false",
+      "change:Select order 1:false",
+      "input:Select order 2:false",
+      "change:Select order 2:false",
+    ]);
+  });
+});
