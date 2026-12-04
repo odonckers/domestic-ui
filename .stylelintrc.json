@@ -1,11 +1,51 @@
 {
   "extends": ["stylelint-config-standard"],
+  "ignoreDisables": true,
   "rules": {
     "custom-property-pattern": [
-      "^(dui-[a-z0-9]+(-{1,2}[a-z0-9]+)*|(stack|cluster|grid)-[a-z]+)$",
+      "^(dui-[a-z0-9]+(-{1,2}[a-z0-9]+)*|(stack|cluster|grid)-[a-z]+|_[a-z][a-z0-9-]*)$",
       {
-        "message": "Expected custom property \"%s\" to be a --dui-* token (kebab-case, \"--\" allowed for negative steps) or a documented layout property"
+        "message": "Expected custom property \"%s\" to be a --dui-* token (kebab-case, \"--\" allowed for negative steps) a documented layout property, or a private --_* property declared and read in one file"
       }
+    ],
+    "declaration-block-no-duplicate-properties": true,
+    "selector-max-specificity": [
+      "0,4,4",
+      { "message": "Selector \"%s\" is above specificity %s. Put qualifiers in :where() so a component root stays at one class or attribute." }
+    ],
+    "selector-max-compound-selectors": [
+      9,
+      { "message": "Selector \"%s\" has more than %s compound selectors. Start from the nearest component part, or nest under the root." }
+    ],
+    "at-rule-disallowed-list": [
+      ["keyframes"],
+      { "message": "@keyframes is not allowed: PRINCIPLES.md (Motion) says transitions only." }
+    ],
+    "property-disallowed-list": [
+      ["animation", "animation-name"],
+      { "message": "\"%s\" is not allowed: PRINCIPLES.md (Motion) says transitions only." }
+    ],
+    "function-disallowed-list": [
+      ["light-dark", "color-mix"],
+      { "message": "%s() derives a color in a component. Read a semantic --dui-color-* token; derivations live in css/tokens/." }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["css/tokens/**", "css/themes/**"],
+      "rules": { "function-disallowed-list": null }
+    },
+    {
+      "files": ["css/components/atoms/switch.css"],
+      "rules": { "function-disallowed-list": ["color-mix"] }
+    },
+    {
+      "files": ["css/components/molecules/alerts.css"],
+      "rules": { "function-disallowed-list": ["light-dark"] }
+    },
+    {
+      "files": ["css/layout/scroll.css", "css/components/organisms/data-table.css"],
+      "rules": { "at-rule-disallowed-list": null, "property-disallowed-list": null }
+    }
+  ]
 }

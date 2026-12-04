@@ -129,17 +129,176 @@ dui-table {
  * Separate borders (with no spacing) belong to their cells, so the
  * header's bottom border moves with a sticky header; collapsed borders
  * belong to the table and stay behind.
+ * Our choice: the root is in :where(), so a rule here weighs only what it
+ * adds past the table, and no other component selects table parts.
  */
-table[data-table] {
+:where(table[data-table]) {
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--dui-font-size-ui);
-}
 
-/* An opaque header surface, so rows never show through a sticky header. */
-table[data-table] > thead > tr > :is(th, td) {
-  block-size: var(--dui-size-control);
-  background-color: var(--dui-color-surface);
+  /* An opaque header surface, so rows never show through a sticky header. */
+  & > thead > tr > :is(th, td) {
+    block-size: var(--dui-size-control);
+    background-color: var(--dui-color-surface);
+  }
+
+  /* Number columns */
+  & :is(th, td)[data-table~="number"] {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Sort buttons fill their header cell. */
+  & > thead > tr > th:has(> button) {
+    padding: 0;
+  }
+
+  & > thead > tr > th > button {
+    justify-content: flex-start;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--dui-space-cell);
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+  }
+
+  & > thead > tr > th[data-table~="number"] > button {
+    justify-content: flex-end;
+  }
+
+  @media (hover: hover) {
+    & > thead > tr > th > button:hover {
+      background-color: var(--dui-color-surface-hover);
+    }
+  }
+
+  /* Inside the cell, so the scroll container never clips the ring. */
+  & > thead > tr > th > button:focus-visible {
+    outline-offset: calc(-1 * var(--dui-focus-width));
+  }
+
+  /* The sort arrow: hidden from assistive technology, which hears aria-sort. */
+  & > thead > tr > th > button > [aria-hidden="true"]:last-child::before {
+    content: "\2195";
+    color: var(--dui-color-text-muted);
+  }
+
+  & > thead > tr > th[aria-sort="ascending"] > button > [aria-hidden="true"]:last-child::before {
+    content: "\25B2";
+    color: inherit;
+  }
+
+  & > thead > tr > th[aria-sort="descending"] > button > [aria-hidden="true"]:last-child::before {
+    content: "\25BC";
+    color: inherit;
+  }
+
+  /* Empty state: one cell across every column. */
+  & > tbody > tr > td[colspan]:only-child {
+    padding: var(--dui-space-xl) var(--dui-space-m);
+    text-align: center;
+    vertical-align: middle;
+    color: var(--dui-color-text-muted);
+
+    & > :first-child {
+      color: var(--dui-color-text);
+      font-weight: var(--dui-font-weight-strong);
+    }
+
+    & > * + * {
+      margin-block-start: var(--dui-space-xs);
+    }
+  }
+
+  @media (hover: hover) {
+    & > tbody > tr:not([aria-hidden="true"], :has(> td[colspan]:only-child)):hover > * {
+      background-color: var(--dui-color-surface-raised);
+    }
+  }
+
+  /* Selection: the checkbox cell, and a label that is the whole target. */
+  & > :is(thead, tbody) > tr > :is(th, td):first-child:has(> label > input[type="checkbox"]) {
+    inline-size: var(--dui-size-control);
+    padding-block: 0;
+  }
+
+  & > :is(thead, tbody) > tr > :first-child > label:has(> input[type="checkbox"]) {
+    justify-content: center;
+    inline-size: auto;
+    min-inline-size: var(--dui-size-control);
+    cursor: pointer;
+  }
+
+  /*
+   * Our choice: the leading corners are square so the accent edge stays straight
+   * (see blockquote in css/base/typography.css).
+   */
+  & > tbody > tr:has(> :first-child > label > input[type="checkbox"]) > :first-child {
+    border-inline-start: var(--dui-border-width-emphasis) solid transparent;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  /*
+   * Our choice (PRINCIPLES.md, Edges and alignment): the header's checkbox cell
+   * takes the body rows' bar width as padding, so the "select all" checkbox
+   * centers on the same column as the row checkboxes.
+   */
+  &:has(> tbody > tr > :first-child > label > input[type="checkbox"]) > thead > tr > :first-child {
+    padding-inline-start: calc(var(--dui-space-cell) + var(--dui-border-width-emphasis));
+  }
+
+  & > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > * {
+    background-color: var(--dui-color-accent-surface);
+  }
+
+  & > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > :first-child {
+    border-inline-start-color: var(--dui-color-accent);
+  }
+
+  /*
+   * Loading: empty cells of hidden skeleton rows are bars with a shimmer.
+   * The shimmer is movement, so it lasts 0s under reduced motion and
+   * data-motion="none" (--dui-motion-movement is 0 there).
+   */
+  &[aria-busy="true"] > tbody > tr[aria-hidden="true"] > td:empty::before {
+    content: "";
+    display: block;
+    block-size: var(--dui-space-s);
+    margin-block: var(--dui-space-3xs);
+    background-color: var(--dui-color-surface-sunken);
+    background-image: linear-gradient(to right, transparent 0%, var(--dui-color-surface-raised) 50%, transparent 100%);
+    background-size: 200% 100%;
+    border-radius: var(--dui-radius-control);
+    animation: dui-table-shimmer calc(var(--dui-motion-duration-slow) * 4 * var(--dui-motion-movement)) linear infinite;
+  }
+
+  @media (forced-colors: active) {
+    & > thead > tr > :is(th, td) {
+      border-block-end-color: canvastext;
+    }
+
+    /* Forced colors replace transparent borders too: only selected rows show the bar. */
+    & > tbody > tr:has(> :first-child > label > input[type="checkbox"]) > :first-child {
+      border-inline-start-color: canvas;
+    }
+
+    & > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > :first-child {
+      border-inline-start-color: highlight;
+    }
+
+    &[aria-busy="true"] > tbody > tr[aria-hidden="true"] > td:empty::before {
+      background-color: graytext;
+      background-image: none;
+    }
+  }
 }
 
 table[data-table~="sticky"] > thead > tr > :is(th, td) {
@@ -167,148 +326,10 @@ table[data-table~="sticky"] > thead > tr > :is(th, td) {
 }
 
 @media (width >= 48rem) {
-  :root:has([data-app-shell~="page"]:not([data-app-shell~="contained"]) table[data-table~="sticky"]:not([data-scroll] > table)),
-  [data-app-shell~="page"][data-app-shell~="contained"]:has(table[data-table~="sticky"]:not([data-scroll] > table)) {
+  :root:has(:where([data-app-shell~="page"]:not([data-app-shell~="contained"])) table[data-table~="sticky"]:not([data-scroll] > table)),
+  :where([data-app-shell~="page"])[data-app-shell~="contained"]:has(table[data-table~="sticky"]:not([data-scroll] > table)) {
     scroll-padding-block-start: calc(var(--dui-size-control) * 2 + var(--dui-space-xs) * 2 + var(--dui-border-width) + var(--dui-space-cell));
   }
-}
-
-/* Number columns */
-table[data-table] :is(th, td)[data-table~="number"] {
-  text-align: end;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Sort buttons fill their header cell. */
-table[data-table] > thead > tr > th:has(> button) {
-  padding: 0;
-}
-
-table[data-table] > thead > tr > th > button {
-  justify-content: flex-start;
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: var(--dui-space-cell);
-  background-color: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  text-align: inherit;
-  translate: none;
-}
-
-table[data-table] > thead > tr > th[data-table~="number"] > button {
-  justify-content: flex-end;
-}
-
-@media (hover: hover) {
-  table[data-table] > thead > tr > th > button:hover {
-    background-color: var(--dui-color-surface-hover);
-  }
-}
-
-/* Inside the cell, so the scroll container never clips the ring. */
-table[data-table] > thead > tr > th > button:focus-visible {
-  outline-offset: calc(-1 * var(--dui-focus-width));
-}
-
-/* The sort arrow: hidden from assistive technology, which hears aria-sort. */
-table[data-table] > thead > tr > th > button > [aria-hidden="true"]:last-child::before {
-  content: "\2195";
-  color: var(--dui-color-text-muted);
-}
-
-table[data-table] > thead > tr > th[aria-sort="ascending"] > button > [aria-hidden="true"]:last-child::before {
-  content: "\25B2";
-  color: inherit;
-}
-
-table[data-table] > thead > tr > th[aria-sort="descending"] > button > [aria-hidden="true"]:last-child::before {
-  content: "\25BC";
-  color: inherit;
-}
-
-/* Empty state: one cell across every column. */
-table[data-table] > tbody > tr > td[colspan]:only-child {
-  padding: var(--dui-space-xl) var(--dui-space-m);
-  text-align: center;
-  vertical-align: middle;
-  color: var(--dui-color-text-muted);
-}
-
-table[data-table] > tbody > tr > td[colspan]:only-child > :first-child {
-  color: var(--dui-color-text);
-  font-weight: var(--dui-font-weight-strong);
-}
-
-table[data-table] > tbody > tr > td[colspan]:only-child > * + * {
-  margin-block-start: var(--dui-space-xs);
-}
-
-@media (hover: hover) {
-  table[data-table] > tbody > tr:not([aria-hidden="true"], :has(> td[colspan]:only-child)):hover > * {
-    background-color: var(--dui-color-surface-raised);
-  }
-}
-
-/* Selection: the checkbox cell, and a label that is the whole target. */
-table[data-table] > :is(thead, tbody) > tr > :is(th, td):first-child:has(> label > input[type="checkbox"]) {
-  inline-size: var(--dui-size-control);
-  padding-block: 0;
-}
-
-table[data-table] > :is(thead, tbody) > tr > :first-child > label:has(> input[type="checkbox"]) {
-  justify-content: center;
-  inline-size: auto;
-  min-inline-size: var(--dui-size-control);
-  cursor: pointer;
-}
-
-/*
- * Our choice: the leading corners are square so the accent edge stays straight
- * (see blockquote in css/base/typography.css).
- */
-table[data-table] > tbody > tr:has(> :first-child > label > input[type="checkbox"]) > :first-child {
-  border-inline-start: var(--dui-border-width-emphasis) solid transparent;
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
-/*
- * Our choice (PRINCIPLES.md, Edges and alignment): the header's checkbox cell
- * takes the body rows' bar width as padding, so the "select all" checkbox
- * centers on the same column as the row checkboxes.
- */
-table[data-table]:has(> tbody > tr > :first-child > label > input[type="checkbox"]) > thead > tr > :first-child {
-  padding-inline-start: calc(var(--dui-space-cell) + var(--dui-border-width-emphasis));
-}
-
-table[data-table] > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > * {
-  background-color: var(--dui-color-accent-surface);
-}
-
-table[data-table] > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > :first-child {
-  border-inline-start-color: var(--dui-color-accent);
-}
-
-/*
- * Loading: empty cells of hidden skeleton rows are bars with a shimmer.
- * The shimmer is movement, so it lasts 0s under reduced motion and
- * data-motion="none" (--dui-motion-movement is 0 there).
- */
-table[data-table][aria-busy="true"] > tbody > tr[aria-hidden="true"] > td:empty::before {
-  content: "";
-  display: block;
-  block-size: var(--dui-space-s);
-  margin-block: var(--dui-space-3xs);
-  background-color: var(--dui-color-surface-sunken);
-  background-image: linear-gradient(to right, transparent 0%, var(--dui-color-surface-raised) 50%, transparent 100%);
-  background-size: 200% 100%;
-  border-radius: var(--dui-radius-control);
-  animation: dui-table-shimmer calc(var(--dui-motion-duration-slow) * 4 * var(--dui-motion-movement)) linear infinite;
 }
 
 @keyframes dui-table-shimmer {
@@ -318,25 +339,5 @@ table[data-table][aria-busy="true"] > tbody > tr[aria-hidden="true"] > td:empty:
 
   to {
     background-position: -100% 0;
-  }
-}
-
-@media (forced-colors: active) {
-  table[data-table] > thead > tr > :is(th, td) {
-    border-block-end-color: canvastext;
-  }
-
-  /* Forced colors replace transparent borders too: only selected rows show the bar. */
-  table[data-table] > tbody > tr:has(> :first-child > label > input[type="checkbox"]) > :first-child {
-    border-inline-start-color: canvas;
-  }
-
-  table[data-table] > tbody > tr:has(> :first-child > label > input[type="checkbox"]:checked) > :first-child {
-    border-inline-start-color: highlight;
-  }
-
-  table[data-table][aria-busy="true"] > tbody > tr[aria-hidden="true"] > td:empty::before {
-    background-color: graytext;
-    background-image: none;
   }
 }

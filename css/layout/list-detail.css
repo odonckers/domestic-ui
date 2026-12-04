@@ -94,7 +94,7 @@
 }
 
 /* The list: a plain column of rows. */
-[data-list-detail] > :first-child :is(ul, ol) {
+:where([data-list-detail] > :first-child) :is(ul, ol) {
   display: flex;
   flex-direction: column;
   gap: var(--dui-space-3xs);
@@ -103,12 +103,12 @@
   list-style: none;
 }
 
-[data-list-detail] > :first-child li {
+:where([data-list-detail] > :first-child) li {
   margin: 0;
   max-inline-size: none;
 }
 
-[data-list-detail] > :first-child li > :is(a, button) {
+:where([data-list-detail] > :first-child) li > :is(a, button) {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -135,25 +135,25 @@
   text-decoration-line: none;
 }
 
-[data-list-detail] > :first-child li > :is(a, button) small {
+:where([data-list-detail] > :first-child) li > :is(a, button) small {
   color: var(--dui-color-text-muted);
 }
 
 @media (hover: hover) {
-  [data-list-detail] > :first-child li > :is(a, button):hover {
+  :where([data-list-detail] > :first-child) li > :is(a, button):hover {
     background-color: var(--dui-color-surface-sunken);
   }
 }
 
 @media (hover: hover) {
-  [data-list-detail] > :first-child li > a:hover {
+  :where([data-list-detail] > :first-child) li > a:hover {
     text-decoration-line: underline;
   }
 }
 
 /* The selected item: a bar, a tint and bold text, never color alone. */
-[data-list-detail] > :first-child li > :is(a, button)[aria-current]:not([aria-current="false"]),
-[data-list-detail] > :first-child li[aria-current]:not([aria-current="false"]) > :is(a, button) {
+:where([data-list-detail] > :first-child) li > :is(a, button)[aria-current]:not([aria-current="false"]),
+:where([data-list-detail] > :first-child) li[aria-current]:not([aria-current="false"]) > :is(a, button) {
   background-color: var(--dui-color-accent-surface);
   border-inline-start-color: var(--dui-color-accent);
   font-weight: var(--dui-font-weight-strong);
@@ -187,8 +187,8 @@
 }
 
 @media (forced-colors: active) {
-  [data-list-detail] > :first-child li > :is(a, button)[aria-current]:not([aria-current="false"]),
-  [data-list-detail] > :first-child li[aria-current]:not([aria-current="false"]) > :is(a, button) {
+  :where([data-list-detail] > :first-child) li > :is(a, button)[aria-current]:not([aria-current="false"]),
+  :where([data-list-detail] > :first-child) li[aria-current]:not([aria-current="false"]) > :is(a, button) {
     border-inline-start-color: highlight;
   }
 }

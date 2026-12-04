@@ -129,13 +129,42 @@
   margin-block: calc(var(--dui-space-2xs) * -1);
 }
 
+/*
+ * Each tone sets three private properties (--_tone, --_tone-surface and
+ * --_glyph); the rules below read them, so a tone is one mapping, not
+ * three copies of every rule.
+ */
+[data-alert~="info"] {
+  --_tone: var(--dui-color-info);
+  --_tone-surface: var(--dui-color-info-surface);
+  --_glyph: "i";
+}
+
+[data-alert~="success"] {
+  --_tone: var(--dui-color-success);
+  --_tone-surface: var(--dui-color-success-surface);
+  --_glyph: "✓";
+}
+
+[data-alert~="warning"] {
+  --_tone: var(--dui-color-warning);
+  --_tone-surface: var(--dui-color-warning-surface);
+  --_glyph: "!";
+}
+
+[data-alert~="danger"] {
+  --_tone: var(--dui-color-danger);
+  --_tone-surface: var(--dui-color-danger-surface);
+  --_glyph: "×";
+}
+
 :is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) {
   position: relative;
   padding: var(--dui-space-s) var(--dui-space-m);
   padding-inline-start: calc(var(--dui-space-m) + var(--dui-size-check) + var(--dui-space-s));
-  background-color: var(--dui-color-surface-raised);
+  background-color: var(--_tone-surface);
   color: var(--dui-color-text);
-  border: var(--dui-border-width) solid var(--dui-color-border);
+  border: var(--dui-border-width) solid color-mix(in oklab, var(--_tone) var(--dui-border-tint-amount), transparent);
 
   /*
    * Our choice: a tinted card with a tone border, rounded on every corner.
@@ -152,6 +181,7 @@
 
 /* Decorative icon: a filled circle with a glyph, silent for screen readers. */
 :is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"])::before {
+  content: var(--_glyph) / "";
   position: absolute;
   inset-inline-start: var(--dui-space-m);
   inset-block-start: calc(var(--dui-space-s) + (var(--dui-step-0) * var(--dui-line-height-body) - var(--dui-size-check)) / 2);
@@ -160,71 +190,16 @@
   inline-size: var(--dui-size-check);
   block-size: var(--dui-size-check);
   border-radius: var(--dui-radius-pill);
+  background-color: var(--_tone);
   color: var(--dui-color-surface);
   font-size: var(--dui-step--1);
   font-weight: var(--dui-font-weight-heading);
   line-height: 1;
 }
 
-[data-alert~="info"] {
-  background-color: var(--dui-color-info-surface);
-  border-color: color-mix(in oklab, var(--dui-color-info) var(--dui-border-tint-amount), transparent);
-}
-
-[data-alert~="info"]::before {
-  content: "i";
-  content: "i" / "";
-  background-color: var(--dui-color-info);
-}
-
-[data-alert~="success"] {
-  background-color: var(--dui-color-success-surface);
-  border-color: color-mix(in oklab, var(--dui-color-success) var(--dui-border-tint-amount), transparent);
-}
-
-[data-alert~="success"]::before {
-  content: "✓";
-  content: "✓" / "";
-  background-color: var(--dui-color-success);
-}
-
-[data-alert~="warning"] {
-  background-color: var(--dui-color-warning-surface);
-  border-color: color-mix(in oklab, var(--dui-color-warning) var(--dui-border-tint-amount), transparent);
-}
-
-[data-alert~="warning"]::before {
-  content: "!";
-  content: "!" / "";
-  background-color: var(--dui-color-warning);
-}
-
-[data-alert~="danger"] {
-  background-color: var(--dui-color-danger-surface);
-  border-color: color-mix(in oklab, var(--dui-color-danger) var(--dui-border-tint-amount), transparent);
-}
-
-[data-alert~="danger"]::before {
-  content: "×";
-  content: "×" / "";
-  background-color: var(--dui-color-danger);
-}
-
 /* The prefix word ("Warning:") in the tone color. */
-[data-alert~="info"] > :first-child > strong:first-child {
-  color: var(--dui-color-info);
-}
-
-[data-alert~="success"] > :first-child > strong:first-child {
-  color: var(--dui-color-success);
-}
-
-[data-alert~="warning"] > :first-child > strong:first-child {
-  color: var(--dui-color-warning);
-}
-
-[data-alert~="danger"] > :first-child > strong:first-child {
-  color: var(--dui-color-danger);
+:is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) > :first-child > strong:first-child {
+  color: var(--_tone);
 }
 
 @media (forced-colors: active) {

@@ -156,6 +156,12 @@
  *   https://www.w3.org/WAI/WCAG22/Understanding/reflow.html
  */
 
+/* The app bar's height (data-app-shell="page", below). */
+[data-app-shell],
+:root:has([data-app-shell~="page"]) {
+  --_bar: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width));
+}
+
 [data-app-shell] {
   container: dui-app-shell / inline-size;
   display: grid;
@@ -497,6 +503,7 @@
  * targeted elements clear of it (WCAG 2.4.11).
  * https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html
  * https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding
+ * --_bar (declared with the shell's grid) names that height once.
  */
 @container dui-app-shell (inline-size >= 48rem) {
   [data-app-shell~="page"] > header {
@@ -506,8 +513,8 @@
   }
 
   [data-app-shell~="page"] > :is(nav, aside):has(~ main) {
-    inset-block-start: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width) + var(--dui-space-panel-inset));
-    max-block-size: calc(var(--dui-size-pane) - var(--dui-size-control) - var(--dui-space-xs) * 2 - var(--dui-border-width) - var(--dui-space-panel-inset) * 2);
+    inset-block-start: calc(var(--_bar) + var(--dui-space-panel-inset));
+    max-block-size: calc(var(--dui-size-pane) - var(--_bar) - var(--dui-space-panel-inset) * 2);
   }
 
   [data-app-shell~="page"] > main {
@@ -528,15 +535,15 @@
 
 @container dui-app-shell (inline-size >= 64rem) {
   [data-app-shell~="page"] > main ~ aside {
-    inset-block-start: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width) + var(--dui-space-panel-inset));
-    max-block-size: calc(var(--dui-size-pane) - var(--dui-size-control) - var(--dui-space-xs) * 2 - var(--dui-border-width) - var(--dui-space-panel-inset) * 2);
+    inset-block-start: calc(var(--_bar) + var(--dui-space-panel-inset));
+    max-block-size: calc(var(--dui-size-pane) - var(--_bar) - var(--dui-space-panel-inset) * 2);
   }
 }
 
 @media (width >= 48rem) {
   :root:has([data-app-shell~="page"]:not([data-app-shell~="contained"])),
   [data-app-shell~="page"][data-app-shell~="contained"] {
-    scroll-padding-block-start: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width) + var(--dui-space-s));
+    scroll-padding-block-start: calc(var(--_bar) + var(--dui-space-s));
   }
 }
 

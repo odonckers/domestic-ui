@@ -109,7 +109,9 @@ Primitive tokens (`css/tokens/primitives.css`) are internal and MAY change in an
 attributes), so a pattern can map onto a future native element or attribute without renaming its
 states. **Our choice:** no per-component public tokens (`--dui-button-bg`); a component reads semantic
 tokens only, which keeps the theming surface small enough to learn in one sitting and lets one theme
-restyle everything consistently.
+restyle everything consistently. A component MAY name a value it computes as a private `--_*`
+property (`--_tone`, `--_bar`); it is declared and read in one CSS file only, and is not a theming
+API (`npm run lint:tokens` rule 6).
 
 ## 5. Platform baseline
 

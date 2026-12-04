@@ -206,9 +206,14 @@ legend {
  * Buttons. Our choice: an explicit type="submit" is the primary action
  * and gets the primary fill; every other button is neutral. The accent
  * is for links, focus and selection, not this fill.
+ * Our choice: a link styled as a button (a[data-button], the button atom)
+ * takes the same box from this rule, at zero added specificity, so the
+ * box is written once; components/atoms/button.css adds only what a link
+ * needs on top.
  */
 button,
 input:is([type="button"], [type="submit"], [type="reset"]),
+a:where([data-button]),
 ::file-selector-button {
   display: inline-flex;
   align-items: center;

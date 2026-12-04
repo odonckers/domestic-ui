@@ -2270,7 +2270,10 @@ Rule relaxations, each with its reason:
 - **Stylelint `custom-property-pattern`** is replaced, not disabled. The standard kebab-case
   pattern rejects `--dui-step--1` (the double hyphen marks a negative step, a common naming for
   type scales below zero). The replacement still requires kebab-case and only allows names
-  starting with `--dui-` or the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`).
+  starting with `--dui-`, the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`),
+  or a private `--_*` property. **Our choice:** a private property names a value computed inside
+  one component (a tone, a direction sign, the app bar height) so it is written once; the token
+  check fails when one is read in a second file or set in markup.
 - **Engine-specific test**: the field test also reads the `invalid` state from the accessibility
   tree through the Chrome DevTools Protocol, which only Chromium offers; Firefox and WebKit run the
   rest of that test (attribute and accessible description). The molecule tests do the same for the
@@ -5425,7 +5428,7 @@ Children: an optional `<header>` (heading and close button) and `<footer>` (acti
 
 #### Motion
 
-Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. Browsers without these features simply open and close with no transition (the declaration without allow-discrete comes first, so an engine that rejects the keyword keeps it).
+Dialogs fade and lift and drawers slide and fade, with `@starting-style` and transition-behavior: allow-discrete, entering with `--dui-motion-easing-enter` and leaving with `--dui-motion-easing-exit`. Durations are `--dui-motion-duration-normal` (dialog) and `--dui-motion-duration-slow` (drawer) to open and one step shorter to close, so `--dui-motion-scale` retunes them. Under prefers-reduced-motion or `data-motion="reduced"` the movement is dropped and the fade stays (WCAG 2.3.3); `data-motion="none"` turns it off. transition-behavior and `@starting-style` are Baseline in every supported engine, so there is no fallback declaration.
 
 #### Elevation
 

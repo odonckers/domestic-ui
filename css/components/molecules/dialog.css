@@ -36,9 +36,8 @@
  * close, so --dui-motion-scale retunes them.
  * Under prefers-reduced-motion or data-motion="reduced" the movement is
  * dropped and the fade stays (WCAG 2.3.3); data-motion="none" turns it off.
- * Browsers without these features simply open and close with no transition
- * (the declaration without allow-discrete comes first, so an engine that
- * rejects the keyword keeps it).
+ * transition-behavior and @starting-style are Baseline in every supported
+ * engine, so there is no fallback declaration.
  * https://developer.mozilla.org/en-US/docs/Web/CSS/@starting-style
  * https://developer.mozilla.org/en-US/docs/Web/CSS/transition-behavior
  * https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
@@ -158,15 +157,11 @@
  * Fade and lift in, with the enter easing; fade and drop out with the exit
  * easing, one duration step shorter than the enter (our choice: a closing
  * surface is already dismissed, so it should not hold the eye). Movement (translate) runs for the duration times
- * --dui-motion-movement, so reduced motion keeps only the fade. The first
- * declaration is the fallback without allow-discrete.
+ * --dui-motion-movement, so reduced motion keeps only the fade.
  */
 [data-dialog]:not([data-dialog~="drawer"]) {
   opacity: 0;
   translate: 0 var(--dui-motion-distance);
-  transition:
-    opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
   transition:
     opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
     translate calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
@@ -194,10 +189,13 @@
 
 /*
  * Drawer: full block size at an inline edge. It slides in from that edge
- * (the off-screen offset is 100% times --dui-motion-movement) and fades,
- * so with reduced motion it fades in place.
+ * (the off-screen offset is 100% times --dui-motion-movement, signed by
+ * --_dir: 1 slides from the right, -1 from the left) and fades, so with
+ * reduced motion it fades in place.
  */
 [data-dialog~="drawer"] {
+  --_dir: 1;
+
   margin: 0;
   margin-inline-start: auto;
   inline-size: min(var(--dui-size-drawer), 100%);
@@ -209,10 +207,7 @@
   border-inline-end: 0;
   border-radius: 0;
   opacity: 0;
-  translate: calc(100% * var(--dui-motion-movement)) 0;
-  transition:
-    opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
+  translate: calc(100% * var(--_dir) * var(--dui-motion-movement)) 0;
   transition:
     opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
     translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
@@ -221,19 +216,20 @@
 }
 
 [data-dialog~="drawer"][data-dialog~="start"] {
+  --_dir: -1;
+
   margin-inline: 0 auto;
   border-inline-start: 0;
   border-inline-end: var(--dui-border-width) solid var(--dui-color-border);
-  translate: calc(-100% * var(--dui-motion-movement)) 0;
 }
 
 /* Right-to-left: the edges swap, so the off-screen offsets do too. */
 [data-dialog~="drawer"]:dir(rtl) {
-  translate: calc(-100% * var(--dui-motion-movement)) 0;
+  --_dir: -1;
 }
 
 [data-dialog~="drawer"][data-dialog~="start"]:dir(rtl) {
-  translate: calc(100% * var(--dui-motion-movement)) 0;
+  --_dir: 1;
 }
 
 [data-dialog~="drawer"][open] {
@@ -250,16 +246,7 @@
 @starting-style {
   [data-dialog~="drawer"][open] {
     opacity: 0;
-    translate: calc(100% * var(--dui-motion-movement)) 0;
-  }
-
-  [data-dialog~="drawer"][data-dialog~="start"][open],
-  [data-dialog~="drawer"][open]:dir(rtl) {
-    translate: calc(-100% * var(--dui-motion-movement)) 0;
-  }
-
-  [data-dialog~="drawer"][data-dialog~="start"][open]:dir(rtl) {
-    translate: calc(100% * var(--dui-motion-movement)) 0;
+    translate: calc(100% * var(--_dir) * var(--dui-motion-movement)) 0;
   }
 }
 
@@ -283,7 +270,6 @@
 /* Backdrop fades with the dialog: it never moves, so reduced motion keeps it. */
 [data-dialog]::backdrop {
   opacity: 0;
-  transition: opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit);
   transition:
     opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
     display var(--dui-motion-duration-normal) allow-discrete,

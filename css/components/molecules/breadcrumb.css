@@ -63,7 +63,6 @@
 }
 
 [data-breadcrumb] li + li::before {
-  content: "/";
   content: "/" / "";
   color: var(--dui-color-text-muted);
 }

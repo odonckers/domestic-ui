@@ -70,7 +70,7 @@ svg[data-icon] {
 }
 
 /* Inside buttons, menu items, options and toolbars: the inline size, beside 14 to 16px text. */
-:is(button, a[data-button], [role^="menuitem"], [role="option"], [data-toolbar]) svg[data-icon] {
+:is(button, a[data-button], [role^="menuitem"], [role="option"], [role="toolbar"]) svg[data-icon] {
   inline-size: var(--dui-size-icon-inline);
   block-size: var(--dui-size-icon-inline);
 }

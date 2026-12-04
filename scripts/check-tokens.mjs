@@ -18,6 +18,11 @@
  * 5. css/themes/*.css (opt-in prebuilt themes) may only declare semantic
  *    --dui-* tokens, so a theme works scoped to any element. Their values
  *    may be literals or semantic tokens, never primitives.
+ * 6. A private --_* property (a value computed inside one component) is
+ *    declared and read in one CSS file only: never read without a
+ *    declaration in the same file, never declared without a read, never
+ *    used in a second file and never set in examples/. It is not a
+ *    theming API (docs/ARCHITECTURE.md section 4).
  *
  * Zero dependencies on purpose.
  */
@@ -27,18 +32,20 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const cssDir = join(root, "css");
+const examplesDir = join(root, "examples");
 const tokensDir = join(cssDir, "tokens");
 const themesDir = join(cssDir, "themes");
 
 /**
  * @param {string} dir
+ * @param {string} [extension]
  * @returns {string[]}
  */
-const walk = (dir) =>
+const walk = (dir, extension = ".css") =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(path);
-    return entry.name.endsWith(".css") ? [path] : [];
+    if (entry.isDirectory()) return walk(path, extension);
+    return entry.name.endsWith(extension) ? [path] : [];
   });
 
 /** @param {string} css */
@@ -155,6 +162,36 @@ for (const file of walk(cssDir).filter((f) => f.startsWith(themesDir + sep))) {
   }
 }
 
+/** Which file owns each private --_* name (rule 6). @type {Map<string, string>} */
+const privateOwners = new Map();
+
+/**
+ * Rule 6: every --_* name is declared and read in this file and in no other.
+ * @param {string} file
+ * @param {string} css comment-stripped
+ */
+function checkPrivateProperties(file, css) {
+  /** @type {Map<string, number>} */
+  const declared = new Map();
+  for (const { property, line } of declarations(css)) {
+    if (property.startsWith("--_") && !declared.has(property)) declared.set(property, line);
+  }
+  /** @type {Map<string, number>} */
+  const read = new Map();
+  for (const m of css.matchAll(/var\(\s*(--_[\w-]+)/g)) {
+    if (!read.has(m[1])) read.set(m[1], css.slice(0, m.index).split("\n").length);
+  }
+  for (const [name, line] of read) {
+    if (!declared.has(name)) report(file, line, `reads ${name} but does not declare it; a private --_* property is declared and read in one file`);
+  }
+  for (const [name, line] of declared) {
+    if (!read.has(name)) report(file, line, `declares ${name} but never reads it`);
+    const owner = privateOwners.get(name);
+    if (owner && owner !== file) report(file, line, `${name} is already private to ${relative(root, owner).split(sep).join("/")}; pick a name unique to this file`);
+    else privateOwners.set(name, file);
+  }
+}
+
 for (const file of walk(cssDir)) {
   if (file.startsWith(tokensDir + sep) || file.startsWith(themesDir + sep)) continue;
   const css = stripComments(readFileSync(file, "utf8"));
@@ -166,7 +203,10 @@ for (const file of walk(cssDir)) {
     else if (!semantics.has(name)) report(file, line, `unknown token ${name}`);
   }
 
+  checkPrivateProperties(file, css);
+
   for (const { property, value, line } of declarations(css)) {
+    if (property.startsWith("--_")) continue; // rule 6; its value is checked where it is read
     if (property.startsWith("--dui-")) {
       report(file, line, `declares ${property}; --dui-* tokens live in css/tokens/ only`);
       continue;
@@ -179,8 +219,15 @@ for (const file of walk(cssDir)) {
   }
 }
 
+for (const file of walk(examplesDir, ".html")) {
+  const html = readFileSync(file, "utf8");
+  for (const m of html.matchAll(/--_[\w-]+/g)) {
+    report(file, html.slice(0, m.index).split("\n").length, `uses ${m[0]}; private --_* properties belong to one CSS file, never to markup`);
+  }
+}
+
 if (problems.length) {
   console.error(`Token check failed (${problems.length}):\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`Token check passed: ${semantics.size} semantic tokens, ${primitives.size} primitives, no primitives or literals outside css/tokens/.`);
+console.log(`Token check passed: ${semantics.size} semantic tokens, ${primitives.size} primitives, no primitives or literals outside css/tokens/, ${privateOwners.size} private --_* properties each in one file.`);
