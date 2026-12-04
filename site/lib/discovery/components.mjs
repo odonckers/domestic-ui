@@ -75,23 +75,8 @@ import { MD_LINK_RE, parseFrontMatter, rootLinks, specsFrom, str, strList, title
  */
 function parseGroupReadme(md, path) {
   const text = rootLinks(md, posix.dirname(path));
-  const links = (/** @type {string} */ cell) => [...cell.matchAll(MD_LINK_RE)].map((m) => ({ label: m[1], url: m[2] }));
-  /** @type {IndexRow[]} */
-  const rows = [];
   const index = tokenize(text).find((b) => b.type === "table" && b.rows[0][1] === "File" && b.rows[0][2] === "API");
-  for (const [name, file, api, example, specs = ""] of index?.type === "table" ? index.rows.slice(1) : []) {
-    const css = links(file)[0]?.url ?? null;
-    const terms = [...api.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].match(/^([a-z][\w-]*)(?:=|$)/)?.[1] ?? []);
-    rows.push({
-      title: plainText(name),
-      cssPath: css,
-      ownCss: Boolean(css) && !/^none\b/i.test(file),
-      api,
-      examplePath: links(example)[0]?.url ?? null,
-      specs: links(specs).map((s) => ({ label: /^\d/.test(s.label) ? `${specLabel(s.url)} ${s.label}` : s.label, url: s.url })),
-      terms: [...new Set(terms)],
-    });
-  }
+  const rows = (index?.type === "table" ? index.rows.slice(1) : []).map(indexRow);
   const { sections } = splitSections(text, 2);
   const body = (/** @type {RegExp} */ re) => sections.find((s) => re.test(s.heading))?.body ?? "";
   const list = tokenize(body(/^Our choices$/i)).find((b) => b.type === "list");
@@ -99,6 +84,24 @@ function parseGroupReadme(md, path) {
   const convention = all.find((c) => c.includes("`data-<")) ?? "";
   const table = tokenize(body(/^Not shipped/i)).find((b) => b.type === "table");
   return { path, rows, choices: all, convention, notShipped: table?.raw ?? "" };
+}
+
+/** The links of a README table cell. @param {string} cell */
+const cellLinks = (cell) => [...cell.matchAll(MD_LINK_RE)].map((m) => ({ label: m[1], url: m[2] }));
+
+/** One row of a group README's index table. @param {string[]} cells Name | File | API | Example | Specs @returns {IndexRow} */
+function indexRow([name, file, api, example, specs = ""]) {
+  const css = cellLinks(file)[0]?.url ?? null;
+  const terms = [...api.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].match(/^([a-z][\w-]*)(?:=|$)/)?.[1] ?? []);
+  return {
+    title: plainText(name),
+    cssPath: css,
+    ownCss: Boolean(css) && !/^none\b/i.test(file),
+    api,
+    examplePath: cellLinks(example)[0]?.url ?? null,
+    specs: cellLinks(specs).map((s) => ({ label: /^\d/.test(s.label) ? `${specLabel(s.url)} ${s.label}` : s.label, url: s.url })),
+    terms: [...new Set(terms)],
+  };
 }
 
 /**
@@ -169,56 +172,100 @@ function notesOf(/** @type {ReturnType<typeof override>} */ over, /** @type {Hea
   return description ? doc.prose : [...restOfFirst(doc.prose[0] ?? "", doc.summary), ...doc.prose.slice(1)];
 }
 
+/** The fields a component takes from its parsed CSS header. @param {HeaderDoc} doc */
+const docFields = (doc) => ({ api: doc.api, apiInline: doc.apiInline, blocks: doc.blocks, keyboard: doc.keyboard });
+
+/**
+ * The fields the maintainer's override file (site/content/components/<name>.md) can replace.
+ * @param {ReturnType<typeof override>} over
+ * @param {HeaderDoc} doc
+ * @param {string} description the example page's meta description
+ */
+const overrideFields = (over, doc, description) => ({
+  ...overrideMeta(over),
+  notes: notesOf(over, doc, description),
+  a11y: over?.body || doc.a11y.join(" "),
+  notesFromOverride: Boolean(over && "usage" in over.data),
+});
+
+/** Where the override lives, its "Our choice" line, and whether it wrote the accessibility notes. @param {ReturnType<typeof override>} over */
+const overrideMeta = (over) => ({
+  overridePath: over?.path ?? null,
+  ourChoice: str(over?.data["our-choice"]),
+  a11yFromOverride: Boolean(over?.body),
+});
+
+/**
+ * What the group README's index row adds: its API cell, its specs (first,
+ * then header URLs the index does not list, labelled by host) and the "Our choices" bullets.
+ * @param {{ row: IndexRow, readme: GroupReadme } | null} indexed
+ * @param {ReturnType<typeof override>} over
+ * @param {HeaderDoc} doc
+ * @param {string} title
+ */
+function indexFields(indexed, over, doc, title) {
+  const indexSpecs = indexed?.row.specs ?? [];
+  const known = new Set(indexSpecs.map((s) => s.url));
+  return {
+    indexApi: indexed?.row.api ?? null,
+    indexPath: indexed?.readme.path ?? null,
+    choices: choicesFor(indexed?.readme ?? null, title, indexed?.row.terms ?? []),
+    specs: [...indexSpecs, ...specsFrom(over?.data.specs, doc.urls).filter((s) => !known.has(s.url))],
+  };
+}
+
+/**
+ * Where a component comes from.
+ * @typedef {object} ComponentSource
+ * @property {ComponentKind} group
+ * @property {string} cssPath
+ * @property {string | null} examplePath
+ * @property {{ row: IndexRow, readme: GroupReadme } | null} [indexed] the group README's index row, when it has one
+ */
+
 /**
  * One component from its CSS file, example page, override and index row.
  * Its snippets are attached once every page's owner is known (./index.mjs).
  * @param {import("./repo.mjs").Repo} repo
  * @param {ExamplePage[]} examples
- * @param {ComponentKind} group
- * @param {string} cssPath
- * @param {string | null} examplePath
- * @param {{ row: IndexRow, readme: GroupReadme } | null} [indexed] the group README's index row, when it has one
+ * @param {ComponentSource} source
  * @returns {Component}
  */
-function component(repo, examples, group, cssPath, examplePath, indexed = null) {
-  const row = indexed?.row ?? null;
-  const ownCss = row ? row.ownCss : true;
+function component(repo, examples, { group, cssPath, examplePath, indexed = null }) {
+  const ownCss = indexed ? indexed.row.ownCss : true;
   const name = (ownCss ? cssPath : (examplePath ?? cssPath)).replace(/^.*\//, "").replace(/\.(?:css|html)$/, "");
   const doc = ownCss ? cssDoc(repo, cssPath) : parseHeader("", []);
   const over = override(repo, `${group}/${name}`);
   const description = metaDescription(examplePath ? repo.read(examplePath) : "");
-  const title = str(over?.data.title) || row?.title || titleFromName(name);
-  // Index specs first, then header URLs the index does not list, labelled by host.
-  const indexSpecs = row?.specs ?? [];
-  const known = new Set(indexSpecs.map((s) => s.url));
+  const { title, summary } = headline(over, indexed?.row ?? null, { name, description, doc });
   return {
     group,
     name,
     title,
-    summary: str(over?.data.summary) || description || doc.summary,
+    summary,
     cssPath,
     ownCss,
     examplePath,
-    api: doc.api,
-    apiInline: doc.apiInline,
-    indexApi: row?.api ?? null,
-    indexPath: indexed?.readme.path ?? null,
-    blocks: doc.blocks,
-    keyboard: doc.keyboard,
-    notes: notesOf(over, doc, description),
-    a11y: over?.body || doc.a11y.join(" "),
-    a11yFromOverride: Boolean(over?.body),
-    notesFromOverride: Boolean(over && "usage" in over.data),
-    specs: [...indexSpecs, ...specsFrom(over?.data.specs, doc.urls).filter((s) => !known.has(s.url))],
+    ...docFields(doc),
+    ...overrideFields(over, doc, description),
+    ...indexFields(indexed, over, doc, title),
     snippets: [],
     usedIn: examplePath ? [] : findUsage(doc.api, examples),
     files: [],
-    overridePath: over?.path ?? null,
-    ourChoice: str(over?.data["our-choice"]),
-    choices: choicesFor(indexed?.readme ?? null, title, row?.terms ?? []),
     sitePath: group === "layouts" ? `layouts/${name}.html` : `components/${group}/${name}.html`,
   };
 }
+
+/**
+ * Title and summary: the override's, else the index row's or the example page's, else derived.
+ * @param {ReturnType<typeof override>} over
+ * @param {IndexRow | null} row
+ * @param {{ name: string, description: string, doc: HeaderDoc }} from
+ */
+const headline = (over, row, { name, description, doc }) => ({
+  title: str(over?.data.title) || row?.title || titleFromName(name),
+  summary: str(over?.data.summary) || description || doc.summary,
+});
 
 /**
  * Every component group: the README's index table is the source of truth
@@ -245,7 +292,8 @@ export function loadComponentGroups(repo, examples, owned) {
     const fromIndex = rows
       .map((row) => {
         const examplePath = row.examplePath && repo.exists(row.examplePath) ? row.examplePath : null;
-        return component(repo, examples, group, /** @type {string} */ (row.cssPath ?? row.examplePath), examplePath, { row, readme: /** @type {GroupReadme} */ (readme) });
+        const cssPath = /** @type {string} */ (row.cssPath ?? row.examplePath);
+        return component(repo, examples, { group, cssPath, examplePath, indexed: { row, readme: /** @type {GroupReadme} */ (readme) } });
       })
       .filter((c) => !owned.has(c.name));
     const listed = new Set(rows.filter((r) => r.ownCss).map((r) => r.cssPath));
@@ -254,7 +302,7 @@ export function loadComponentGroups(repo, examples, owned) {
       .filter((f) => !owned.has(f.replace(/\.css$/, "")) && !listed.has(`${dir}/${f}`))
       .map((f) => {
         const example = `examples/${group}/${f.replace(/\.css$/, ".html")}`;
-        return component(repo, examples, group, `${dir}/${f}`, repo.exists(example) ? example : null);
+        return component(repo, examples, { group, cssPath: `${dir}/${f}`, examplePath: repo.exists(example) ? example : null });
       });
     components[group] = [...fromIndex, ...rest];
   }
@@ -279,9 +327,9 @@ export function loadLayoutsAndUtilities(repo, examples, owned) {
   for (const dir of LAYOUT_CSS_DIRS) for (const f of repo.list(dir, ".css")) if (!owned.has(f.replace(/\.css$/, "")) && !layoutCss.has(f)) layoutCss.set(f, `${dir}/${f}`);
   const layouts = [...layoutCss.keys()].sort(byString).map((f) => {
     const example = LAYOUT_EXAMPLE_DIRS.map((d) => `${d}/${f.replace(/\.css$/, ".html")}`).find((p) => repo.exists(p)) ?? null;
-    return component(repo, examples, "layouts", /** @type {string} */ (layoutCss.get(f)), example);
+    return component(repo, examples, { group: "layouts", cssPath: /** @type {string} */ (layoutCss.get(f)), examplePath: example });
   });
-  const utilities = repo.list("css/utilities", ".css").map((f) => component(repo, examples, "utilities", `css/utilities/${f}`, null));
+  const utilities = repo.list("css/utilities", ".css").map((f) => component(repo, examples, { group: "utilities", cssPath: `css/utilities/${f}`, examplePath: null }));
   return { layouts, utilities };
 }
 
@@ -313,13 +361,11 @@ export function loadBase(repo) {
     notes: [],
     notesFromOverride: false,
     a11y: over?.body || files.flatMap((f) => f.doc.a11y).join(" "),
-    a11yFromOverride: Boolean(over?.body),
+    ...overrideMeta(over),
     specs: specsFrom(over?.data.specs, urls),
     snippets: [],
     usedIn: [],
     files: files.map((f) => ({ path: f.path, summary: capitalize((f.doc.label || f.doc.summary).replace(/^Base:\s*/, "")) })),
-    overridePath: over?.path ?? null,
-    ourChoice: str(over?.data["our-choice"]),
     sitePath: "components/base.html",
   };
 }

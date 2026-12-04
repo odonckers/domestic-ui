@@ -28,7 +28,10 @@ const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this
  * @param {Entry | undefined} entry
  * @returns {Link[]}
  */
-export const linksOf = (entry) => (entry == null ? [] : Array.isArray(entry) ? entry : [entry]);
+export const linksOf = (entry) => {
+  const links = entry ?? [];
+  return Array.isArray(links) ? links : [links];
+};
 
 /** @param {unknown} url */
 const isHttps = (url) => {
@@ -40,50 +43,59 @@ const isHttps = (url) => {
   }
 };
 
+/** @type {Set<string>} */
+const KNOWN = new Set(SYSTEM_KEYS);
+
+/** A link is exactly { url: https, title: non-empty string }. @param {unknown} link */
+function isLink(link) {
+  if (!link || typeof link !== "object" || Array.isArray(link)) return false;
+  if (Object.keys(link).sort().join(",") !== "title,url") return false;
+  return "url" in link && "title" in link && isHttps(link.url) && typeof link.title === "string" && !!link.title.trim();
+}
+
+/** The systems block: every known system is named and has a valid home, and no other is present. @param {OtherSystems["systems"] | undefined} systems @returns {string[]} */
+function systemProblems(systems = {}) {
+  const problems = [];
+  for (const key of SYSTEM_KEYS) {
+    const s = systems[key];
+    if (!s || typeof s.name !== "string" || !s.name) problems.push(`systems.${key}: missing, or has no "name"`);
+    else if (s.home !== undefined && !isHttps(s.home)) problems.push(`systems.${key}.home: not an https URL`);
+  }
+  for (const key of Object.keys(systems)) if (!KNOWN.has(key)) problems.push(`systems.${key}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
+  return problems;
+}
+
+/** One page's entry: every system present, null or valid links, and no unknown system. @param {string} at @param {Record<string, Entry>} entry @returns {string[]} */
+function entryProblems(at, entry) {
+  const problems = [];
+  for (const system of Object.keys(entry)) if (!KNOWN.has(system)) problems.push(`${at}.${system}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
+  for (const system of SYSTEM_KEYS) {
+    if (!(system in entry)) {
+      problems.push(`${at}: missing "${system}" (use null for no equivalent)`);
+      continue;
+    }
+    const value = entry[system];
+    if (value === null) continue;
+    const links = Array.isArray(value) ? value : [value];
+    if (!links.length || !links.every(isLink)) problems.push(`${at}.${system}: must be null, { "url": "https://…", "title": "…" }, or a non-empty list of those`);
+  }
+  return problems;
+}
+
 /**
  * Every problem with the data, as one message per problem; [] when valid.
  * @param {OtherSystems} data
  * @param {string[]} pagePaths site paths of every built page ("patterns/tabs.html")
  */
 export function validateOtherSystems(data, pagePaths) {
-  const problems = [];
-  /** @type {Set<string>} */
-  const known = new Set(SYSTEM_KEYS);
-  const systems = data?.systems ?? {};
-  for (const key of SYSTEM_KEYS) {
-    const s = systems[key];
-    if (!s || typeof s.name !== "string" || !s.name) problems.push(`systems.${key}: missing, or has no "name"`);
-    else if (s.home !== undefined && !isHttps(s.home)) problems.push(`systems.${key}.home: not an https URL`);
-  }
-  for (const key of Object.keys(systems)) if (!known.has(key)) problems.push(`systems.${key}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
+  const problems = systemProblems(data?.systems);
   if (!data?.pages || typeof data.pages !== "object") return [...problems, `"pages" is missing`];
-
   const paths = new Set(pagePaths.map((p) => p.replace(/\.html$/, "")));
   for (const [key, entry] of Object.entries(data.pages)) {
     const at = `pages["${key}"]`;
     if (!paths.has(key)) problems.push(`${at}: no built page ${key}.html`);
-    if (!entry || typeof entry !== "object") {
-      problems.push(`${at}: not an object`);
-      continue;
-    }
-    for (const system of Object.keys(entry)) if (!known.has(system)) problems.push(`${at}.${system}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
-    for (const system of SYSTEM_KEYS) {
-      if (!(system in entry)) {
-        problems.push(`${at}: missing "${system}" (use null for no equivalent)`);
-        continue;
-      }
-      const value = entry[system];
-      if (value === null) continue;
-      const links = Array.isArray(value) ? value : [value];
-      const isLink = (/** @type {unknown} */ link) => {
-        if (!link || typeof link !== "object" || Array.isArray(link)) return false;
-        if (Object.keys(link).sort().join(",") !== "title,url") return false;
-        return "url" in link && "title" in link && isHttps(link.url) && typeof link.title === "string" && !!link.title.trim();
-      };
-      if (!links.length || !links.every(isLink)) {
-        problems.push(`${at}.${system}: must be null, { "url": "https://…", "title": "…" }, or a non-empty list of those`);
-      }
-    }
+    if (!entry || typeof entry !== "object") problems.push(`${at}: not an object`);
+    else problems.push(...entryProblems(at, entry));
   }
   return problems;
 }

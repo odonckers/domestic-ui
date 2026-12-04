@@ -183,21 +183,33 @@ class DuiMenu extends HTMLElement {
       case "Tab":
         // No preventDefault: focus moves on and the focusout handler closes the menu.
         return;
-      case " ":
-        // Buttons activate on Space natively; links do not, so click them here.
-        if (!(document.activeElement instanceof HTMLAnchorElement)) return;
-        document.activeElement.click();
+      default:
+        if (!this.#onCharacterKey(event.key, items, index)) return;
         break;
-      default: {
-        if (event.key.length !== 1) return;
-        const char = event.key.toLocaleLowerCase();
-        const order = [...items.slice(index + 1), ...items.slice(0, index + 1)];
-        const match = order.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(char));
-        if (match) match.focus();
-        break;
-      }
     }
     event.preventDefault();
+  }
+
+  /**
+   * Space clicks a focused link, since buttons activate on Space natively and
+   * links do not. Any other character focuses the next item whose text starts
+   * with it.
+   * @param {string} key
+   * @param {HTMLElement[]} items
+   * @param {number} index the focused item, -1 for none
+   * @returns {boolean} whether the key was handled
+   */
+  #onCharacterKey(key, items, index) {
+    if (key === " ") {
+      if (!(document.activeElement instanceof HTMLAnchorElement)) return false;
+      document.activeElement.click();
+      return true;
+    }
+    if (key.length !== 1) return false;
+    const char = key.toLocaleLowerCase();
+    const order = [...items.slice(index + 1), ...items.slice(0, index + 1)];
+    order.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(char))?.focus();
+    return true;
   }
 }
 

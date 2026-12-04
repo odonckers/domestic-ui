@@ -70,7 +70,9 @@ if (!/^[a-z]+:/i.test(page)) {
   for (let i = 0; ; i++) {
     try {
       if ((await fetch(`${base}examples/base.html`)).ok) break;
-    } catch {}
+    } catch {
+      // The server is not up yet; retry below.
+    }
     if (i > 50) throw new Error(`no server at ${base}`);
     await new Promise((r) => setTimeout(r, 100));
   }

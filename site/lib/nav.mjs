@@ -113,7 +113,8 @@ ${entries.join("\n")}
 export function renderSections(page, link) {
   const top = navEntryOf(page)?.top;
   const items = TOP.map((s) => {
-    const current = s.title === top ? (s.path === page.path ? ' aria-current="page"' : ' aria-current="true"') : "";
+    let current = "";
+    if (s.title === top) current = s.path === page.path ? ' aria-current="page"' : ' aria-current="true"';
     return `            <li><a href="${escapeHtml(link(s.path))}"${current}>${escapeHtml(s.title)}</a></li>`;
   });
   return `<nav aria-label="Sections" data-nav="horizontal" class="docs-sections">

@@ -104,7 +104,10 @@ test.describe("icons", () => {
       await expect(icon).toHaveAttribute("focusable", "false");
       const size = await icon.evaluate((el) => {
         const probe = document.createElement("div");
-        probe.style.inlineSize = el.closest("button, a[data-button]") ? "var(--dui-size-icon-inline)" : el.closest("[data-nav]") ? "var(--dui-size-icon-nav)" : "var(--dui-size-icon)";
+        let token = "var(--dui-size-icon)";
+        if (el.closest("button, a[data-button]")) token = "var(--dui-size-icon-inline)";
+        else if (el.closest("[data-nav]")) token = "var(--dui-size-icon-nav)";
+        probe.style.inlineSize = token;
         document.body.append(probe);
         const want = probe.getBoundingClientRect().width;
         probe.remove();

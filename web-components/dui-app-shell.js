@@ -84,6 +84,21 @@
 /** Same lengths as the container queries in css/layout/app-shell.css, in rem. */
 const BREAKPOINTS = { start: 48, end: 64 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** The Lucide "x" icon, as the drawer's close button shows it. */
+function closeIcon() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const attributes = { "data-icon": "", width: "24", height: "24", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" };
+  for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value);
+  for (const d of ["M18 6 6 18", "m6 6 12 12"]) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 /**
  * @typedef {object} Sidebar
  * @property {HTMLElement} element
@@ -261,8 +276,10 @@ class DuiAppShell extends HTMLElement {
     const close = document.createElement("button");
     close.type = "button";
     close.dataset.button = "quiet icon";
-    close.innerHTML = `<svg data-icon xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg><span class="visually-hidden"></span>`;
-    /** @type {HTMLElement} */ (close.lastElementChild).textContent = label;
+    const hidden = document.createElement("span");
+    hidden.className = "visually-hidden";
+    hidden.textContent = label;
+    close.append(closeIcon(), hidden);
     close.addEventListener("click", () => dialog.close());
     let closeControl = /** @type {HTMLElement} */ (close);
     if (customElements.get("dui-tooltip")) {

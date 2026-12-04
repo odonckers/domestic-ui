@@ -44,7 +44,7 @@ export const codeMd = (text, prose) =>
     .join("");
 
 /** Join wrapped comment lines; a line ending in "-" was cut inside a word or name. @param {string[]} lines */
-const joinLines = (lines) => lines.reduce((out, l) => (!out ? l : out.endsWith("-") ? out + l : `${out} ${l}`), "");
+const joinLines = (lines) => lines.reduce((out, l) => (!out || out.endsWith("-") ? out + l : `${out} ${l}`), "");
 
 /**
  * @typedef {{ type: "row", attr: string, text: string[], col: number, indent: number }} Row
@@ -65,28 +65,35 @@ function parseApi(text) {
     const line = raw.trim();
     const last = out.at(-1);
     const m = line.match(ROW_RE);
-    // Indented to (or near) the previous row's second column, or under a row without one: continues it.
-    if (last?.type === "row" && ((last.col > 0 && indent >= last.col - 1) || (indent > last.indent && !m))) {
-      last.text.push(line);
-      continue;
-    }
-    if (last?.type === "row" && indent === 0 && !m && /^[a-z(]/.test(line) && !CODE_LINE_RE.test(line)) {
-      last.text.push(line);
-      continue;
-    }
-    if (last?.type === "prose" && !/[.:]$/.test(last.text.at(-1) ?? "")) {
-      last.text.push(line);
-      continue;
-    }
-    if (m) {
-      out.push({ type: "row", attr: m[1].trim(), text: [m[2].trim()], col: indent + raw.trim().indexOf(m[2]), indent });
-    } else if (CODE_LINE_RE.test(line)) {
-      // An attribute alone; "(…)" after it is its note.
-      const note = line.match(/^(.*?\S)\s+\((.*)\)$/);
-      out.push({ type: "row", attr: note ? note[1] : line, text: note ? [note[2]] : [], col: 0, indent });
-    } else out.push({ type: "prose", text: [line] });
+    if (continuesRow(last, line, indent, m) || (last?.type === "prose" && !/[.:]$/.test(last.text.at(-1) ?? ""))) {
+      /** @type {Row | Prose} */ (last).text.push(line);
+    } else out.push(newItem(raw, line, indent, m));
   }
   return out;
+}
+
+/**
+ * Whether `line` continues the previous row: indented to (or near) its second
+ * column, under a row without one, or an unindented lowercase sentence.
+ * @param {Row | Prose | undefined} last
+ * @param {string} line
+ * @param {number} indent
+ * @param {RegExpMatchArray | null} m the line's ROW_RE match
+ * @returns {boolean}
+ */
+function continuesRow(last, line, indent, m) {
+  if (last?.type !== "row") return false;
+  if (last.col > 0 && indent >= last.col - 1) return true;
+  if (indent > last.indent && !m) return true;
+  return indent === 0 && !m && /^[a-z(]/.test(line) && !CODE_LINE_RE.test(line);
+}
+
+/** A new row (an attribute with text, or alone with an optional "(…)" note) or a prose paragraph. @param {string} raw @param {string} line @param {number} indent @param {RegExpMatchArray | null} m @returns {Row | Prose} */
+function newItem(raw, line, indent, m) {
+  if (m) return { type: "row", attr: m[1].trim(), text: [m[2].trim()], col: indent + raw.trim().indexOf(m[2]), indent };
+  if (!CODE_LINE_RE.test(line)) return { type: "prose", text: [line] };
+  const note = line.match(/^(.*?\S)\s+\((.*)\)$/);
+  return { type: "row", attr: note ? note[1] : line, text: note ? [note[2]] : [], col: 0, indent };
 }
 
 /** "on the <table>: header surface…" → Where "the <table>", Effect "header surface…". @param {string} text */
@@ -147,6 +154,19 @@ export function apiMd(text, prose) {
   return parts.join("\n\n");
 }
 
+/** Split a labelled block into paragraphs and "- " list items. @param {string} text @returns {{ list: boolean, lines: string[] }[]} */
+function labelParts(text) {
+  /** @type {{ list: boolean, lines: string[] }[]} */
+  const parts = [];
+  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
+    const last = parts.at(-1);
+    if (line.startsWith("- ")) parts.push({ list: true, lines: [line.slice(2)] });
+    else if (last && (!last.list || !/[.;]$/.test(last.lines.at(-1) ?? ""))) last.lines.push(line);
+    else parts.push({ list: false, lines: [line] });
+  }
+  return parts;
+}
+
 /**
  * A labelled block (States, Sizes, Motion, …) as Markdown: a table when it
  * is written as rows (button States), else prose, with "- " lines as a list.
@@ -155,13 +175,7 @@ export function apiMd(text, prose) {
  */
 export function labelledMd(text, prose) {
   if (ROW_RE.test(text.split("\n")[0].trim())) return apiMd(text, prose);
-  /** @type {{ list: boolean, lines: string[] }[]} */
-  const parts = [];
-  for (const line of text.split("\n").map((l) => l.trim()).filter(Boolean)) {
-    if (line.startsWith("- ")) parts.push({ list: true, lines: [line.slice(2)] });
-    else if (parts.length && (!parts.at(-1)?.list || !/[.;]$/.test(parts.at(-1)?.lines.at(-1) ?? ""))) parts.at(-1)?.lines.push(line);
-    else parts.push({ list: false, lines: [line] });
-  }
+  const parts = labelParts(text);
   const out = [];
   for (const [i, p] of parts.entries()) {
     const md = codeMd(capital(joinLines(p.lines)), prose);

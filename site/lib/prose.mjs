@@ -59,28 +59,35 @@ export function repoTarget(href, model) {
   const [path, hash = ""] = href.replace(/^\.\//, "").split(/(?=#)/);
   // Example pages are not published; their snippets live on one docs page each.
   if (path.startsWith("examples/")) return `site:${model.exampleTargets[path] ?? "index.html"}`;
-  if (path === "PRINCIPLES.md") {
-    // GitHub's heading anchors keep the numbering ("#3-accessibility-…"); find the page it lives on.
-    const anchor = hash.slice(1);
-    for (const s of model.principles.sections) {
-      if (githubSlug(s.heading) === anchor) return `site:${s.sitePath}`;
-      const sub = tokenize(s.body).find((b) => b.type === "heading" && githubSlug(b.text) === anchor);
-      if (sub && sub.type === "heading") return `site:${s.sitePath}#${slugify(sub.text)}`;
-    }
-    return "site:principles/index.html";
+  if (path === "PRINCIPLES.md") return principlesTarget(hash.slice(1), model);
+  return pageTarget(path, hash, model) ?? `${BLOB_URL}${path}${hash}`;
+}
+
+/** Repo documents that are one fixed docs page. */
+const FIXED_PAGES = /** @type {Record<string, string>} */ ({ "CONTRIBUTING.md": "contributing.html", "CHANGELOG.md": "changelog.html" });
+
+/**
+ * GitHub's heading anchors keep the numbering ("#3-accessibility-…"); find the page the heading lives on.
+ * @param {string} anchor
+ * @param {Model} model
+ */
+function principlesTarget(anchor, model) {
+  for (const s of model.principles.sections) {
+    if (githubSlug(s.heading) === anchor) return `site:${s.sitePath}`;
+    const sub = tokenize(s.body).find((b) => b.type === "heading" && githubSlug(b.text) === anchor);
+    if (sub && sub.type === "heading") return `site:${s.sitePath}#${slugify(sub.text)}`;
   }
-  if (path === "CONTRIBUTING.md") return `site:contributing.html${hash}`;
-  if (path === "CHANGELOG.md") return `site:changelog.html${hash}`;
+  return "site:principles/index.html";
+}
+
+/** The docs page for a repo file, or null when it has none. @param {string} path @param {string} hash @param {Model} model @returns {string | null} */
+function pageTarget(path, hash, model) {
+  if (path in FIXED_PAGES) return `site:${FIXED_PAGES[path]}${hash}`;
   if (path === "explainers/README.md" && model.explainersReadme) return `site:explainers/index.html${hash}`;
-  const explainer = model.explainers.find((e) => e.path === path);
-  if (explainer) return `site:${explainer.sitePath}${hash}`;
   if (path === "web-components/README.md" && model.webComponentsReadme) return `site:${sectionPath("web-components")}${hash}`;
-  const tokenFile = model.tokenFiles.find((f) => f.path === path);
-  if (tokenFile) return `site:${tokenFile.sitePath}${hash}`;
   if (path.startsWith("css/base/")) return "site:components/base.html";
-  const hit = allComponents(model).find((c) => c.cssPath === path) ?? model.patterns.find((p) => p.cssPaths.includes(path));
-  if (hit) return `site:${hit.sitePath}${hash}`;
-  return `${BLOB_URL}${path}${hash}`;
+  const page = [...model.explainers, ...model.tokenFiles].find((x) => x.path === path) ?? allComponents(model).find((c) => c.cssPath === path) ?? model.patterns.find((p) => p.cssPaths.includes(path));
+  return page ? `site:${page.sitePath}${hash}` : null;
 }
 
 /** GitHub's heading anchor: lowercase, punctuation dropped, spaces to hyphens. @param {string} heading */
