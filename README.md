@@ -39,7 +39,7 @@ Components: one `data-<component>` attribute of space-separated words matched wi
 
 | Level | Name | API | Docs |
 | --- | --- | --- | --- |
-| Base | Base elements | none: semantic HTML, `data-color-scheme="light" \| "dark"` | [Base elements](https://odonckers.github.io/domestic-ui/components/base.html) |
+| Base | Base elements | none: semantic HTML, `data-color-scheme="light" \| "dark"`, `data-surface="inverse"` | [Base elements](https://odonckers.github.io/domestic-ui/components/base.html) |
 | Base (utility) | Visually hidden | `class="visually-hidden"` | [Visually hidden](https://odonckers.github.io/domestic-ui/components/utilities/visually-hidden.html) |
 | Layout | Action bar | `data-action-bar`, `<form>; holds that form's buttons` | [Action bar](https://odonckers.github.io/domestic-ui/layouts/action-bar.html) |
 | Layout | Cluster | `class="cluster"`, `--cluster-gap`, `--cluster-justify`, `--cluster-align` | [Cluster](https://odonckers.github.io/domestic-ui/layouts/cluster.html) |

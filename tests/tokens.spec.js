@@ -7,6 +7,7 @@ registerContrastTests({ name: "default theme", selector: ":root body" });
 registerContrastTests({ name: "forest theme", selector: '[data-theme="forest"]' });
 for (const theme of ["calm", "soft", "compact", "neutral"]) registerContrastTests({ name: `${theme} theme`, selector: `[data-theme="${theme}"]`, pagePath: "examples/themes.html" });
 // The contrast knob (#73) at every documented value: 0.8, 1.5 by attribute and 1.5 by prefers-contrast.
+registerContrastTests({ name: "inverse band", selector: '[data-surface="inverse"]', pagePath: "examples/theming.html" });
 registerContrastTests({ name: "contrast 0.8", selector: '[aria-labelledby="contrast-08-title"]' });
 registerContrastTests({ name: 'data-contrast="more"', selector: '[data-contrast="more"]' });
 registerContrastTests({ name: "prefers-contrast: more", selector: ":root body", contrast: "more" });
