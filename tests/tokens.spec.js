@@ -5,8 +5,9 @@ import { registerContrastTests } from "./contrast.js";
 
 registerContrastTests({ name: "default theme", selector: ":root body" });
 registerContrastTests({ name: "forest theme", selector: '[data-theme="forest"]' });
-for (const theme of ["calm", "soft", "compact"]) registerContrastTests({ name: `${theme} theme`, selector: `[data-theme="${theme}"]`, pagePath: "examples/themes.html" });
+for (const theme of ["calm", "soft", "compact", "neutral"]) registerContrastTests({ name: `${theme} theme`, selector: `[data-theme="${theme}"]`, pagePath: "examples/themes.html" });
 // The contrast knob (#73) at every documented value: 0.8, 1.5 by attribute and 1.5 by prefers-contrast.
+registerContrastTests({ name: "inverse band", selector: '[data-surface="inverse"]', pagePath: "examples/theming.html" });
 registerContrastTests({ name: "contrast 0.8", selector: '[aria-labelledby="contrast-08-title"]' });
 registerContrastTests({ name: 'data-contrast="more"', selector: '[data-contrast="more"]' });
 registerContrastTests({ name: "prefers-contrast: more", selector: ":root body", contrast: "more" });
@@ -122,6 +123,20 @@ test("reduced motion keeps color transitions and stops movement", async ({ page 
   expect(Number(movement)).toBe(0);
 });
 
+test("focus width plus focus offset is a valid length inside calc()", async ({ page }) => {
+  await page.goto("examples/themes.html");
+  const padding = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.padding = "calc(var(--dui-focus-width) + var(--dui-focus-offset))";
+    document.body.append(probe);
+    const value = getComputedStyle(probe).paddingTop;
+    probe.remove();
+    return value;
+  });
+  // A unitless 0 in the sum makes the whole declaration invalid, and the padding falls back to 0.
+  expect(Number.parseFloat(padding)).toBeGreaterThan(0);
+});
+
 test.describe("prebuilt themes (css/themes/)", () => {
   test("css/domestic.css imports no theme file", () => {
     const entry = readFileSync(new URL("../css/domestic.css", import.meta.url), "utf8");
@@ -155,6 +170,33 @@ test.describe("prebuilt themes (css/themes/)", () => {
     expect(read.nested.radius, "compact inside soft").toBe("2px");
     expect(read.compact.height).toBeCloseTo(32, 0);
     expect(read.soft.height).toBeGreaterThan(read.root.height);
+  });
+
+  test("a knob scope inside a theme keeps the theme's muted text and hairline", async ({ page }) => {
+    await page.goto("examples/themes.html");
+    const read = await page.evaluate(() => {
+      const probe = (/** @type {Element} */ el) => {
+        const p = document.createElement("p");
+        p.style.color = "var(--dui-color-text-muted)";
+        p.style.border = "1px solid var(--dui-color-border)";
+        el.append(p);
+        const cs = getComputedStyle(p);
+        const out = { muted: cs.color, border: cs.borderTopColor };
+        p.remove();
+        return out;
+      };
+      const out = {};
+      for (const theme of ["neutral", "soft"]) {
+        const scope = /** @type {Element} */ (document.querySelector(`[data-theme="${theme}"]`));
+        const knob = document.createElement("div");
+        knob.setAttribute("data-density", "compact");
+        scope.append(knob);
+        out[theme] = { theme: probe(scope), knob: probe(knob) };
+        knob.remove();
+      }
+      return out;
+    });
+    for (const theme of ["neutral", "soft"]) expect(read[theme].knob, theme).toEqual(read[theme].theme);
   });
 
   test.describe("compact on a coarse pointer", () => {

@@ -133,9 +133,11 @@
   box-shadow: var(--dui-elevation-control);
 }
 
-:where(a)[data-button]:hover:not(:disabled, [aria-disabled="true"]),
-[data-button~="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--dui-color-surface-sunken);
+@media (hover: hover) {
+  :where(a)[data-button]:hover:not(:disabled, [aria-disabled="true"]),
+  [data-button~="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--dui-color-surface-sunken);
+  }
 }
 
 /* Primary: the primary fill, same as the base type="submit" default. */
@@ -164,14 +166,18 @@
   box-shadow: inset 0 0 0 var(--dui-border-width) currentcolor;
 }
 
-[data-button~="primary"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--dui-color-primary-hover);
-  border-color: var(--dui-color-primary-hover);
+@media (hover: hover) {
+  [data-button~="primary"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--dui-color-primary-hover);
+    border-color: var(--dui-color-primary-hover);
+  }
 }
 
-[data-button~="danger"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--dui-color-danger-solid-hover);
-  border-color: var(--dui-color-danger-solid-hover);
+@media (hover: hover) {
+  [data-button~="danger"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--dui-color-danger-solid-hover);
+    border-color: var(--dui-color-danger-solid-hover);
+  }
 }
 
 /* Quiet: no fill or border until hovered. For low-emphasis actions next to others. */
@@ -182,9 +188,11 @@
   box-shadow: none;
 }
 
-[data-button~="quiet"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--dui-color-surface-hover);
-  color: var(--dui-color-text);
+@media (hover: hover) {
+  [data-button~="quiet"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--dui-color-surface-hover);
+    color: var(--dui-color-text);
+  }
 }
 
 [data-button~="quiet"]:active:not(:disabled, [aria-disabled="true"]) {

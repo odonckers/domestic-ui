@@ -29,7 +29,7 @@
         --dui-color-accent-contrast: light-dark(#fff, #0f1a13);
         --dui-color-primary: light-dark(#173528, #d7f5e3);
         --dui-color-primary-contrast: light-dark(#fff, #0f1a13);
-        --dui-font-heading: charter, "Bitstream Charter", "Sitka Text", cambria, serif;
+        --dui-font-display: var(--dui-font-body);
         --dui-radius-control: 0.125rem;
         --dui-radius-surface: 0.25rem;
       }
@@ -293,6 +293,31 @@
             </div>
           </section>
         </div>
+        <!-- /dui:snippet -->
+      </section>
+
+      <section aria-labelledby="inverse-title" class="stack">
+        <h2 id="inverse-title">Inverse band</h2>
+        <p>
+          <code>data-surface="inverse"</code> puts a section in the other scheme from the page around it: dark on a light
+          page, light on a dark one. Muted text, hairlines, links and the current nav item all follow.
+        </p>
+        <!-- dui:snippet name="Inverse band" page="principles/theming" -->
+        <section class="radius-panel stack" data-surface="inverse" aria-labelledby="inverse-band-title">
+          <h3 id="inverse-band-title">Selected work</h3>
+          <nav aria-label="Work">
+            <ul class="cluster">
+              <li><a href="#inverse-band-title" aria-current="page">All</a></li>
+              <li><a href="#inverse-band-title">Apps</a></li>
+              <li><a href="#inverse-band-title">Writing</a></li>
+            </ul>
+          </nav>
+          <figure>
+            <blockquote><p>Plain HTML that looks finished.</p></blockquote>
+            <figcaption>A caption in muted text, still 4.5:1.</figcaption>
+          </figure>
+          <p><a href="#inverse-band-title">Read the case study</a></p>
+        </section>
         <!-- /dui:snippet -->
       </section>
     </main>

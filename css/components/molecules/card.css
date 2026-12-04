@@ -87,8 +87,10 @@
 /*
  * Our choice: card titles are body-size semibold text, as in shadcn/ui,
  * so a grid of cards reads as a set of items rather than page sections.
+ * They keep the heading face where a theme sets a display face for h1 to h3.
  */
 :is([data-card], [data-card] > header) > :is(h2, h3, h4, h5, h6) {
+  font-family: var(--dui-font-heading);
   font-size: var(--dui-step-0);
   font-weight: var(--dui-font-weight-heading);
   line-height: var(--dui-line-height-heading);
@@ -132,8 +134,10 @@
   border-radius: var(--dui-radius-surface);
 }
 
-[data-card~="link"]:has(> :is(h2, h3, h4, h5, h6) a:hover, > header > :is(h2, h3, h4, h5, h6) a:hover) {
-  border-color: var(--dui-color-border-control);
+@media (hover: hover) {
+  [data-card~="link"]:has(> :is(h2, h3, h4, h5, h6) a:hover, > header > :is(h2, h3, h4, h5, h6) a:hover) {
+    border-color: var(--dui-color-border-control);
+  }
 }
 
 /* Move the focus ring from the heading text to the whole card. */

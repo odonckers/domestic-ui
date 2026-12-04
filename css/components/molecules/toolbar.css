@@ -101,7 +101,11 @@
     border-color: canvastext;
   }
 
+  /* A pressed toggle fills with Highlight, so its state never rests on a border hue alone (WCAG 1.4.1). */
   [role="toolbar"] [aria-pressed="true"] {
+    forced-color-adjust: none;
+    background-color: highlight;
     border-color: highlight;
+    color: highlighttext;
   }
 }

@@ -22,8 +22,10 @@
   font-size: var(--dui-font-size-field);
 }
 
-:where(input, select, textarea):hover:not(:disabled) {
-  border-color: var(--dui-color-border-control-hover);
+@media (hover: hover) {
+  :where(input, select, textarea):hover:not(:disabled) {
+    border-color: var(--dui-color-border-control-hover);
+  }
 }
 
 textarea {
@@ -87,8 +89,10 @@ progress {
   border-radius: var(--dui-radius-pill);
 }
 
-:where(input:is([type="checkbox"], [type="radio"]):not([role="switch"]):hover:not(:disabled)) {
-  border-color: var(--dui-color-border-control-hover);
+@media (hover: hover) {
+  :where(input:is([type="checkbox"], [type="radio"]):not([role="switch"]):hover:not(:disabled)) {
+    border-color: var(--dui-color-border-control-hover);
+  }
 }
 
 :where(input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate)) {
@@ -224,9 +228,11 @@ input:is([type="button"], [type="submit"], [type="reset"]),
   margin-inline-end: var(--dui-space-s);
 }
 
-:is(button, input:is([type="button"], [type="submit"], [type="reset"])):hover:not(:disabled, [aria-disabled="true"]),
-::file-selector-button:hover {
-  background-color: var(--dui-color-surface-sunken);
+@media (hover: hover) {
+  :is(button, input:is([type="button"], [type="submit"], [type="reset"])):hover:not(:disabled, [aria-disabled="true"]),
+  ::file-selector-button:hover {
+    background-color: var(--dui-color-surface-sunken);
+  }
 }
 
 :is(button, input)[type="submit"] {
@@ -235,13 +241,11 @@ input:is([type="button"], [type="submit"], [type="reset"]),
   border-color: var(--dui-color-primary);
 }
 
-:is(button, input)[type="submit"]:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--dui-color-primary-hover);
-  border-color: var(--dui-color-primary-hover);
-}
-
-:is(button, input):active:not(:disabled, [aria-disabled="true"]) {
-  translate: 0 1px;
+@media (hover: hover) {
+  :is(button, input)[type="submit"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--dui-color-primary-hover);
+    border-color: var(--dui-color-primary-hover);
+  }
 }
 
 input[type="file"] {

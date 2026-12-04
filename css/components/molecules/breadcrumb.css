@@ -76,9 +76,11 @@
   text-decoration-line: none;
 }
 
-[data-breadcrumb] a:hover {
-  color: var(--dui-color-text);
-  text-decoration-line: underline;
+@media (hover: hover) {
+  [data-breadcrumb] a:hover {
+    color: var(--dui-color-text);
+    text-decoration-line: underline;
+  }
 }
 
 [data-breadcrumb] a[aria-current="page"] {

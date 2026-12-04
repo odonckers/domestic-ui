@@ -64,6 +64,20 @@
         <!-- /dui:snippet -->
       </section>
 
+      <section aria-labelledby="prose-title">
+        <h2 id="prose-title">Rendered Markdown</h2>
+        <!-- dui:snippet name="Rendered Markdown" -->
+        <div data-prose>
+          <p>Markdown from a framework or a CMS often arrives inside a wrapper element.</p>
+          <p><code>data-prose</code> on that wrapper spaces its paragraphs, lists and headings like an article.</p>
+          <ul>
+            <li>Astro's <code>&lt;Content /&gt;</code></li>
+            <li>MDX and CMS rich text</li>
+          </ul>
+        </div>
+        <!-- /dui:snippet -->
+      </section>
+
       <section aria-labelledby="lists-title">
         <h2 id="lists-title">Lists</h2>
         <!-- dui:snippet name="Lists" -->
@@ -302,7 +316,7 @@
           <p>This removes the draft from this device. You cannot undo it.</p>
           <form method="dialog" class="cluster" style="--cluster-justify: flex-end">
             <button type="button" commandfor="demo-dialog" command="close">Cancel</button>
-            <button type="submit" value="confirm">Delete draft</button>
+            <button type="submit" value="confirm" data-button="danger">Delete draft</button>
           </form>
         </dialog>
 

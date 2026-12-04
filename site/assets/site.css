@@ -78,7 +78,7 @@
 
 .docs-hero-lead {
   font-size: var(--dui-step-1);
-  line-height: var(--dui-line-height-heading);
+  line-height: var(--dui-line-height-snug);
   text-wrap: balance;
 }
 
@@ -279,6 +279,7 @@
 
 /* "On this page": a small uppercase label over a plain list of muted in-page links. */
 .docs-toc > h2 {
+  font-family: var(--dui-font-heading);
   color: var(--dui-color-text-muted);
   font-size: var(--dui-font-size-ui);
   font-weight: var(--dui-font-weight-strong);
