@@ -322,3 +322,37 @@ test.describe("dui-toaster", () => {
     expect(await page.evaluate(() => /** @type {any} */ (window).dismissals())).toBe(1);
   });
 });
+
+test.describe("dui-tooltip", () => {
+  const TOOLTIP = `
+    <button type="button" id="before">Before</button>
+    <dui-tooltip>
+      <button type="button" aria-describedby="tip">Details</button>
+      <span id="tip" popover="hint" role="tooltip">More details</span>
+    </dui-tooltip>`;
+
+  test("keyboard focus and mouse hover show the tip", async ({ page }) => {
+    await mount(page, TOOLTIP, ["dui-tooltip"]);
+    const tip = page.locator("#tip");
+    await page.locator("#before").focus();
+    await page.keyboard.press("Tab");
+    await expect(tip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await page.locator("#before").focus();
+    await page.getByRole("button", { name: "Details" }).hover();
+    await expect(tip).toBeVisible();
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+
+    test("a tap shows nothing", async ({ page }) => {
+      await mount(page, TOOLTIP, ["dui-tooltip"]);
+      const trigger = page.getByRole("button", { name: "Details" });
+      await trigger.tap();
+      await expect(trigger).toBeFocused();
+      expect(await page.locator("#tip").evaluate((tip) => tip.matches(":popover-open"))).toBe(false);
+    });
+  });
+});
