@@ -19,9 +19,10 @@
  *   <dui-toolbar role="toolbar" aria-label="…">   (role is added if missing)
  *   aria-orientation="vertical"   Up and Down move instead of Left and Right
  *   Items: the buttons, links, selects and inputs inside, in DOM order,
- *   except disabled ones. Text inputs keep their own arrow keys. Controls
- *   that are enabled or disabled later (a bulk-action bar) are picked up,
- *   and the toolbar keeps one Tab stop.
+ *   except disabled and hidden ones. Text inputs keep their own arrow keys.
+ *   Controls that are added, removed, hidden, shown, enabled or disabled
+ *   later (a bulk-action bar) are picked up, and the toolbar keeps one Tab
+ *   stop: the control that had it, while it can still take focus.
  *
  * Events
  *   None. Controls fire their native events.
@@ -44,11 +45,9 @@ class DuiToolbar extends HTMLElement {
     if (this.#ready) return;
     this.#ready = true;
     if (!this.hasAttribute("role")) this.setAttribute("role", "toolbar");
-    const items = this.#items;
-    const start = items.find((item) => item.tabIndex >= 0) ?? items[0];
-    for (const item of items) item.tabIndex = item === start ? 0 : -1;
-    // Controls enabled or disabled later (a bulk-action bar) keep one Tab stop.
-    new MutationObserver(() => this.#resetTabStop()).observe(this, { subtree: true, attributeFilter: ["disabled"] });
+    this.#resetTabStop();
+    // Controls added, removed, hidden or disabled later (a bulk-action bar) keep one Tab stop.
+    new MutationObserver(() => this.#resetTabStop()).observe(this, { childList: true, subtree: true, attributeFilter: ["disabled", "hidden"] });
 
     this.addEventListener("focusin", (event) => {
       const target = /** @type {HTMLElement} */ (event.target);
@@ -58,10 +57,11 @@ class DuiToolbar extends HTMLElement {
     this.addEventListener("keydown", (event) => this.#onKeydown(event));
   }
 
+  /** One Tab stop: the focused control, else the one the markup or the last focus gave tabindex="0", else the first. */
   #resetTabStop() {
     const items = this.#items;
     const start = items.find((item) => item === document.activeElement) ?? items.find((item) => item.getAttribute("tabindex") === "0") ?? items[0];
-    for (const item of items) if (item.tabIndex !== (item === start ? 0 : -1)) item.tabIndex = item === start ? 0 : -1;
+    for (const item of items) item.tabIndex = item === start ? 0 : -1;
   }
 
   get #items() {

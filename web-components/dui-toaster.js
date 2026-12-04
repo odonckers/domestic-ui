@@ -53,9 +53,14 @@ class DuiToaster extends HTMLElement {
   /** @type {HTMLElement | null} */
   #returnFocus = null;
 
+  #ready = false;
+
   connectedCallback() {
     if (!this.hasAttribute("role")) this.setAttribute("role", "status");
     for (const toast of this.children) this.#addDismiss(/** @type {HTMLElement} */ (toast));
+    // Listeners once: a moved toaster connects again.
+    if (this.#ready) return;
+    this.#ready = true;
     this.addEventListener("click", (event) => {
       const button = /** @type {HTMLElement} */ (event.target).closest("[data-alert~='dismiss']");
       const toast = button?.closest("dui-toaster > *");

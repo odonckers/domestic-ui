@@ -56,7 +56,7 @@
  * Keyboard
  *   Enter / Space / Down Arrow: on the button, opens the menu and focuses the first item
  *   Up Arrow: on the button, opens the menu and focuses the last item
- *   Down Arrow / Up Arrow: next or previous item, wrapping
+ *   Down Arrow / Up Arrow: next or previous item, wrapping; disabled items are skipped
  *   Home / End: first or last item
  *   A letter: next item whose label starts with it
  *   Enter / Space: activates the item and closes the menu
