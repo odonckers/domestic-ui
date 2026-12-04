@@ -4,7 +4,7 @@ Thanks for helping. This project is a design system built on native HTML, CSS to
 
 ## Issues and pull requests
 
-All work is tracked as [GitHub issues](https://github.com/odonckers/domestic-ui/issues), grouped into [milestones](https://github.com/odonckers/domestic-ui/milestones) in roadmap order and shown on the [project board](https://github.com/users/odonckers/projects/6). Use the issue forms for bugs and feature requests. Pull requests should use the template.
+All work is tracked as [GitHub issues](https://github.com/odonckers/domestic-ui/issues), grouped into [milestones](https://github.com/odonckers/domestic-ui/milestones) in roadmap order and shown on the [project board](https://github.com/users/odonckers/projects/6). Use the issue forms for bugs and feature requests. Pull requests use the template.
 
 To pick up an issue:
 
@@ -24,7 +24,7 @@ Every pull request, from inside or outside the project, gets the same review and
 
 A pull request squash-merges once it is approved and CI is green. The ruleset requires the branch to be up to date with `main`, so merge `main` into it when it is behind or has a conflict, and otherwise leave it alone.
 
-`.github/CODEOWNERS` lists @odonckers on every file. That file is informational today: team bots push with the same GitHub account as Owen, so GitHub cannot tell his review apart from a bot's.
+`.github/CODEOWNERS` lists @odonckers on every file. That file is informational today. Team bots push with the same GitHub account as Owen, so GitHub cannot tell his review apart from a bot's.
 
 ## Standards
 
@@ -34,7 +34,7 @@ A pull request squash-merges once it is approved and CI is green. The ruleset re
 - If we choose a behavior the specs leave open, label it as our choice, not as a standard.
 - Theme only through semantic `--dui-*` CSS custom properties. Do not hard-code colors, spacing, typography, or other design values in components.
 
-The default theme should look complete and consistent out of the box. Consumers re-theme the system by overriding those tokens.
+The default theme should look complete and consistent with no overrides. Consumers re-theme the system by overriding those tokens.
 
 ## Dependencies
 
@@ -49,7 +49,7 @@ and CI) fails when one is missing or when a row names something no longer used.
 
 ## Screenshot baselines
 
-`tests/visual.spec.js` records Chromium screenshots of the docs home and the button, field, card, dialog (open), data table, nav and app shell examples. Each page is shot at 1280×800 and 390×844, in light, dark and [forced colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors). The two widths are the reflow check from [WCAG 2.2 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Comparisons use Playwright's [`toHaveScreenshot()`](https://playwright.dev/docs/test-snapshots).
+`tests/visual.spec.js` records Chromium screenshots of the docs home and the button, field, card, dialog (open), data table, nav and app shell examples, plus the themes page. Each page is shot at 1280×800 and 390×844, in light, dark and [forced colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/forced-colors). The two widths are the reflow check from [WCAG 2.2 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Comparisons use Playwright's [`toHaveScreenshot()`](https://playwright.dev/docs/test-snapshots).
 
 Baselines live in `tests/__screenshots__/`. They are Linux images. On any other operating system the spec skips unless `VISUAL=1` is set, so a macOS `npm test` does not fail on font rendering. Update the baselines in the same pull request as the visual change. On Linux:
 
@@ -70,8 +70,8 @@ A prebuilt theme adds an entry to `themeScopes` in the spec and commits the new 
 To check or fix how items line up (sidebars, nav, toolbars, menus, tabs, dialogs, tables, page headers), use the
 vendored [gridlines](https://github.com/pritamux/gridlines) skill: read
 [`.claude/skills/gridlines/DOMESTIC-UI.md`](.claude/skills/gridlines/DOMESTIC-UI.md) first, then
-[`.claude/skills/gridlines/SKILL.md`](.claude/skills/gridlines/SKILL.md). Its rules are our choice, not a standard;
-the target lines are in [`PRINCIPLES.md` § 13](PRINCIPLES.md#13-edges-and-alignment). Measure with
+[`.claude/skills/gridlines/SKILL.md`](.claude/skills/gridlines/SKILL.md). Its rules are our choice, not a standard.
+The target lines are in [`PRINCIPLES.md` § 13](PRINCIPLES.md#13-edges-and-alignment). Measure with
 `npm run gridlines -- examples/app-shell.html` (a manual tool, not part of `npm test`).
 
 ## Commits and PR titles
@@ -91,7 +91,7 @@ fix(nav): keep the marker on aria-current
 docs: link the apg tabs pattern
 ```
 
-We squash-merge, so the pull request title becomes the commit on `main`: the title must follow the same rule.
+We squash-merge, so the pull request title becomes the commit on `main`. The title must follow the same rule.
 CI's `lint` job lints the title and every commit in the pull request with commitlint
 ([`commitlint.config.mjs`](commitlint.config.mjs)), and the required `ci` check fails if it does. Retitling a pull
 request re-runs CI. Merge commits such as "Merge branch 'main' into …" are ignored. To check a message locally:
@@ -101,7 +101,7 @@ request re-runs CI. Merge commits such as "Merge branch 'main' into …" are ign
 
 `CHANGELOG.md` is generated from the commits on `main` by `npm run changelog` ([git-cliff](https://git-cliff.org/),
 [`cliff.toml`](cliff.toml)) at release time. Never edit it by hand, and do not add changelog entries in pull
-requests: the commit message is the entry. `npm run changelog:check` fails if the file is out of date. The section
+requests. The commit message is the entry. `npm run changelog:check` fails if the file is out of date. The section
 written by hand before Conventional Commits is kept as it is.
 
 ### Versioning
@@ -129,7 +129,7 @@ maintainer's approval.
 - **Visual changes** to the default theme are not breaking, but release notes call them out and the screenshot tests
   cover them.
 - **1.0** comes when the semantic tokens, the attribute vocabulary and the web component APIs have gone one full minor
-  release with no breaking change, every component has a docs page in MDN structure, and the four framework demos pass
+  release with no breaking change, every component has a docs page in MDN structure, and every framework demo passes
   the shared accessibility checks. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) has the reasoning.
 
 ### Releasing
@@ -155,7 +155,7 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
    The `files` and `exports` fields in `package.json` decide what ships: `css/`, `web-components/`, `llms.txt`,
    `llms-full.txt` and `CHANGELOG.md`; check with `npm pack --dry-run`.
 
-The very first publish of a new package name can't use trusted publishing, because npm sets up a trusted
+The first publish of a new package name can't use trusted publishing, because npm sets up a trusted
 publisher only on a package that exists. The maintainer publishes that one version from their own signed-in
 npm session (`npm publish` on the tagged commit), then adds this repository and `release.yml` as the trusted
 publisher in the package settings on npmjs.com. Every later release publishes from the tag.
