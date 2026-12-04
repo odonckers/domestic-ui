@@ -16,7 +16,7 @@ Work you notice along the way becomes a new issue rather than growing the curren
 
 Labels you will see: `bug`, `enhancement`, `docs`, `a11y`, `tokens`, `demos`, `good first issue` and `help wanted` ([about labels](https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels)).
 
-Branch names follow `fix/short-description`, `feat/short-description`, `docs/short-description`, or `a11y/short-description`.
+Branch names follow `fix/…`, `feat/…`, `docs/…`, `a11y/…`, `ci/…`, `build/…` or `chore/…`, each with a short description.
 
 ### Reviews
 

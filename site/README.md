@@ -40,10 +40,13 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 | `site/check-other-systems.mjs` | Dead-link check for that file; run by `npm test`. |
 | `site/lib/demo-views.mjs` | The demo views from `site/data/demo-views.json` as Markdown (see [Demo views](#demo-views)). |
 | `site/lib/diagrams.mjs` | Parses and validates `site/assets/diagrams/*.svg`, the header diagrams (see [Diagrams](#diagrams)). |
+| `site/lib/invariants.mjs` | Checks the finished pages before anything is written: nav entries, each snippet on one page, demo views. The build stops with every problem listed. |
+| `site/lib/icons.mjs` | The sidebar icons: Lucide SVGs, inline. |
+| `site/lib/util.mjs` | Small shared helpers: repo URLs, HTML escaping, slugs, Markdown cells and the docs theme list. |
 | `site/assets/diagrams/<slug>.svg` | One header diagram per element and pattern page, inlined into the page (not copied as a file). |
 | `site/assets/site.css` | Docs layout only, with semantic `--dui-*` tokens and the layout primitives. |
 | `site/assets/site.js` | Progressive enhancement only: scrolls the current sidebar link into view, fits live frames, runs the token filter. |
-| `site/assets/highlight.js` | Syntax highlighting for every `pre > code` with the CSS Custom Highlight API ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API)). A block opts out with `class="language-text"`. Owned by the Lead. |
+| `site/assets/highlight.js` | Syntax highlighting for every `pre > code` with the CSS Custom Highlight API ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API)). A block opts out with `class="language-text"`. |
 
 `_site/` is wiped and rebuilt each time. `css/` and `web-components/` are copied into it unchanged,
 so the docs and the render pages load the real CSS and components by relative path, at `/_site/`
