@@ -239,7 +239,7 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | --- | --- | --- |
 | `--dui-color-surface` | Page and control background: ivory paper (neutral step 1) | light: `neutral-1` (`oklch(96.6% 0.012 85)`)<br>dark: `neutral-dark-1` (`oklch(18.5% 0.012 55)`) |
 | `--dui-color-surface-raised` | Brighter paper on the page: cards, panels, neutral buttons, table row hover (step 2) | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-2` (`oklch(21.5% 0.014 55)`) |
-| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(24% 0.015 55)`) |
+| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(22% 0.015 55)`) |
 | `--dui-color-surface-hover` | Hover fill of quiet buttons, nav, menu and listbox rows (step 4) | light: `neutral-4` (`oklch(92.4% 0.016 80)`)<br>dark: `neutral-dark-4` (`oklch(27% 0.016 55)`) |
 | `--dui-color-surface-active` | Pressed fill of quiet buttons (step 5) | light: `neutral-5` (`oklch(89.8% 0.018 78)`)<br>dark: `neutral-dark-5` (`oklch(31% 0.018 55)`) |
 | `--dui-color-surface-frame` | Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel | `--dui-color-surface` |

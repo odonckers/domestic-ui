@@ -263,9 +263,9 @@
   --dui-elevation-flat: var(--dui-elevation-0); /* Shadow of content on the page */
   --dui-elevation-flat-surface: var(--dui-elevation-0-surface); /* Surface of content on the page */
   --dui-elevation-raised: var(--dui-elevation-1); /* Shadow of cards */
-  --dui-elevation-raised-surface: var(--dui-color-surface-raised); /* Surface of cards: the brighter paper */
+  --dui-elevation-raised-surface: light-dark(var(--dui-color-surface-raised), var(--dui-elevation-1-surface)); /* Surface of cards: the brighter paper in light; one elevation step up in dark, so --dui-elevation-surface-step retunes it */
   --dui-elevation-panel: var(--dui-elevation-1); /* Shadow of floating panels: an app shell's main content panel on the frame. The ring and a 1px shadow */
-  --dui-elevation-panel-surface: var(--dui-color-surface-raised); /* Surface of floating panels: the brighter paper, on the page-colored frame */
+  --dui-elevation-panel-surface: light-dark(var(--dui-color-surface-raised), var(--dui-elevation-1-surface)); /* Surface of floating panels: the brighter paper in light, one elevation step up in dark, on the page-colored frame */
   --dui-elevation-overlay: var(--dui-elevation-2); /* Shadow of toasts and other non-modal layers over the page */
   --dui-elevation-overlay-surface: var(--dui-elevation-2-surface); /* Surface of non-modal layers over the page */
   --dui-elevation-popover: var(--dui-elevation-3); /* Shadow of popovers, menus, tooltips and nav dropdowns */

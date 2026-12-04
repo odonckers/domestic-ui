@@ -660,7 +660,7 @@ may change. Fluid `--dui-step-*` values are `clamp()` expressions; see `primitiv
 | --- | --- | --- |
 | `--dui-color-surface` | Page and control background: ivory paper (neutral step 1) | light: `neutral-1` (`oklch(96.6% 0.012 85)`)<br>dark: `neutral-dark-1` (`oklch(18.5% 0.012 55)`) |
 | `--dui-color-surface-raised` | Brighter paper on the page: cards, panels, neutral buttons, table row hover (step 2) | light: `neutral-2` (`oklch(98.8% 0.006 85)`)<br>dark: `neutral-dark-2` (`oklch(21.5% 0.014 55)`) |
-| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(24% 0.015 55)`) |
+| `--dui-color-surface-sunken` | Recessed areas: code, button hover (step 3) | light: `neutral-3` (`oklch(93.8% 0.014 82)`)<br>dark: `neutral-dark-3` (`oklch(22% 0.015 55)`) |
 | `--dui-color-surface-hover` | Hover fill of quiet buttons, nav, menu and listbox rows (step 4) | light: `neutral-4` (`oklch(92.4% 0.016 80)`)<br>dark: `neutral-dark-4` (`oklch(27% 0.016 55)`) |
 | `--dui-color-surface-active` | Pressed fill of quiet buttons (step 5) | light: `neutral-5` (`oklch(89.8% 0.018 78)`)<br>dark: `neutral-dark-5` (`oklch(31% 0.018 55)`) |
 | `--dui-color-surface-frame` | Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel | `--dui-color-surface` |
@@ -921,7 +921,7 @@ In the `<head>` of the live example above.
     --dui-color-accent-contrast: light-dark(#fff, #0f1a13);
     --dui-color-primary: light-dark(#173528, #d7f5e3);
     --dui-color-primary-contrast: light-dark(#fff, #0f1a13);
-    --dui-font-heading: charter, "Bitstream Charter", "Sitka Text", cambria, serif;
+    --dui-font-display: var(--dui-font-body);
     --dui-radius-control: 0.125rem;
     --dui-radius-surface: 0.25rem;
   }
@@ -1414,8 +1414,8 @@ Generated from the theme files and `css/tokens/semantic.css`.
 | `--dui-color-primary` | `light-dark(var(--dui-color-neutral-12), var(--dui-color-neutral-dark-12))` | `var(--dui-color-text)` |
 | `--dui-color-primary-contrast` | `light-dark(var(--dui-color-neutral-2), var(--dui-color-neutral-dark-1))` | `light-dark(oklch(100% 0 0deg), oklch(14.5% 0 0deg))` |
 | `--dui-color-code-punctuation` | `light-dark(var(--dui-color-neutral-punctuation), var(--dui-color-neutral-dark-punctuation))` | `light-dark(oklch(37% 0 0deg), oklch(83.5% 0 0deg))` |
-| `--dui-elevation-raised-surface` | `var(--dui-color-surface-raised)` | `var(--dui-elevation-1-surface)` |
-| `--dui-elevation-panel-surface` | `var(--dui-color-surface-raised)` | `var(--dui-color-surface)` |
+| `--dui-elevation-raised-surface` | `light-dark(var(--dui-color-surface-raised), var(--dui-elevation-1-surface))` | `var(--dui-elevation-1-surface)` |
+| `--dui-elevation-panel-surface` | `light-dark(var(--dui-color-surface-raised), var(--dui-elevation-1-surface))` | `var(--dui-color-surface)` |
 | `--dui-font-display` | `var(--dui-font-stack-transitional)` | `var(--dui-font-heading)` |
 | `--dui-font-weight-display` | `var(--dui-font-weight-500)` | `var(--dui-font-weight-heading)` |
 | `--dui-pattern-image` | `var(--dui-pattern-dots)` | `none` |
@@ -2357,7 +2357,7 @@ Brown-black paper and ivory ink. Lightness rises with the step.
 | --- | --- | --- | --- |
 | `--dui-color-neutral-dark-1` | `oklch(18.5% 0.012 55deg)` | `oklch(18.5% 0.012 55deg)` | Step 1, page |
 | `--dui-color-neutral-dark-2` | `oklch(21.5% 0.014 55deg)` | `oklch(21.5% 0.014 55deg)` | Step 2, raised |
-| `--dui-color-neutral-dark-3` | `oklch(24% 0.015 55deg)` | `oklch(24% 0.015 55deg)` | Step 3, sunken or element |
+| `--dui-color-neutral-dark-3` | `oklch(22% 0.015 55deg)` | `oklch(22% 0.015 55deg)` | Step 3, sunken or element |
 | `--dui-color-neutral-dark-4` | `oklch(27% 0.016 55deg)` | `oklch(27% 0.016 55deg)` | Step 4, hover |
 | `--dui-color-neutral-dark-5` | `oklch(31% 0.018 55deg)` | `oklch(31% 0.018 55deg)` | Step 5, active or selected |
 | `--dui-color-neutral-dark-6` | `oklch(35% 0.02 55deg)` | `oklch(35% 0.02 55deg)` | Step 6, subtle border |
@@ -2670,7 +2670,7 @@ Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/col
 | --- | --- | --- | --- |
 | `--dui-color-surface` | `oklch(96.6% 0.012 85deg)` | `oklch(18.5% 0.012 55deg)` | Page background |
 | `--dui-color-surface-raised` | `oklch(98.8% 0.006 85deg)` | `oklch(21.5% 0.014 55deg)` | Brighter paper on the page: cards, panels, neutral buttons, table row hover |
-| `--dui-color-surface-sunken` | `oklch(93.8% 0.014 82deg)` | `oklch(24% 0.015 55deg)` | Recessed areas: code, button hover |
+| `--dui-color-surface-sunken` | `oklch(93.8% 0.014 82deg)` | `oklch(22% 0.015 55deg)` | Recessed areas: code, button hover |
 | `--dui-color-surface-hover` | `oklch(92.4% 0.016 80deg)` | `oklch(27% 0.016 55deg)` | Hover fill of quiet buttons and rows (neutral step 4) |
 | `--dui-color-surface-active` | `oklch(89.8% 0.018 78deg)` | `oklch(31% 0.018 55deg)` | Pressed fill of quiet buttons (neutral step 5) |
 | `--dui-color-surface-frame` | `oklch(96.6% 0.012 85deg)` | `oklch(18.5% 0.012 55deg)` | Background of an app shell's frame: the app bar and sidebars sit on it, around the main content panel. The page color, so the brighter panel stands on it |
@@ -2966,9 +2966,9 @@ Components use these, never the numbers.
 | `--dui-elevation-flat` | `none` | `none` | Shadow of content on the page |
 | `--dui-elevation-flat-surface` | `oklch(96.6% 0.012 85deg)` | `oklch(18.5% 0.012 55deg)` | Surface of content on the page |
 | `--dui-elevation-raised` | `0 0 0 1px oklch(from oklch(28% 0.035 45deg / 14%) l c h / calc(alpha * 1)), 0 1px 2px -1px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent)` | `0 0 0 1px oklch(from oklch(95% 0.012 85deg / 12%) l c h / calc(alpha * 1)), 0 1px 2px -1px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent)` | Shadow of cards |
-| `--dui-elevation-raised-surface` | `oklch(98.8% 0.006 85deg)` | `oklch(21.5% 0.014 55deg)` | Surface of cards: the brighter paper |
+| `--dui-elevation-raised-surface` | `oklch(98.8% 0.006 85deg)` | `color-mix(in oklab, oklch(95% 0.012 85deg) 3%, oklch(18.5% 0.012 55deg))` | Surface of cards: the brighter paper in light; one elevation step up in dark, so --dui-elevation-surface-step retunes it |
 | `--dui-elevation-panel` | `0 0 0 1px oklch(from oklch(28% 0.035 45deg / 14%) l c h / calc(alpha * 1)), 0 1px 2px -1px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent)` | `0 0 0 1px oklch(from oklch(95% 0.012 85deg / 12%) l c h / calc(alpha * 1)), 0 1px 2px -1px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent)` | Shadow of floating panels: an app shell's main content panel on the frame. The ring and a 1px shadow |
-| `--dui-elevation-panel-surface` | `oklch(98.8% 0.006 85deg)` | `oklch(21.5% 0.014 55deg)` | Surface of floating panels: the brighter paper, on the page-colored frame |
+| `--dui-elevation-panel-surface` | `oklch(98.8% 0.006 85deg)` | `color-mix(in oklab, oklch(95% 0.012 85deg) 3%, oklch(18.5% 0.012 55deg))` | Surface of floating panels: the brighter paper in light, one elevation step up in dark, on the page-colored frame |
 | `--dui-elevation-overlay` | `inset 0 1px 0 0 transparent, 0 0 0 1px oklch(from oklch(28% 0.035 45deg / 14%) l c h / calc(alpha * 1)), 0 2px 4px -2px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent), 0 4px 12px -4px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent)` | `inset 0 1px 0 0 oklch(95% 0.012 85deg / 6%), 0 0 0 1px oklch(from oklch(95% 0.012 85deg / 12%) l c h / calc(alpha * 1)), 0 2px 4px -2px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent), 0 4px 12px -4px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent)` | Shadow of toasts and other non-modal layers over the page |
 | `--dui-elevation-overlay-surface` | `oklch(96.6% 0.012 85deg)` | `color-mix(in oklab, oklch(95% 0.012 85deg) calc(3% * 2), oklch(18.5% 0.012 55deg))` | Surface of non-modal layers over the page |
 | `--dui-elevation-popover` | `inset 0 1px 0 0 transparent, 0 0 0 1px oklch(from oklch(28% 0.035 45deg / 14%) l c h / calc(alpha * 1)), 0 4px 8px -4px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent), 0 12px 24px -8px color-mix(in srgb, oklch(30% 0.04 45deg / 10%) 100%, transparent)` | `inset 0 1px 0 0 oklch(95% 0.012 85deg / 6%), 0 0 0 1px oklch(from oklch(95% 0.012 85deg / 12%) l c h / calc(alpha * 1)), 0 4px 8px -4px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent), 0 12px 24px -8px color-mix(in srgb, oklch(10% 0.02 45deg / 50%) 100%, transparent)` | Shadow of popovers, menus, tooltips and nav dropdowns |
