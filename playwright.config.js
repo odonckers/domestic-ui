@@ -1,4 +1,3 @@
-// @ts-check
 import { defineConfig, devices } from "@playwright/test";
 
 // PORT lets parallel worktrees run tests at once without reusing each other's server.
@@ -11,6 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   expect: {
+    timeout: 15_000,
     toHaveScreenshot: {
       // Defaults are disabled animations, a hidden caret and CSS pixels. maxDiffPixels
       // is explicit so one changed pixel fails the shot: a 1px border cannot pass.
@@ -19,7 +19,6 @@ export default defineConfig({
       caret: "hide",
       scale: "css",
       maxDiffPixels: 0,
-      timeout: 15_000,
       stylePath: "tests/visual-screenshot.css",
       pathTemplate: "{testDir}/__screenshots__/{arg}{-projectName}{-snapshotSuffix}{ext}",
     },

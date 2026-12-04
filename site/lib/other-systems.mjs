@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * "How other systems do it": links to how other design systems handle the
  * same thing, read from site/data/other-systems.json. For comparison only;
@@ -65,6 +64,7 @@ const isHttps = (url) => {
  */
 export function validateOtherSystems(data, pagePaths) {
   const problems = [];
+  /** @type {Set<string>} */
   const known = new Set(SYSTEM_KEYS);
   const systems = data?.systems ?? {};
   for (const key of SYSTEM_KEYS) {
@@ -72,7 +72,7 @@ export function validateOtherSystems(data, pagePaths) {
     if (!s || typeof s.name !== "string" || !s.name) problems.push(`systems.${key}: missing, or has no "name"`);
     else if (s.home !== undefined && !isHttps(s.home)) problems.push(`systems.${key}.home: not an https URL`);
   }
-  for (const key of Object.keys(systems)) if (!known.has(/** @type {any} */ (key))) problems.push(`systems.${key}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
+  for (const key of Object.keys(systems)) if (!known.has(key)) problems.push(`systems.${key}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
   if (!data?.pages || typeof data.pages !== "object") return [...problems, `"pages" is missing`];
 
   const paths = new Set(pagePaths.map((p) => p.replace(/\.html$/, "")));
@@ -83,7 +83,7 @@ export function validateOtherSystems(data, pagePaths) {
       problems.push(`${at}: not an object`);
       continue;
     }
-    for (const system of Object.keys(entry)) if (!known.has(/** @type {any} */ (system))) problems.push(`${at}.${system}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
+    for (const system of Object.keys(entry)) if (!known.has(system)) problems.push(`${at}.${system}: unknown system; expected one of ${SYSTEM_KEYS.join(", ")}`);
     for (const system of SYSTEM_KEYS) {
       if (!(system in entry)) {
         problems.push(`${at}: missing "${system}" (use null for no equivalent)`);
@@ -92,9 +92,10 @@ export function validateOtherSystems(data, pagePaths) {
       const value = entry[system];
       if (value === null) continue;
       const links = Array.isArray(value) ? value : [value];
-      const isLink = (/** @type {any} */ link) => {
-        const keys = link && typeof link === "object" && !Array.isArray(link) ? Object.keys(link).sort().join(",") : "";
-        return keys === "title,url" && isHttps(link.url) && typeof link.title === "string" && !!link.title.trim();
+      const isLink = (/** @type {unknown} */ link) => {
+        if (!link || typeof link !== "object" || Array.isArray(link)) return false;
+        if (Object.keys(link).sort().join(",") !== "title,url") return false;
+        return "url" in link && "title" in link && isHttps(link.url) && typeof link.title === "string" && !!link.title.trim();
       };
       if (!links.length || !links.every(isLink)) {
         problems.push(`${at}.${system}: must be null, { "url": "https://…", "title": "…" }, or a non-empty list of those`);

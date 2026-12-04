@@ -42,8 +42,9 @@ if (!page) {
 }
 
 /** Resolves to the port if nothing listens on it, otherwise to a free port the OS picks. */
+/** @param {number} port */
 const freePort = (port) =>
-  new Promise((resolve) => {
+  new Promise((/** @type {(port: number) => void} */ resolve) => {
     const probe = createServer()
       .once("error", () => {
         const any = createServer().listen(0, "127.0.0.1", () => {
@@ -54,6 +55,7 @@ const freePort = (port) =>
       .listen(port, "127.0.0.1", () => probe.close(() => resolve(port)));
   });
 
+/** @type {import("node:child_process").ChildProcess | undefined} */
 let server;
 let url = page;
 if (!/^[a-z]+:/i.test(page)) {
@@ -61,7 +63,8 @@ if (!/^[a-z]+:/i.test(page)) {
   const port = process.env.GRIDLINES_REUSE ? wanted : await freePort(wanted);
   if (!process.env.GRIDLINES_REUSE) {
     server = spawn(process.execPath, [join(root, "scripts/serve.mjs"), String(port)], { stdio: "ignore" });
-    process.on("exit", () => server.kill());
+    const child = server;
+    process.on("exit", () => child.kill());
   }
   const base = `http://127.0.0.1:${port}/`;
   for (let i = 0; ; i++) {
