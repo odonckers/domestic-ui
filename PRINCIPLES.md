@@ -850,7 +850,10 @@ Rule relaxations, each with its reason:
 - **Stylelint `custom-property-pattern`** is replaced, not disabled. The standard kebab-case
   pattern rejects `--dui-step--1` (the double hyphen marks a negative step, a common naming for
   type scales below zero). The replacement still requires kebab-case and only allows names
-  starting with `--dui-` or the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`).
+  starting with `--dui-`, the documented layout properties (`--stack-*`, `--cluster-*`, `--grid-*`),
+  or a private `--_*` property. **Our choice:** a private property names a value computed inside
+  one component (a tone, a direction sign, the app bar height) so it is written once; the token
+  check fails when one is read in a second file or set in markup.
 - **Engine-specific test**: the field test also reads the `invalid` state from the accessibility
   tree through the Chrome DevTools Protocol, which only Chromium offers; Firefox and WebKit run the
   rest of that test (attribute and accessible description). The molecule tests do the same for the

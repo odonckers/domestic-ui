@@ -3,9 +3,9 @@
   "ignoreDisables": true,
   "rules": {
     "custom-property-pattern": [
-      "^(dui-[a-z0-9]+(-{1,2}[a-z0-9]+)*|(stack|cluster|grid)-[a-z]+)$",
+      "^(dui-[a-z0-9]+(-{1,2}[a-z0-9]+)*|(stack|cluster|grid)-[a-z]+|_[a-z][a-z0-9-]*)$",
       {
-        "message": "Expected custom property \"%s\" to be a --dui-* token (kebab-case, \"--\" allowed for negative steps) or a documented layout property"
+        "message": "Expected custom property \"%s\" to be a --dui-* token (kebab-case, \"--\" allowed for negative steps) a documented layout property, or a private --_* property declared and read in one file"
       }
     ],
     "declaration-block-no-duplicate-properties": true,

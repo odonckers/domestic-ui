@@ -52,6 +52,8 @@
  */
 
 input[type="checkbox"][role="switch"] {
+  --_thumb-dir: 1;
+
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -82,6 +84,10 @@ input[type="checkbox"][role="switch"]:checked {
   background-color: var(--dui-color-accent);
 }
 
+input[type="checkbox"][role="switch"]:dir(rtl) {
+  --_thumb-dir: -1;
+}
+
 /*
  * Focused while filled: the ring is the accent, like the fill, so an inner
  * line in the surface color marks focus, as on filled buttons (WCAG 2.4.7).
@@ -102,14 +108,10 @@ input[type="checkbox"][role="switch"]:checked:focus-visible {
   }
 }
 
-/* The thumb travels the track's inline size less its block size. */
+/* The thumb travels the track's inline size less its block size, toward the inline end. */
 input[type="checkbox"][role="switch"]:checked::before {
   background-color: var(--dui-color-accent-contrast);
-  translate: calc(var(--dui-size-target-small) - var(--dui-size-check) - var(--dui-border-width) * 2) 0;
-}
-
-input[type="checkbox"][role="switch"]:checked:dir(rtl)::before {
-  translate: calc((var(--dui-size-target-small) - var(--dui-size-check) - var(--dui-border-width) * 2) * -1) 0;
+  translate: calc((var(--dui-size-target-small) - var(--dui-size-check) - var(--dui-border-width) * 2) * var(--_thumb-dir)) 0;
 }
 
 @media (forced-colors: active) {
