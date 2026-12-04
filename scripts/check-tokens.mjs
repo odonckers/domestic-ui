@@ -30,6 +30,10 @@ const cssDir = join(root, "css");
 const tokensDir = join(cssDir, "tokens");
 const themesDir = join(cssDir, "themes");
 
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -37,12 +41,20 @@ const walk = (dir) =>
     return entry.name.endsWith(".css") ? [path] : [];
   });
 
+/** @param {string} css */
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 
-/* Collect `--dui-*: value;` declarations. */
+/**
+ * Collect `--dui-*: value;` declarations.
+ * @param {string} css
+ */
 const declaredTokens = (css) => new Set([...css.matchAll(/(--dui-[\w-]+)\s*:/g)].map((m) => m[1]));
 
-/* Find `property: value` declarations with their line numbers. */
+/**
+ * Find `property: value` declarations with their line numbers.
+ * @param {string} css
+ * @returns {Generator<{ property: string, value: string, line: number }>}
+ */
 function* declarations(css) {
   const re = /([-\w]+)\s*:\s*([^;{}]+?)\s*(?=[;}])/g;
   for (const m of css.matchAll(re)) {
@@ -74,18 +86,22 @@ const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 const HEX = /#[0-9a-f]{3,8}\b/i;
 const DIMENSION = /(?<![\w.#-])(-?(?:\d+\.?\d*|\.\d+))(px|rem|em|ex|ch|cap|ic|lh|rlh|vw|vh|vi|vb|vmin|vmax|svh|lvh|dvh|svw|lvw|dvw|cqw|cqh|cqi|cqb|cqmin|cqmax|pt|pc|cm|mm|q|in|ms|s|deg|rad|grad|turn)\b/gi;
 
+/** @param {string} value */
 const literalColor = (value) => {
   const bare = value
     .replace(/var\(\s*--[\w-]+/g, "var(")
     .replace(/"[^"]*"|'[^']*'/g, "")
     // oklch(from var(--dui-…)) derives a channel from a token. It is not a palette literal.
     .replace(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\b/gi, "relative(");
-  if (HEX.test(bare)) return bare.match(HEX)[0];
-  if (COLOR_FUNCTION.test(bare)) return bare.match(COLOR_FUNCTION)[0];
+  const hex = bare.match(HEX);
+  if (hex) return hex[0];
+  const fn = bare.match(COLOR_FUNCTION);
+  if (fn) return fn[0];
   const word = bare.toLowerCase().match(/[a-z]+/g)?.find((w) => NAMED_COLORS.has(w));
   return word ?? null;
 };
 
+/** @param {string} value */
 const literalDimension = (value) => {
   const bare = value.replace(/var\(\s*--[\w-]+/g, "var(").replace(/"[^"]*"|'[^']*'/g, "");
   for (const m of bare.matchAll(DIMENSION)) {
@@ -98,7 +114,13 @@ const literalDimension = (value) => {
   return null;
 };
 
+/** @type {string[]} */
 const problems = [];
+/**
+ * @param {string} file
+ * @param {number | string} line
+ * @param {string} message
+ */
 const report = (file, line, message) => problems.push(`${relative(root, file).split(sep).join("/")}:${line}  ${message}`);
 
 const primitivesFile = join(tokensDir, "primitives.css");
