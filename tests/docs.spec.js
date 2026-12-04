@@ -698,7 +698,7 @@ test.describe("tokens from css/tokens/", () => {
     const primitives = read(join(SITE_DIR, "tokens/primitives.html"));
     expect(primitives).toContain('<span class="token-missing">No description yet</span>');
     const semantic = read(join(SITE_DIR, "tokens/semantic.html"));
-    expect(semantic).toContain('<span class="token-chip" style="--preview: oklch(14.5% 0 0deg)"></span>');
+    expect(semantic).toContain('<span class="token-chip" style="--preview: oklch(28% 0.035 45deg)"></span>');
     expect(semantic).toMatch(/With <code>@media \(prefers-reduced-motion: reduce\)<\/code>: <code>var\(--dui-factor-0\)<\/code>, resolves to <code>0<\/code>\./);
     expect(read(join(SITE_DIR, "tokens/index.md"))).toMatch(/Primitive.*Internal, may change in any release/);
   });
@@ -1498,7 +1498,7 @@ test.describe("theme switcher and themes page", () => {
     const frame = page.frameLocator('iframe[title="Live example: Theme preview"]');
     await expect(frame.locator("html")).toHaveAttribute("data-theme", "compact");
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-    for (const theme of ["calm", "soft", "compact", "ivory"]) {
+    for (const theme of ["calm", "soft", "compact", "neutral"]) {
       const css = readFileSync(join(ROOT, `css/themes/${theme}.css`), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
       const names = [...css.matchAll(/(--dui-[\w-]+)\s*:/g)].map((m) => m[1]);
       expect(names.length).toBeGreaterThan(0);

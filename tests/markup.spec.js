@@ -36,7 +36,7 @@ test.describe("markup check", () => {
     // A subset, so a new documented word does not break this test.
     for (const word of ["primary", "secondary", "quiet", "small", "large", "icon"]) expect(vocab.attributes.get("data-button")?.words).toContain(word);
     expect(vocab.attributes.get("data-badge")?.bare).toBe(true); // "(empty means neutral)"
-    expect(vocab.attributes.get("data-theme")?.words).toEqual(new Set(["calm", "compact", "ivory", "soft"]));
+    expect(vocab.attributes.get("data-theme")?.words).toEqual(new Set(["calm", "compact", "neutral", "soft"]));
     expect([...vocab.classes.keys()].sort()).toEqual(["cluster", "grid", "stack", "visually-hidden"]);
     expect(vocab.properties.has("--stack-gap")).toBe(true);
     expect(vocab.elements.has("dui-table")).toBe(true);
