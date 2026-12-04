@@ -76,12 +76,16 @@
   --dui-step-3: var(--dui-font-size-fluid-3); /* 24px to 30px: h3, page titles */
   --dui-step-4: var(--dui-font-size-fluid-4); /* 28px to 38px: h2 */
   --dui-step-5: var(--dui-font-size-fluid-5); /* 32px to 48px: h1, docs and marketing heroes */
+  --dui-step-6: var(--dui-font-size-fluid-6); /* 40px to 64px: the h2 of a hero band */
+  --dui-step-7: var(--dui-font-size-fluid-7); /* 44px to 76px: the h1 of a hero band */
   --dui-font-size-code: var(--dui-font-size-relative-90);
   --dui-line-height-body: var(--dui-leading-150);
   --dui-line-height-heading: var(--dui-leading-120);
   --dui-line-height-display: var(--dui-leading-110);
   --dui-letter-spacing-heading: var(--dui-tracking-tight); /* h1 to h3 */
   --dui-letter-spacing-display: var(--dui-tracking-tighter); /* h1 and page titles */
+  --dui-letter-spacing-hero: var(--dui-tracking-tightest); /* The h1 of a hero band: very tight, because large type looks loose */
+  --dui-line-height-hero: var(--dui-leading-100); /* The h1 of a hero band: solid, so two lines read as one title */
   --dui-measure: var(--dui-size-65ch);
 
   /* Page pattern: a backdrop drawn on the page surface and an app shell's frame, under every panel and card */
@@ -120,6 +124,7 @@
   --dui-size-sidebar: var(--dui-size-16); /* Inline size of an app shell's primary sidebar when it sits beside main */
   --dui-size-sidebar-aux: var(--dui-size-20); /* Inline size of an app shell's auxiliary (inline-end) sidebar when it sits beside main */
   --dui-size-pane: var(--dui-size-100svh); /* Max block size of a pane that scrolls on its own beside others, such as the detail of a list-detail or a data-scroll="block inline" table */
+  --dui-size-window: var(--dui-size-100vw); /* The window width a full-bleed band spans; the body clips the scrollbar part */
 
   /* Shape */
   --dui-radius-scale: var(--dui-factor-1); /* Radius knob: multiplies the control and surface radii. 1 is the default, 0 gives square corners, 1.5 rounder */
@@ -149,6 +154,7 @@
 
   /* Floating panels: the app shell's main content panel, inset from the frame edge */
   --dui-space-page-inline: var(--dui-space-l); /* Inline gutter of a plain document page's column, so content never touches the window edge */
+  --dui-space-section: var(--dui-space-fluid-section); /* Block padding of a band: 48px on a phone to 96px on a wide screen */
   --dui-space-panel-inset: var(--dui-space-xs); /* Gap between a floating panel and the viewport or frame edge */
 
   /* Elevation knobs */

@@ -201,14 +201,18 @@
   --dui-font-size-fluid-3: clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem); /* 24px to 30px */
   --dui-font-size-fluid-4: clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem); /* 28px to 38px */
   --dui-font-size-fluid-5: clamp(2rem, 1.6667rem + 1.6667vw, 3rem); /* 32px to 48px */
+  --dui-font-size-fluid-6: clamp(2.5rem, 2rem + 2.5vw, 4rem); /* 40px to 64px */
+  --dui-font-size-fluid-7: clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem); /* 44px to 76px */
   --dui-font-size-relative-90: 0.9em;
 
   /* Line heights and tracking */
+  --dui-leading-100: 1;
   --dui-leading-110: 1.1;
   --dui-leading-120: 1.2;
   --dui-leading-150: 1.5;
   --dui-tracking-tight: -0.02em;
   --dui-tracking-tighter: -0.03em;
+  --dui-tracking-tightest: -0.045em;
   --dui-tracking-normal: normal;
 
   /* Spacing (rem, so it follows the user's font size setting) */
@@ -222,6 +226,7 @@
   --dui-space-7: 2rem;
   --dui-space-8: 3rem;
   --dui-space-9: 4rem;
+  --dui-space-fluid-section: clamp(3rem, 2rem + 5vw, 6rem); /* 48px on a phone to 96px on a wide screen */
 
   /* Sizes */
   --dui-size-1: 1rem;
@@ -239,6 +244,7 @@
   --dui-size-65ch: 65ch;
   --dui-size-72: 72rem;
   --dui-size-100svh: 100svh; /* The small viewport height: the viewport with the browser's toolbars shown */
+  --dui-size-100vw: 100vw; /* The window width, scrollbar included */
 
   /* Radii */
   --dui-radius-0: 0;

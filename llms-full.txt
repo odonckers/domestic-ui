@@ -241,6 +241,83 @@ A page that is not an app: a site header with the brand and a `<nav>`, the conte
 </html>
 ```
 
+### A landing page
+
+A content page made of bands: each `<section data-band>` in `<main>` runs the full window width with its content kept in the column. `data-band="hero"` opens the page with a hero-size title, and `data-surface="inverse"` turns a band dark for a call to action.
+
+[`examples/pages/landing-page.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/landing-page.html):
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Northwind · Ship orders from one place</title>
+    <meta name="description" content="The skeleton of a landing page: a hero band, full-width sections and a dark call to action, laid out with no CSS of its own.">
+    <link rel="stylesheet" href="../../css/domestic.css">
+  </head>
+  <body>
+    <!-- dui:snippet name="Landing page" page="layouts/page" -->
+    <a class="visually-hidden" href="#main">Skip to main content</a>
+
+    <header>
+      <a href="#home" data-link="quiet"><strong>Northwind</strong></a>
+      <nav aria-label="Main" data-nav="horizontal">
+        <ul>
+          <li><a href="#features" aria-current="page">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#guides">Guides</a></li>
+          <li><a href="#sign-in">Sign in</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section data-band="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title">Ship every order from one place</h1>
+        <p data-text="lead">Northwind picks the carrier, prints the label and tells the customer, so your team only packs.</p>
+        <p class="cluster">
+          <a href="#sign-up" data-button="primary">Start free</a>
+          <a href="#demo" data-button="secondary">Book a demo</a>
+        </p>
+      </section>
+
+      <section data-band aria-labelledby="features-title">
+        <h2 id="features-title">Built for small warehouses</h2>
+        <div class="grid">
+          <article data-card>
+            <h3>Rates side by side</h3>
+            <p>Every connected carrier, priced for each parcel.</p>
+          </article>
+          <article data-card>
+            <h3>One label run</h3>
+            <p>Labels and packing slips print together.</p>
+          </article>
+          <article data-card>
+            <h3>Tracking by email</h3>
+            <p>Customers get the link the moment you ship.</p>
+          </article>
+        </div>
+      </section>
+
+      <section data-band data-surface="inverse" aria-labelledby="cta-title">
+        <h2 id="cta-title">Ready for your first parcel?</h2>
+        <p>Set up takes ten minutes. No card needed.</p>
+        <p class="cluster">
+          <a href="#sign-up" data-button="primary">Start free</a>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p data-text="small">Northwind is an example company. MIT licensed.</p>
+    </footer>
+    <!-- /dui:snippet -->
+  </body>
+</html>
+```
+
 ### A sign-in page
 
 A `<main>` whose only child is one [card](https://odonckers.github.io/domestic-ui/patterns/card.md) is a narrow page, centered on both axes when there is no site header: sign-in, sign-up and error pages.
@@ -296,6 +373,7 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-alert`: `danger`, `dismiss`, `info`, `success`, `toasts`, `warning` ([docs](https://odonckers.github.io/domestic-ui/patterns/alerts.md))
 - `data-app-shell`: bare, or `contained`, `page` ([docs](https://odonckers.github.io/domestic-ui/patterns/app-shell.md))
 - `data-badge`: bare, or `accent`, `danger`, `neutral`, `outline`, `primary`, `success`, `warning` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/badge.md))
+- `data-band`: bare, or `hero` ([docs](https://odonckers.github.io/domestic-ui/layouts/page.md))
 - `data-breadcrumb`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/breadcrumb.md))
 - `data-button`: bare, or `danger`, `icon`, `large`, `primary`, `quiet`, `secondary`, `small` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/button.md))
 - `data-card`: bare, or `link` ([docs](https://odonckers.github.io/domestic-ui/patterns/card.md))
@@ -2347,7 +2425,7 @@ Neutral and indigo each have 12 steps in light and in dark. The step number is t
 
 [Custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/--*).
 
-183 tokens in [`css/tokens/primitives.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/primitives.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative.
+189 tokens in [`css/tokens/primitives.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/primitives.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative.
 
 ### Neutral, light
 
@@ -2531,17 +2609,21 @@ System fonts only, no downloads. The system-ui stack names the platform UI faces
 | `--dui-font-size-fluid-3` | `clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem)` | `clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem)` | 24px to 30px |
 | `--dui-font-size-fluid-4` | `clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem)` | `clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem)` | 28px to 38px |
 | `--dui-font-size-fluid-5` | `clamp(2rem, 1.6667rem + 1.6667vw, 3rem)` | `clamp(2rem, 1.6667rem + 1.6667vw, 3rem)` | 32px to 48px |
+| `--dui-font-size-fluid-6` | `clamp(2.5rem, 2rem + 2.5vw, 4rem)` | `clamp(2.5rem, 2rem + 2.5vw, 4rem)` | 40px to 64px |
+| `--dui-font-size-fluid-7` | `clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem)` | `clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem)` | 44px to 76px |
 | `--dui-font-size-relative-90` | `0.9em` | `0.9em` | No description yet. |
 
 ### Line heights and tracking
 
 | Token | Light | Dark | Description |
 | --- | --- | --- | --- |
+| `--dui-leading-100` | `1` | `1` | No description yet. |
 | `--dui-leading-110` | `1.1` | `1.1` | No description yet. |
 | `--dui-leading-120` | `1.2` | `1.2` | No description yet. |
 | `--dui-leading-150` | `1.5` | `1.5` | No description yet. |
 | `--dui-tracking-tight` | `-0.02em` | `-0.02em` | No description yet. |
 | `--dui-tracking-tighter` | `-0.03em` | `-0.03em` | No description yet. |
+| `--dui-tracking-tightest` | `-0.045em` | `-0.045em` | No description yet. |
 | `--dui-tracking-normal` | `normal` | `normal` | No description yet. |
 
 ### Spacing
@@ -2560,6 +2642,7 @@ Rem, so it follows the user's font size setting.
 | `--dui-space-7` | `2rem` | `2rem` | No description yet. |
 | `--dui-space-8` | `3rem` | `3rem` | No description yet. |
 | `--dui-space-9` | `4rem` | `4rem` | No description yet. |
+| `--dui-space-fluid-section` | `clamp(3rem, 2rem + 5vw, 6rem)` | `clamp(3rem, 2rem + 5vw, 6rem)` | 48px on a phone to 96px on a wide screen |
 
 ### Sizes
 
@@ -2580,6 +2663,7 @@ Rem, so it follows the user's font size setting.
 | `--dui-size-65ch` | `65ch` | `65ch` | No description yet. |
 | `--dui-size-72` | `72rem` | `72rem` | No description yet. |
 | `--dui-size-100svh` | `100svh` | `100svh` | The small viewport height: the viewport with the browser's toolbars shown |
+| `--dui-size-100vw` | `100vw` | `100vw` | The window width, scrollbar included |
 
 ### Radii
 
@@ -2684,7 +2768,7 @@ A theme is an override of these tokens on `:root` or on a scoped element. No reb
 
 Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), which picks a value from the used color-scheme of the element where the token is read.
 
-188 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
+194 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
 
 ### Surfaces and text
 
@@ -2762,12 +2846,16 @@ Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/col
 | `--dui-step-3` | `clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem)` | `clamp(1.5rem, 1.375rem + 0.625vw, 1.875rem)` | 24px to 30px: h3, page titles |
 | `--dui-step-4` | `clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem)` | `clamp(1.75rem, 1.5417rem + 1.0417vw, 2.375rem)` | 28px to 38px: h2 |
 | `--dui-step-5` | `clamp(2rem, 1.6667rem + 1.6667vw, 3rem)` | `clamp(2rem, 1.6667rem + 1.6667vw, 3rem)` | 32px to 48px: h1, docs and marketing heroes |
+| `--dui-step-6` | `clamp(2.5rem, 2rem + 2.5vw, 4rem)` | `clamp(2.5rem, 2rem + 2.5vw, 4rem)` | 40px to 64px: the h2 of a hero band |
+| `--dui-step-7` | `clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem)` | `clamp(2.75rem, 2.0833rem + 3.3333vw, 4.75rem)` | 44px to 76px: the h1 of a hero band |
 | `--dui-font-size-code` | `0.9em` | `0.9em` | code, kbd, samp, pre (relative) † |
 | `--dui-line-height-body` | `1.5` | `1.5` | Body text † |
 | `--dui-line-height-heading` | `1.2` | `1.2` | Headings, buttons, pre † |
 | `--dui-line-height-display` | `1.1` | `1.1` | h1 † |
 | `--dui-letter-spacing-heading` | `-0.02em` | `-0.02em` | h1 to h3 |
 | `--dui-letter-spacing-display` | `-0.03em` | `-0.03em` | h1 and page titles |
+| `--dui-letter-spacing-hero` | `-0.045em` | `-0.045em` | The h1 of a hero band: very tight, because large type looks loose |
+| `--dui-line-height-hero` | `1` | `1` | The h1 of a hero band: solid, so two lines read as one title |
 | `--dui-measure` | `65ch` | `65ch` | Max line length for prose † |
 
 ### Page pattern
@@ -2817,6 +2905,7 @@ A backdrop drawn on the page surface and an app shell's frame, under every panel
 | `--dui-size-sidebar` | `16rem` | `16rem` | Inline size of an app shell's primary sidebar when it sits beside main |
 | `--dui-size-sidebar-aux` | `20rem` | `20rem` | Inline size of an app shell's auxiliary (inline-end) sidebar when it sits beside main |
 | `--dui-size-pane` | `100svh` | `100svh` | Max block size of a pane that scrolls on its own beside others, such as the detail of a list-detail or a data-scroll="block inline" table |
+| `--dui-size-window` | `100vw` | `100vw` | The window width a full-bleed band spans; the body clips the scrollbar part |
 
 ### Shape
 
@@ -2864,6 +2953,7 @@ The app shell's main content panel, inset from the frame edge.
 | Token | Light | Dark | Description |
 | --- | --- | --- | --- |
 | `--dui-space-page-inline` | `1.5rem` | `1.5rem` | Inline gutter of a plain document page's column, so content never touches the window edge |
+| `--dui-space-section` | `clamp(3rem, 2rem + 5vw, 6rem)` | `clamp(3rem, 2rem + 5vw, 6rem)` | Block padding of a band: 48px on a phone to 96px on a wide screen |
 | `--dui-space-panel-inset` | `0.5rem` | `0.5rem` | Gap between a floating panel and the viewport or frame edge |
 
 ### Elevation knobs
@@ -3647,6 +3737,65 @@ _Diagram: A page with no app shell: its header, main and footer share one center
 </footer>
 ```
 
+#### Landing page
+
+```html
+<a class="visually-hidden" href="#main">Skip to main content</a>
+
+<header>
+  <a href="#home" data-link="quiet"><strong>Northwind</strong></a>
+  <nav aria-label="Main" data-nav="horizontal">
+    <ul>
+      <li><a href="#features" aria-current="page">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#guides">Guides</a></li>
+      <li><a href="#sign-in">Sign in</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section data-band="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Ship every order from one place</h1>
+    <p data-text="lead">Northwind picks the carrier, prints the label and tells the customer, so your team only packs.</p>
+    <p class="cluster">
+      <a href="#sign-up" data-button="primary">Start free</a>
+      <a href="#demo" data-button="secondary">Book a demo</a>
+    </p>
+  </section>
+
+  <section data-band aria-labelledby="features-title">
+    <h2 id="features-title">Built for small warehouses</h2>
+    <div class="grid">
+      <article data-card>
+        <h3>Rates side by side</h3>
+        <p>Every connected carrier, priced for each parcel.</p>
+      </article>
+      <article data-card>
+        <h3>One label run</h3>
+        <p>Labels and packing slips print together.</p>
+      </article>
+      <article data-card>
+        <h3>Tracking by email</h3>
+        <p>Customers get the link the moment you ship.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-band data-surface="inverse" aria-labelledby="cta-title">
+    <h2 id="cta-title">Ready for your first parcel?</h2>
+    <p>Set up takes ten minutes. No card needed.</p>
+    <p class="cluster">
+      <a href="#sign-up" data-button="primary">Start free</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p data-text="small">Northwind is an example company. MIT licensed.</p>
+</footer>
+```
+
 #### Sign-in page
 
 ```html
@@ -3687,6 +3836,10 @@ Header and footer hairlines span the text column, not the gutters.
 | Attribute or value | Effect |
 | --- | --- |
 | `<body> > <main> with one data-card as its only child` | a narrow, centered page (sign-in, sign-up, error); vertically centered too when the page has no header |
+| `data-band` | a `<section>` in `<main>` that runs the full window width on the sunken surface, with its content kept in the column; bands that follow each other touch |
+| `data-band="hero"` | a band with no fill, so the page pattern shows, and a hero-size h1 (h2 one step down); as main's first child it meets the header with no gap |
+
+Combine with `data-surface="inverse"` for a dark band on a light page.
 
 It never applies inside an app shell, whose landmarks are children of the shell, and author CSS still wins (layered, zero specificity).
 
@@ -3700,13 +3853,14 @@ It never applies inside an app shell, whose landmarks are children of the shell,
 - [APG landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/)
 - [WHATWG sections](https://html.spec.whatwg.org/multipage/sections.html)
 - [WCAG Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+- [MDN `clip`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-x#clip)
 
 ### See also
 
 - [Layouts](https://odonckers.github.io/domestic-ui/layouts/index.md)
 - [Component API convention](https://odonckers.github.io/domestic-ui/index.md#component-api)
 - [Accessibility baseline](https://odonckers.github.io/domestic-ui/principles/accessibility-baseline-wcag-22-aa.md)
-- Source: [`css/layout/page.css`](https://github.com/odonckers/domestic-ui/blob/main/css/layout/page.css), [`examples/pages/content-page.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/content-page.html), [`examples/pages/sign-in.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/sign-in.html)
+- Source: [`css/layout/page.css`](https://github.com/odonckers/domestic-ui/blob/main/css/layout/page.css), [`examples/pages/content-page.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/content-page.html), [`examples/pages/landing-page.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/landing-page.html), [`examples/pages/sign-in.html`](https://github.com/odonckers/domestic-ui/blob/main/examples/pages/sign-in.html)
 
 ## Scroll
 
