@@ -43,8 +43,10 @@ tbody th {
 }
 
 /* A row whose only cell spans the table is a message, not a record. */
-tbody > tr:not(:has(> td[colspan]:only-child)):hover {
-  background-color: var(--dui-color-surface-raised);
+@media (hover: hover) {
+  tbody > tr:not(:has(> td[colspan]:only-child)):hover {
+    background-color: var(--dui-color-surface-raised);
+  }
 }
 
 tfoot {

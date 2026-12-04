@@ -82,12 +82,16 @@ input[type="checkbox"][role="switch"]:checked {
   background-color: var(--dui-color-accent);
 }
 
-input[type="checkbox"][role="switch"]:hover:not(:disabled) {
-  background-color: var(--dui-color-border-control-hover);
+@media (hover: hover) {
+  input[type="checkbox"][role="switch"]:hover:not(:disabled) {
+    background-color: var(--dui-color-border-control-hover);
+  }
 }
 
-input[type="checkbox"][role="switch"]:checked:hover:not(:disabled) {
-  background-color: var(--dui-color-accent-hover);
+@media (hover: hover) {
+  input[type="checkbox"][role="switch"]:checked:hover:not(:disabled) {
+    background-color: var(--dui-color-accent-hover);
+  }
 }
 
 /* The thumb travels the track's inline size less its block size. */
