@@ -1,6 +1,6 @@
-// @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, withoutMotion } from "./helpers.js";
+import { box } from "./support/page.js";
 
 /*
  * Page layouts in css/layout/: list-detail, split, dashboard, the sticky action bar,
@@ -20,13 +20,6 @@ const PAGES = ["list-detail", "split", "dashboard", "action-bar", "settings"].ma
 test("the layout examples are picked up by every per-page check", () => {
   for (const path of [...PAGES, "examples/layouts/index.html"]) expect(examples).toContain(path);
 });
-
-/** @param {import("@playwright/test").Locator} locator */
-const box = async (locator) => {
-  const b = await locator.boundingBox();
-  if (!b) throw new Error("not rendered");
-  return b;
-};
 
 /**
  * Two boxes side by side (second to the inline end of the first, tops aligned)
@@ -72,7 +65,7 @@ test("the layout follows its wrapper, not the viewport", async ({ page }) => {
   await page.goto(PAGES[0]);
   const wrapper = page.locator("[data-list-detail]").first();
   await wrapper.evaluate((el) => {
-    /** @type {HTMLElement} */ (el).style.inlineSize = "30rem";
+    el.style.inlineSize = "30rem";
   });
   expect(await arrangement(page.locator(CASES[0].first), page.locator(CASES[0].second))).toBe("stacked");
 });

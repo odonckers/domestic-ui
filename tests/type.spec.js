@@ -1,8 +1,8 @@
-// @ts-check
 import { statSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 // Builds _site/ when this file is collected, so the docs pages are served at /_site/.
 import "./docs-helpers.js";
+import { withInPage } from "./support/page.js";
 
 /*
  * Type scale and the optional self-hosted Inter (css/fonts/inter.css).
@@ -45,6 +45,7 @@ test("with the Inter opt-in, only same-origin woff2 files load, and the Latin fi
 
 test("UI text is 14px and scales with the browser font size; page titles stay at 38px or less, one step above h2", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
+  await withInPage(page);
   await page.goto("examples/app-shell.html");
   const read = () =>
     page.evaluate(() => {
@@ -58,7 +59,7 @@ test("UI text is 14px and scales with the browser font size; page titles stay at
       probe.style.fontSize = "var(--dui-step-3)";
       const h2 = Number.parseFloat(getComputedStyle(probe).fontSize);
       probe.remove();
-      const h1 = Number.parseFloat(getComputedStyle(/** @type {Element} */ (document.querySelector("main h1"))).fontSize);
+      const h1 = Number.parseFloat(getComputedStyle(dui.query("main h1")).fontSize);
       return { ui, title, root, h1, h2 };
     });
   const normal = await read();
@@ -74,10 +75,11 @@ test("UI text is 14px and scales with the browser font size; page titles stay at
 });
 
 test("headings balance and table numbers are tabular", async ({ page }) => {
+  await withInPage(page);
   await page.goto("examples/base.html");
   const out = await page.evaluate(() => ({
-    wrap: getComputedStyle(/** @type {Element} */ (document.querySelector("h1"))).textWrap,
-    nums: getComputedStyle(/** @type {Element} */ (document.querySelector("td"))).fontVariantNumeric,
+    wrap: getComputedStyle(dui.query("h1")).textWrap,
+    nums: getComputedStyle(dui.query("td")).fontVariantNumeric,
   }));
   expect(out.wrap).toMatch(/balance/);
   expect(out.nums).toContain("tabular-nums");
@@ -86,8 +88,7 @@ test("headings balance and table numbers are tabular", async ({ page }) => {
 test.describe("field text under a coarse pointer", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  test("text fields, selects and text areas are at least 16px; buttons keep the UI size", async ({ page, browserName }) => {
-    test.skip(browserName === "firefox", "Firefox has no isMobile emulation");
+  test("text fields, selects and text areas are at least 16px; buttons keep the UI size", { tag: "@no-firefox" }, async ({ page }) => {
     await page.goto("examples/atoms/field.html");
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     const sizes = await page.locator("input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button], [type=reset], [type=hidden]), select, textarea").evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));

@@ -656,7 +656,7 @@ explanation and its live example. Example markup has one source: named snippet r
   `<!-- /dui:snippet -->`. `name` is required (the build fails without one), is the snippet's
   heading, and is unique in its file. Nothing else is a snippet: not `<pre><code>`, not `<main>`.
 - **No copies.** Never add a `<pre><code>` copy of a demo; the docs print the region itself. A
-  `<pre>` outside a region fails `tests/docs.spec.js` (a `<pre>` demo goes inside one).
+  `<pre>` outside a region fails `tests/docs-build.spec.js` (a `<pre>` demo goes inside one).
 - **Which page.** A snippet goes on the page of the component or pattern its example belongs to
   (`examples/atoms/button.html` → Buttons). `page="layouts/stack"` (a site path without `.html`) sends
   it elsewhere: `examples/base.html` uses it for the layout primitives and the utility,
@@ -675,7 +675,7 @@ the source slice with that indentation removed line by line.
 On the page: `## Live example`, then per snippet its name (`###`), its render (an iframe of its
 render page) and directly below, `<pre data-snippet>` with the code. The Markdown twin and
 `llms-full.txt` have the name and a fenced block of the same text, with a fence longer than any
-backtick run inside. `tests/docs.spec.js` checks that every snippet is printed and rendered on exactly
+backtick run inside. `tests/docs-build.spec.js` checks that every snippet is printed and rendered on exactly
 one page, byte for byte with the example, its render page, the twin and `llms-full.txt`, and that no
 prose repeats a line of it.
 
@@ -702,7 +702,7 @@ a dialog, popover, menu, toast or tooltip; `site.js` fits each frame to its cont
 `README.md`, `llms.txt` and `llms-full.txt` are committed. Edit their sources, never the files
 themselves, then run `node site/build.mjs`. Two checks catch a forgotten rebuild:
 
-- `npm test` runs `tests/docs.spec.js`, which compares freshly generated content with the committed
+- `npm test` runs `tests/docs-build.spec.js`, which compares freshly generated content with the committed
   files byte for byte.
 - The Pages workflow runs `node site/build.mjs --check` before building.
 
@@ -715,7 +715,7 @@ overflow (`overflow-wrap: break-word`); inline code wraps as css/base/typography
 Tables and multi-line code blocks scroll inside named `data-scroll="inline"` regions. Header
 diagrams are `role="img"` named by their `<title>` and described by their `<desc>` (see [Diagrams](#diagrams)).
 
-`tests/docs.spec.js` (Chromium) runs html-validate and axe (WCAG 2.2 AA tags, light and dark) on
+`tests/docs-pages.spec.js` (Chromium) runs html-validate and axe (WCAG 2.2 AA tags, light and dark) on
 every page and every render page, blocks external requests, and checks the navigation (sidebar order, every built page reachable, one `aria-current` and only the
 current group open, the app bar's current section, the breadcrumb, previous and next in sidebar order,
 no ARIA menu roles, no example links), the snippets (see
