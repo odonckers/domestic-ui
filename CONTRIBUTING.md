@@ -148,3 +148,14 @@ Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
    `git tag -a vX.Y.Z -m "vX.Y.Z" <merge-sha> && git push origin vX.Y.Z`. From then on, plain
    `npm run changelog` and `npm run changelog:check` see the tag and produce the same section.
 4. Publish a GitHub release named `vX.Y.Z` from that tag, with the `X.Y.Z` changelog section as its notes.
+5. Pushing the tag runs `.github/workflows/release.yml`, which checks that the tag matches `version` in
+   `package.json` and publishes the package to [npm](https://www.npmjs.com/package/domestic-ui) with
+   [trusted publishing](https://docs.npmjs.com/trusted-publishers) and a
+   [provenance statement](https://docs.npmjs.com/generating-provenance-statements). The repository holds no npm token.
+   The `files` and `exports` fields in `package.json` decide what ships: `css/`, `web-components/`, `llms.txt`,
+   `llms-full.txt` and `CHANGELOG.md`; check with `npm pack --dry-run`.
+
+The very first publish of a new package name can't use trusted publishing, because npm sets up a trusted
+publisher only on a package that exists. The maintainer publishes that one version from their own signed-in
+npm session (`npm publish` on the tagged commit), then adds this repository and `release.yml` as the trusted
+publisher in the package settings on npmjs.com. Every later release publishes from the tag.

@@ -1,0 +1,46 @@
+# Publishes domestic-ui to npm when a release tag (vX.Y.Z) is pushed.
+# npm trusted publishing: the job proves who it is with a GitHub OIDC token,
+# so the repository holds no npm token, and npm adds a provenance statement.
+# https://docs.npmjs.com/trusted-publishers
+# https://docs.npmjs.com/generating-provenance-statements
+# The package has no build step: the files in "files" in package.json ship as they are.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+
+      # The tag must match the version in package.json, so a mistyped tag never publishes.
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+            exit 1
+          fi
+
+      # Fails if README.md, llms.txt or llms-full.txt were not regenerated.
+      - name: Check generated files are up to date
+        run: node site/build.mjs --check
+
+      - name: Publish to npm
+        run: npm publish
