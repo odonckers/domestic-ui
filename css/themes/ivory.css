@@ -1,0 +1,56 @@
+/*
+ * Theme: ivory (opt-in, not imported by css/domestic.css)
+ *
+ * Warm paper: an ivory page (hue 85) with brighter cards and panels on
+ * it, deep brown ink for text and the primary fill, a clay accent,
+ * oklch(57% 0.17 42), for links, focus, checks and selection; titles
+ * (h1 to h3) in the transitional serif stack at regular weight; and a
+ * dotted page pattern behind the page and an app shell's frame. Dark is
+ * the same idea inverted: brown-black paper and ivory ink.
+ *
+ * Apply with data-theme="ivory" on :root or on any element, after linking
+ * this file. It sets semantic --dui-* tokens only, with light and dark
+ * values; forced colors keep the base behavior.
+ *
+ * Our choice: cards and the app shell's content panel are brighter than
+ * the page, as paper on a desk, so an elevated surface reads without a
+ * heavy shadow. Every text pair meets 4.5:1 and every control boundary
+ * 3:1 in both schemes (tests/tokens.spec.js checks them).
+ *
+ * Specs
+ *   https://developer.mozilla.org/en-US/docs/Web/CSS/--*
+ *   https://www.w3.org/TR/css-color-4/#ok-lab
+ *   https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient
+ *   https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+ *   https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  [data-theme="ivory"] {
+    --dui-color-surface: light-dark(oklch(96.6% 0.012 85deg), oklch(18.5% 0.012 55deg));
+    --dui-color-surface-raised: light-dark(oklch(98.8% 0.006 85deg), oklch(21.5% 0.014 55deg));
+    --dui-color-surface-sunken: light-dark(oklch(93.8% 0.014 82deg), oklch(24% 0.015 55deg));
+    --dui-color-surface-hover: light-dark(oklch(92.4% 0.016 80deg), oklch(27% 0.016 55deg));
+    --dui-color-surface-active: light-dark(oklch(89.8% 0.018 78deg), oklch(31% 0.018 55deg));
+    --dui-color-surface-frame: var(--dui-color-surface);
+    --dui-color-text: light-dark(oklch(28% 0.035 45deg), oklch(95% 0.012 85deg));
+    --dui-color-text-muted: light-dark(oklch(49% 0.03 55deg), oklch(75% 0.02 70deg));
+    --dui-color-border: light-dark(oklch(28% 0.035 45deg / 14%), oklch(95% 0.012 85deg / 12%));
+    --dui-color-border-control: light-dark(oklch(57% 0.03 60deg), oklch(57% 0.025 60deg));
+    --dui-color-border-control-hover: light-dark(oklch(50% 0.03 55deg), oklch(66% 0.022 65deg));
+    --dui-color-border-button: light-dark(oklch(86% 0.02 75deg), oklch(35% 0.02 55deg));
+    --dui-color-shadow: light-dark(oklch(30% 0.04 45deg / 10%), oklch(10% 0.02 45deg / 50%));
+    --dui-color-accent: oklch(57% 0.17 42deg);
+    --dui-color-primary: var(--dui-color-text);
+    --dui-color-primary-contrast: var(--dui-color-surface-raised);
+    --dui-color-mark: light-dark(oklch(91% 0.06 75deg), oklch(42% 0.08 60deg));
+    --dui-color-mark-text: var(--dui-color-text);
+    --dui-elevation-raised-surface: var(--dui-color-surface-raised);
+    --dui-elevation-panel-surface: var(--dui-color-surface-raised);
+    --dui-elevation-strength: 80%;
+    --dui-font-display: charter, "Bitstream Charter", "Sitka Text", cambria, serif;
+    --dui-font-weight-display: 500;
+    --dui-pattern-image: var(--dui-pattern-dots);
+  }
+}

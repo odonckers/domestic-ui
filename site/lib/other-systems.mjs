@@ -1,22 +1,20 @@
 /*
  * "How other systems do it": links to how other design systems handle the
- * same thing, read from site/data/other-systems.json. For comparison only;
+ * same thing, from site/data/other-systems.json (read by ./discovery/data.mjs). For comparison only;
  * links and their titles, never text or visuals copied from those systems.
  * See site/README.md for the data format. Checked for dead links by
  * site/check-other-systems.mjs.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { COMPONENT_GROUPS } from "./discovery.mjs";
+import { COMPONENT_GROUPS } from "./taxonomy.mjs";
 
 /** Repo path of the data file. */
 export const OTHER_SYSTEMS_PATH = "site/data/other-systems.json";
 
 /** The systems, in the order they are listed on each page. */
-export const SYSTEM_KEYS = /** @type {const} */ (["apple", "material", "geist"]);
+const SYSTEM_KEYS = /** @type {const} */ (["apple", "material", "geist"]);
 
-export const OTHER_SYSTEMS_HEADING = "How other systems do it";
-export const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this system follows.";
+const OTHER_SYSTEMS_HEADING = "How other systems do it";
+const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this system follows.";
 
 /**
  * @typedef {{ url: string, title: string }} Link
@@ -31,21 +29,6 @@ export const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standa
  * @returns {Link[]}
  */
 export const linksOf = (entry) => (entry == null ? [] : Array.isArray(entry) ? entry : [entry]);
-
-/**
- * The data file, or null when the repository has none (test fixtures).
- * @param {string} root
- * @returns {OtherSystems | null}
- */
-export function loadOtherSystems(root) {
-  const file = join(root, OTHER_SYSTEMS_PATH);
-  if (!existsSync(file)) return null;
-  try {
-    return JSON.parse(readFileSync(file, "utf8"));
-  } catch (error) {
-    throw new Error(`${OTHER_SYSTEMS_PATH}: not valid JSON: ${/** @type {Error} */ (error).message}`);
-  }
-}
 
 /** @param {unknown} url */
 const isHttps = (url) => {
@@ -108,9 +91,9 @@ export function validateOtherSystems(data, pagePaths) {
 /**
  * Pages that are expected to have an entry: base elements, every component
  * in css/components/ and every pattern.
- * @param {import("./discovery.mjs").Model} model
+ * @param {import("./discovery/index.mjs").Model} model
  */
-export const comparablePaths = (model) => [
+const comparablePaths = (model) => [
   model.base.sitePath,
   ...COMPONENT_GROUPS.flatMap(({ group }) => model.components[group].map((c) => c.sitePath)),
   ...model.patterns.map((p) => p.sitePath),
@@ -124,7 +107,7 @@ const mdText = (text) => text.replace(/([\\`*_[\]<])/g, "\\$1");
  * @param {OtherSystems} data
  * @param {Record<string, Entry>} entry
  */
-export function otherSystemsMd(data, entry) {
+function otherSystemsMd(data, entry) {
   const items = SYSTEM_KEYS.flatMap((key) => {
     const name = data.systems[key].name;
     const links = linksOf(entry[key]);
@@ -136,12 +119,12 @@ export function otherSystemsMd(data, entry) {
 /**
  * Append the section to every page with an entry, as its last block.
  * Throws on invalid data; returns warnings for comparable pages with no entry.
- * @param {import("./pages.mjs").Page[]} pages
- * @param {import("./discovery.mjs").Model} model
- * @param {OtherSystems | null} data
- * @returns {{ pages: import("./pages.mjs").Page[], warnings: string[] }}
+ * @param {import("./pages/page.mjs").Page[]} pages
+ * @param {import("./discovery/index.mjs").Model} model its otherSystems, null in a fixture root without the file
+ * @returns {{ pages: import("./pages/page.mjs").Page[], warnings: string[] }}
  */
-export function addOtherSystems(pages, model, data) {
+export function addOtherSystems(pages, model) {
+  const data = model.otherSystems;
   if (!data) return { pages, warnings: [] };
   const problems = validateOtherSystems(data, pages.map((p) => p.path));
   if (problems.length) throw new Error(`${OTHER_SYSTEMS_PATH} is invalid:\n  ${problems.join("\n  ")}`);

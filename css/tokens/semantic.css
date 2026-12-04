@@ -68,6 +68,7 @@
   --dui-font-weight-strong: var(--dui-font-weight-600);
   --dui-font-weight-ui: var(--dui-font-weight-500); /* Interface labels: buttons, nav rows and field labels. Between body and strong, as Radix and shadcn set them */
   --dui-font-weight-heading: var(--dui-font-weight-600);
+  --dui-font-weight-display: var(--dui-font-weight-heading); /* h1 to h3. A theme with a display serif lowers it, because serifs carry their own weight */
   --dui-step--1: var(--dui-font-size-0-875); /* 14px: small text, captions, and the UI text size */
   --dui-step-0: var(--dui-font-size-1); /* 16px: body text, h6 */
   --dui-step-1: var(--dui-font-size-1-125); /* 18px: h5 */
@@ -82,6 +83,10 @@
   --dui-letter-spacing-heading: var(--dui-tracking-tight); /* h1 to h3 */
   --dui-letter-spacing-display: var(--dui-tracking-tighter); /* h1 and page titles */
   --dui-measure: var(--dui-size-65ch);
+
+  /* Page pattern: a backdrop drawn on the page surface and an app shell's frame, under every panel and card */
+  --dui-pattern-size: var(--dui-space-l); /* Spacing of the page pattern's grid: 24px */
+  --dui-pattern-dot: var(--dui-border-1); /* Radius of each dot in the dotted page pattern: 1px */
 
   /* Space */
   --dui-space-3xs: var(--dui-space-1);
@@ -196,6 +201,10 @@
   --dui-color-accent-hover: oklch(from var(--dui-color-accent) calc(l - 0.02) c h); /* Accent solid hover. Our choice: 0.02 darker in OKLCH lightness, so white text stays 4.5:1 */
   --dui-color-primary-hover: light-dark(oklch(from var(--dui-color-primary) 26% calc(c + 0.002) h), oklch(from var(--dui-color-primary) 90% calc(c + 0.004) h)); /* Primary fill hover, same hue as the primary */
   --dui-font-heading: var(--dui-font-body);
+  --dui-font-display: var(--dui-font-heading); /* h1 to h3: the heading font by default. A theme can set a display face here, such as the transitional serif stack */
+  --dui-color-pattern: var(--dui-color-border); /* Dots or lines of the page pattern: the hairline color, so it follows --dui-contrast */
+  --dui-pattern-dots: radial-gradient(circle, var(--dui-color-pattern) var(--dui-pattern-dot), transparent 0); /* A dotted grid, one dot per --dui-pattern-size cell. Set --dui-pattern-image to it to turn it on */
+  --dui-pattern-image: none; /* The page pattern: none by default. var(--dui-pattern-dots) draws a dotted grid behind the page and an app shell's frame */
   --dui-font-size-ui: var(--dui-step--1); /* Interface text: buttons, fields, selects, nav, menu and listbox items, tabs, tooltips, table cells. 14px at the default font size */
   --dui-font-size-field: var(--dui-font-size-ui); /* Text in fields, selects and text areas: the UI size, at least 16px under a coarse pointer (section 2a) */
   --dui-font-size-badge: var(--dui-font-size-0-75); /* Badge text: 12px, as shadcn/ui sets its badge (text-xs) */

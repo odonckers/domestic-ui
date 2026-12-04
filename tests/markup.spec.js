@@ -8,14 +8,16 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPage, run } from "../scripts/check-markup.mjs";
-import { loadVocabulary, undocumentedWords } from "../site/lib/vocabulary.mjs";
+import { createRepo } from "../site/lib/discovery/repo.mjs";
+import { loadVocabulary } from "../site/lib/discovery/vocabulary.mjs";
+import { undocumentedWords } from "../site/lib/vocabulary.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 
 test.describe("markup check", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "reads files only; one engine is enough");
 
-  const vocab = loadVocabulary(ROOT);
+  const vocab = loadVocabulary(createRepo(ROOT));
   /** @type {string} */
   let dir;
   test.beforeAll(() => {
@@ -36,7 +38,7 @@ test.describe("markup check", () => {
     // A subset, so a new documented word does not break this test.
     for (const word of ["primary", "secondary", "quiet", "small", "large", "icon"]) expect(vocab.attributes.get("data-button")?.words).toContain(word);
     expect(vocab.attributes.get("data-badge")?.bare).toBe(true); // "(empty means neutral)"
-    expect(vocab.attributes.get("data-theme")?.words).toEqual(new Set(["calm", "compact", "soft"]));
+    expect(vocab.attributes.get("data-theme")?.words).toEqual(new Set(["calm", "compact", "ivory", "soft"]));
     expect([...vocab.classes.keys()].sort()).toEqual(["cluster", "grid", "stack", "visually-hidden"]);
     expect(vocab.properties.has("--stack-gap")).toBe(true);
     expect(vocab.elements.has("dui-table")).toBe(true);

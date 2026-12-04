@@ -35,6 +35,8 @@
 [class*=" theme-"],
 [data-color-scheme] {
   background-color: var(--dui-color-surface);
+  background-image: var(--dui-pattern-image);
+  background-size: var(--dui-pattern-size) var(--dui-pattern-size);
   color: var(--dui-color-text);
   font-family: var(--dui-font-body);
   font-weight: var(--dui-font-weight-body);
