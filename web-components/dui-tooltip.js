@@ -1,5 +1,7 @@
 /*
- * <dui-tooltip>: shows a role="tooltip" popover on hover and on focus.
+ * <dui-tooltip>: shows a role="tooltip" popover on mouse hover and on keyboard focus.
+ * A tap shows nothing: its pointer is not a mouse, and the focus it gives does
+ * not match :focus-visible. So the tip never covers what the tap opened. Our choice.
  *
  * Why script: a popover opens from a click (popovertarget) but HTML cannot
  * yet open one on hover or keyboard focus. The interestfor attribute
@@ -67,10 +69,14 @@ class DuiTooltip extends HTMLElement {
     this.#tip = tip;
     this.#trigger = trigger;
 
-    trigger.addEventListener("focus", () => this.show());
+    trigger.addEventListener("focus", () => {
+      if (trigger.matches(":focus-visible")) this.show();
+    });
     trigger.addEventListener("blur", () => this.hide());
     // The tooltip is a DOM child of this element, so hovering it counts as hovering the element.
-    this.addEventListener("pointerenter", () => this.show());
+    this.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") this.show();
+    });
     this.addEventListener("pointerleave", () => {
       clearTimeout(this.#timer);
       this.#timer = setTimeout(() => {
@@ -93,11 +99,7 @@ class DuiTooltip extends HTMLElement {
     clearTimeout(this.#timer);
     const tip = this.#tip;
     if (!tip || tip.matches(":popover-open")) return;
-    try {
-      tip.showPopover({ source: this.#trigger ?? undefined });
-    } catch {
-      tip.showPopover();
-    }
+    tip.showPopover({ source: this.#trigger ?? undefined });
   }
 
   hide() {

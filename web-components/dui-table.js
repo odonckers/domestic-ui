@@ -66,11 +66,17 @@
  * hidden are skipped). The empty first cell of the header row gets a
  * "select all" checkbox: checked when every row is, indeterminate when
  * some are, disabled when there are no rows; it checks or unchecks every
- * row. The first role="status" inside the element but outside the table
- * gets the count; the controls of a role="toolbar" inside the element are
- * disabled while no row is selected. Rows added or removed later (after
- * loading) are picked up. A checkbox changed from script should dispatch
- * a change event, as a user's click would.
+ * row and fires input and change on each row checkbox it changes, as a
+ * click would. The first role="status" inside the element but outside the
+ * table gets the count; the controls of a role="toolbar" inside the
+ * element are disabled while no row is selected. A control the page
+ * disabled itself is never enabled by the element. When a bulk action
+ * clears the selection while it has focus, focus moves to the "select all"
+ * checkbox (Our choice: the next step is a new selection, and a disabled
+ * control cannot keep focus; WCAG 2.4.3,
+ * https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html). Rows
+ * added or removed later (after loading) are picked up. A checkbox changed
+ * from script should dispatch a change event, as a user's click would.
  *
  * Events
  *   dui-table-sort   on <dui-table>, before rows move; event.detail is
@@ -124,6 +130,8 @@ class DuiTable extends HTMLElement {
   /** @type {HTMLInputElement | null} */
   #selectAll = null;
   #queued = false;
+  /** Bulk-action controls this element disabled; it enables only these again. @type {WeakSet<Element>} */
+  #disabledByUs = new WeakSet();
 
   connectedCallback() {
     if (this.#table) return;
@@ -219,7 +227,13 @@ class DuiTable extends HTMLElement {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || target.type !== "checkbox" || !this.#table?.contains(target)) return;
     if (target === this.#selectAll) {
-      for (const box of this.#rowBoxes()) if (!box.disabled) box.checked = target.checked;
+      const changed = this.#rowBoxes().filter((box) => !box.disabled && box.checked !== target.checked);
+      for (const box of changed) box.checked = target.checked;
+      // As a click would: input, then change, on each row checkbox (each change re-enters here and updates).
+      for (const box of changed) {
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+        box.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     }
     this.#update();
   }
@@ -275,9 +289,23 @@ class DuiTable extends HTMLElement {
       // Only on a change: rewriting the same text can repeat the announcement.
       if (status.textContent !== text) status.textContent = text;
     }
-    for (const control of this.querySelectorAll("[role='toolbar'] :is(button, input, select, textarea)")) {
-      if (table.contains(control)) continue;
-      /** @type {HTMLButtonElement} */ (control).disabled = selected === 0;
+    const controls = /** @type {(HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[]} */ ([
+      ...this.querySelectorAll("[role='toolbar'] :is(button, input, select, textarea)"),
+    ]).filter((control) => !table.contains(control));
+    if (selected === 0) {
+      // A disabled control cannot keep focus: hand it to "select all" first.
+      const focused = controls.find((control) => control === document.activeElement);
+      if (focused && this.#selectAll && !this.#selectAll.disabled) this.#selectAll.focus();
+      for (const control of controls) {
+        if (control.disabled) continue;
+        control.disabled = true;
+        this.#disabledByUs.add(control);
+      }
+    } else {
+      for (const control of controls) {
+        if (!this.#disabledByUs.delete(control)) continue;
+        control.disabled = false;
+      }
     }
   }
 }

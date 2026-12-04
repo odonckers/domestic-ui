@@ -28,7 +28,8 @@
  * What the upgrade does
  *   button: aria-haspopup="menu", aria-expanded, aria-controls
  *   popover: role="menu", aria-labelledby the button
- *   items: role="menuitem", tabindex="-1"; list wrappers role="none"
+ *   items: role="menuitem", tabindex="-1"; list wrappers role="none".
+ *     Items added later get the same each time the menu opens.
  *
  * Events
  *   None of its own: listen for "click" on the items, and for the native
@@ -37,15 +38,22 @@
  * Keyboard
  *   Enter / Space / Down Arrow: on the button, opens and focuses the first item
  *   Up Arrow: on the button, opens and focuses the last item
- *   Down Arrow / Up Arrow: next or previous item, wrapping
+ *   Down Arrow / Up Arrow: next or previous item, wrapping. Items with the
+ *     disabled attribute are skipped; items with aria-disabled="true" are
+ *     not. Our choice: browsers cannot focus a disabled button, so it is
+ *     skipped; mark an item aria-disabled="true" to keep it reachable, as
+ *     the APG recommends for menu items.
+ *     https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols
  *   Home / End: first or last item
  *   A printable character: next item whose label starts with it
- *   Enter / Space: activates the item (native click), then closes the menu
+ *   Enter / Space: activates the item (a click), then closes the menu
  *   Esc: closes the menu and returns focus to the button
  *   Tab / Shift+Tab: closes the menu and moves focus on
  */
 
 let uid = 0;
+
+const ITEMS = ":scope > :is(button, a[href]), :scope > :is(ul, ol) > li > :is(button, a[href])";
 
 class DuiMenu extends HTMLElement {
   /** @type {HTMLButtonElement | null} */
@@ -69,11 +77,7 @@ class DuiMenu extends HTMLElement {
     button.setAttribute("aria-controls", menu.id);
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-labelledby", button.id);
-    for (const wrapper of menu.querySelectorAll("ul, ol, li")) wrapper.setAttribute("role", "none");
-    for (const item of this.#items) {
-      item.setAttribute("role", "menuitem");
-      item.tabIndex = -1;
-    }
+    this.#decorate();
 
     button.addEventListener("keydown", (event) => {
       if (event.key === "Tab" && menu.matches(":popover-open")) {
@@ -89,6 +93,10 @@ class DuiMenu extends HTMLElement {
       this.#focusOnOpen = "first";
     });
 
+    // Items rendered after the upgrade get their role before the menu shows.
+    menu.addEventListener("beforetoggle", (event) => {
+      if (/** @type {ToggleEvent} */ (event).newState === "open") this.#decorate();
+    });
     menu.addEventListener("toggle", (event) => {
       const open = /** @type {ToggleEvent} */ (event).newState === "open";
       button.setAttribute("aria-expanded", String(open));
@@ -115,11 +123,7 @@ class DuiMenu extends HTMLElement {
       this.#focusItem(focus === "last" ? this.#items.length - 1 : 0);
       return;
     }
-    try {
-      this.#menu.showPopover({ source: this.#button });
-    } catch {
-      this.#menu.showPopover();
-    }
+    this.#menu.showPopover({ source: this.#button });
     // showPopover() is synchronous, so focus can move now rather than on the queued toggle event.
     this.#focusItem(focus === "last" ? this.#items.length - 1 : 0);
   }
@@ -131,11 +135,20 @@ class DuiMenu extends HTMLElement {
     this.#button?.focus();
   }
 
+  /** Roles and tabindex for the list wrappers and every item; safe to repeat. */
+  #decorate() {
+    if (!this.#menu) return;
+    for (const wrapper of this.#menu.querySelectorAll("ul, ol, li")) wrapper.setAttribute("role", "none");
+    for (const item of this.#menu.querySelectorAll(ITEMS)) {
+      item.setAttribute("role", "menuitem");
+      /** @type {HTMLElement} */ (item).tabIndex = -1;
+    }
+  }
+
+  /** The items arrow keys move between: shown, and focusable (not disabled). */
   get #items() {
     if (!this.#menu) return [];
-    return /** @type {HTMLElement[]} */ ([
-      ...this.#menu.querySelectorAll(":scope > :is(button, a[href]), :scope > :is(ul, ol) > li > :is(button, a[href])"),
-    ]).filter((item) => !item.hidden);
+    return /** @type {HTMLElement[]} */ ([...this.#menu.querySelectorAll(ITEMS)]).filter((item) => !item.hidden && !item.matches(":disabled"));
   }
 
   /** @param {number} index */
@@ -170,8 +183,13 @@ class DuiMenu extends HTMLElement {
       case "Tab":
         // No preventDefault: focus moves on and the focusout handler closes the menu.
         return;
+      case " ":
+        // Buttons activate on Space natively; links do not, so click them here.
+        if (!(document.activeElement instanceof HTMLAnchorElement)) return;
+        document.activeElement.click();
+        break;
       default: {
-        if (event.key.length !== 1 || event.key === " ") return;
+        if (event.key.length !== 1) return;
         const char = event.key.toLocaleLowerCase();
         const order = [...items.slice(index + 1), ...items.slice(0, index + 1)];
         const match = order.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(char));

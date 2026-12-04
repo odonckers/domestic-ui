@@ -82,7 +82,11 @@ for (const path of examples) {
         }
 
         // Tooltips show on focus.
-        for (const trigger of await page.locator("dui-tooltip [aria-describedby]").all()) {
+        const triggers = await page.locator("dui-tooltip [aria-describedby]").all();
+        // Tooltips show on keyboard focus only (:focus-visible). Earlier steps used the mouse,
+        // so a Tab press puts the page back in keyboard modality for the script's focus().
+        if (triggers.length) await page.keyboard.press("Tab");
+        for (const trigger of triggers) {
           await trigger.focus();
           await expect(page.locator("[role='tooltip']:popover-open")).toHaveCount(1);
           await settle(page);

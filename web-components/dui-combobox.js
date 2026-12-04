@@ -37,7 +37,7 @@
  *                                     strings or { value, label } objects
  *   element.open() / element.close()
  *   Changing the datalist's options from script works too: the component
- *   watches it and re-reads them.
+ *   watches it and re-reads them, also after the element is moved.
  *
  * Filtering: built in, case-insensitive, "contains": an option matches when
  * its value or label contains the typed text anywhere. Our choice: contains,
@@ -56,14 +56,16 @@
  *          upgrade on, that says "5 results" or "No results" after typing
  *
  * Events
- *   dui-combobox-filter   on <dui-combobox>, on every input, before
- *                         filtering; event.detail is { query }. Bubbles;
+ *   dui-combobox-filter   on <dui-combobox>, on every input while typing,
+ *                         before filtering; event.detail is { query }. Bubbles;
  *                         cancelable. Cancel it to filter elsewhere (on a
  *                         server): the component then shows the options as
  *                         given, unfiltered, until the page replaces them
  *                         (setOptions() or the datalist) for that query.
- *   change                on the <input>, when an option is accepted (Enter
- *                         or a click), so forms and frameworks see the value
+ *   input, change         on the <input>, in that order, when an option is
+ *                         accepted (Enter or a click) or Escape clears the
+ *                         text, as for a user's edit, so forms and frameworks
+ *                         see the value
  *   input                 native, while typing
  *
  * Keyboard (focus stays in the input)
@@ -101,11 +103,17 @@ class DuiCombobox extends HTMLElement {
   #external = false;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   #announceTimer;
-  /** @type {MutationObserver | null} */
-  #observer = null;
+  #observer = new MutationObserver(() => this.#onOptionsChanged());
+  /** Set while this element dispatches input itself, so it does not filter again. */
+  #committing = false;
 
   connectedCallback() {
-    if (this.#input) return;
+    if (this.#input) {
+      // Moved: the datalist may have changed while the observer was off.
+      this.#observe();
+      this.#onOptionsChanged();
+      return;
+    }
     const input = /** @type {HTMLInputElement | null} */ (this.querySelector("input[list]"));
     const datalist = input && /** @type {HTMLDataListElement | null} */ (document.getElementById(input.getAttribute("list") ?? ""));
     if (!input || !(datalist instanceof HTMLDataListElement)) return;
@@ -140,10 +148,11 @@ class DuiCombobox extends HTMLElement {
 
     this.#read();
     this.#render();
-    this.#observer = new MutationObserver(() => this.#onOptionsChanged());
-    this.#observer.observe(datalist, { childList: true, subtree: true, attributes: true, characterData: true });
+    this.#observe();
 
-    input.addEventListener("input", () => this.#onInput());
+    input.addEventListener("input", () => {
+      if (!this.#committing) this.#onInput();
+    });
     input.addEventListener("keydown", (event) => this.#onKeydown(event));
     input.addEventListener("blur", () => this.close());
     // Keep focus in the input while choosing with a pointer.
@@ -156,8 +165,12 @@ class DuiCombobox extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this.#observer?.disconnect();
+    this.#observer.disconnect();
     clearTimeout(this.#announceTimer);
+  }
+
+  #observe() {
+    if (this.#datalist) this.#observer.observe(this.#datalist, { childList: true, subtree: true, attributes: true, characterData: true });
   }
 
   /**
@@ -175,7 +188,7 @@ class DuiCombobox extends HTMLElement {
         return option;
       }),
     );
-    this.#observer?.takeRecords(); // handled now, not again on the next microtask
+    this.#observer.takeRecords(); // handled now, not again on the next microtask
     this.#onOptionsChanged();
   }
 
@@ -275,11 +288,24 @@ class DuiCombobox extends HTMLElement {
 
   /** @param {number} index */
   #accept(index) {
-    const input = this.#input;
     const option = this.#shown[index];
-    if (!input || !option) return;
-    input.value = option.dataset.value ?? "";
+    if (option) this.#commit(option.dataset.value ?? "");
+  }
+
+  /**
+   * Sets the value and fires input, then change, as a user's edit does, and closes the list.
+   * https://html.spec.whatwg.org/multipage/input.html#common-input-element-events
+   * @param {string} value
+   */
+  #commit(value) {
+    const input = this.#input;
+    if (!input) return;
+    input.value = value;
     this.close();
+    // Listener errors are reported, not thrown, so the flag always resets.
+    this.#committing = true;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    this.#committing = false;
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
@@ -318,7 +344,7 @@ class DuiCombobox extends HTMLElement {
       case "Escape":
         if (this.#expanded) this.close();
         else if (this.#input?.value) {
-          this.#input.value = "";
+          this.#commit("");
           this.#render();
         } else return; // Nothing to do: let a surrounding dialog close.
         break;
