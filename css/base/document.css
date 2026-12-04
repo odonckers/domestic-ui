@@ -111,8 +111,12 @@ body {
   margin-block-start: var(--dui-space-m);
 }
 
-/* Comfortable measure for prose. */
-:where(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
+/*
+ * Comfortable measure for prose. Our choice: a list item keeps it only in a
+ * class-free list; a list with a class is a layout (an index of posts, a
+ * card grid), whose items take the width they are given.
+ */
+:where(p, :where(ul, ol):not([class]) > li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6) {
   max-inline-size: var(--dui-measure);
 }
 
