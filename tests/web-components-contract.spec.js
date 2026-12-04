@@ -81,3 +81,67 @@ test.describe("dui-menu", () => {
     await expect(item).toBeFocused();
   });
 });
+
+test.describe("dui-combobox", () => {
+  const COMBOBOX = `
+    <form>
+      <dui-combobox>
+        <label for="city">City</label>
+        <input id="city" name="city" list="city-options">
+        <datalist id="city-options"><option value="Amsterdam"></option><option value="Athens"></option></datalist>
+      </dui-combobox>
+    </form>
+    <section id="elsewhere" aria-label="Elsewhere"></section>`;
+
+  test.beforeEach(async ({ page }) => {
+    await mount(page, COMBOBOX, ["dui-combobox"]);
+    await page.evaluate(() => {
+      const input = /** @type {HTMLInputElement} */ (document.getElementById("city"));
+      /** @type {string[]} */
+      const log = [];
+      Object.assign(window, { log });
+      for (const type of ["input", "change"]) input.addEventListener(type, () => log.push(`${type}:${input.value}`));
+    });
+  });
+
+  /** @param {import("@playwright/test").Page} page */
+  const log = (page) => page.evaluate(() => /** @type {string[]} */ (/** @type {any} */ (window).log));
+
+  test("keeps following the datalist after it is moved", async ({ page }) => {
+    await page.evaluate(() => {
+      const combobox = /** @type {HTMLElement} */ (document.querySelector("dui-combobox"));
+      const datalist = /** @type {HTMLDataListElement} */ (document.getElementById("city-options"));
+      combobox.remove();
+      datalist.append(new Option("Berlin"));
+      document.getElementById("elsewhere")?.append(combobox);
+      datalist.append(new Option("Cairo"));
+    });
+    await page.getByRole("combobox", { name: "City" }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option")).toHaveText(["Amsterdam", "Athens", "Berlin", "Cairo"]);
+  });
+
+  test("accepting an option fires input, then change, and closes the list", async ({ page }) => {
+    const input = page.getByRole("combobox", { name: "City" });
+    await input.focus();
+    await page.keyboard.type("Ams");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(input).toHaveValue("Amsterdam");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(await log(page)).toEqual(["input:A", "input:Am", "input:Ams", "input:Amsterdam", "change:Amsterdam"]);
+  });
+
+  test("Escape on a closed list clears the input and fires input, then change", async ({ page }) => {
+    const input = page.getByRole("combobox", { name: "City" });
+    await input.focus();
+    await page.keyboard.type("At");
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Escape");
+    await expect(input).toHaveValue("");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(await log(page)).toEqual(["input:A", "input:At", "input:", "change:"]);
+  });
+});
