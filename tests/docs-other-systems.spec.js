@@ -35,39 +35,26 @@ test("the link checker applies each rule", { tag: "@chromium" }, async () => {
       res.end(req.method === "HEAD" ? undefined : body);
     };
     const page = (/** @type {string} */ title) => `<!DOCTYPE html><html><head><title>\n  ${title}\n</title></head><body></body></html>`;
-    switch (path) {
-      case "/ok":
-        return send(200, page("A page"));
-      case "/not-found":
-        return send(404);
-      case "/gone":
-        return send(410);
-      case "/teapot":
-        return send(418);
-      case "/forbidden":
-        return send(403);
-      case "/rate-limited":
-        return send(429);
-      case "/server-error":
-        return send(503);
-      case "/no-head":
-        return send(req.method === "HEAD" ? 405 : 200, page("A page"));
-      case "/head-forbidden":
-        return send(req.method === "HEAD" ? 403 : 200, page("A page"));
-      case "/redirect":
-        return send(301, "", { location: "/redirected" });
-      case "/redirected":
-        return send(200, page("A page"));
-      case "/redirect-to-404":
-        return send(302, "", { location: "/not-found" });
-      case "/soft-404":
-      case "/soft-home":
-        return send(200, page("Generic &amp; Missing"));
-      case "/slow":
-        return; // never answers: the checker gives up after timeoutMs, and closeAllConnections() ends the request
-      default:
-        return send(404);
-    }
+    /** @type {Record<string, () => void>} */
+    const routes = {
+      "/ok": () => send(200, page("A page")),
+      "/not-found": () => send(404),
+      "/gone": () => send(410),
+      "/teapot": () => send(418),
+      "/forbidden": () => send(403),
+      "/rate-limited": () => send(429),
+      "/server-error": () => send(503),
+      "/no-head": () => send(req.method === "HEAD" ? 405 : 200, page("A page")),
+      "/head-forbidden": () => send(req.method === "HEAD" ? 403 : 200, page("A page")),
+      "/redirect": () => send(301, "", { location: "/redirected" }),
+      "/redirected": () => send(200, page("A page")),
+      "/redirect-to-404": () => send(302, "", { location: "/not-found" }),
+      "/soft-404": () => send(200, page("Generic &amp; Missing")),
+      "/soft-home": () => send(200, page("Generic &amp; Missing")),
+      // Never answers: the checker gives up after timeoutMs, and closeAllConnections() ends the request.
+      "/slow": () => undefined,
+    };
+    (routes[path] ?? (() => send(404)))();
   });
   // Port 0: an ephemeral port, never the test server's.
   await new Promise((done) => server.listen(0, "127.0.0.1", () => done(undefined)));

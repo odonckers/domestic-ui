@@ -32,10 +32,15 @@ function overflow() {
     const r = el.getBoundingClientRect();
     if (r.width && r.right > right) [worst, right] = [el, r.right];
   }
-  const name = worst
-    ? `<${worst.localName}${worst.id ? `#${worst.id}` : ""}${worst.classList.length ? `.${[...worst.classList].join(".")}` : ""}> "${(worst.textContent ?? "").trim().slice(0, 60)}"`
-    : "none found";
-  return `scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}${pre.length ? `, ${pre.length} <pre> scroll sideways` : ""}; widest: ${name}, right edge at ${Math.round(right)}px`;
+  /** @param {Element | null} el */
+  const describe = (el) => {
+    if (!el) return "none found";
+    const id = el.id ? `#${el.id}` : "";
+    const classes = el.classList.length ? `.${[...el.classList].join(".")}` : "";
+    return `<${el.localName}${id}${classes}> "${(el.textContent ?? "").trim().slice(0, 60)}"`;
+  };
+  const sideways = pre.length ? `, ${pre.length} <pre> scroll sideways` : "";
+  return `scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}${sideways}; widest: ${describe(worst)}, right edge at ${Math.round(right)}px`;
 }
 
 for (const path of builtPages) {

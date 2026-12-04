@@ -121,10 +121,20 @@ export default [
     rules: { "no-console": "off" },
   },
   {
-    // Tests get no size limits yet: docs.spec.js and molecules.spec.js still need splitting.
+    // Tests: a spec file stays under 600 lines, so split by component or layer. There is no
+    // per-function line limit because a describe callback holds the whole group.
     files: ["tests/**/*.js"],
     ...js.configs.recommended,
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node, ...globals.browser, dui: "readonly" } },
-    rules: { ...js.configs.recommended.rules, eqeqeq: ["error", "always"], "no-nested-ternary": "error", ...noBypassComments },
+    rules: {
+      ...js.configs.recommended.rules,
+      eqeqeq: ["error", "always"],
+      "no-nested-ternary": "error",
+      "max-lines": ["error", { max: 600, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": "off",
+      complexity: ["error", 12],
+      "max-depth": ["error", 4],
+      ...noBypassComments,
+    },
   },
 ];

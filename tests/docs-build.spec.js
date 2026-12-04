@@ -16,8 +16,48 @@ import { site, read, htmlValidate, diagramPages, fixtureDiagram, snippetBlocks, 
 /*
  * Docs build checks: the generated files, the Markdown parser and the token pages, read from disk and the in-memory site model.
  */
-test.describe("docs build", { tag: "@chromium" }, () => {
 
+/**
+ * Every frame on a docs page, by the render page it shows. Every frame is a live example
+ * followed by its code, except the home page's previews (data-preview), whose code is on their own pages.
+ * @returns {Map<string, { page: string, code: string }[]>} render page → frames that show it
+ */
+function framesByRender() {
+  /** @type {Map<string, { page: string, code: string }[]>} */
+  const frames = new Map();
+  for (const p of site.pages) {
+    const html = read(join(SITE_DIR, p.path));
+    for (const m of html.matchAll(/<iframe\b[^>]*\bsrc="([^"]+)"[^>]*><\/iframe>\n<pre data-snippet="[^"]*"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)) {
+      const target = posix.join(posix.dirname(p.path), unescapeHtml(m[1]));
+      frames.set(target, [...(frames.get(target) ?? []), { page: p.path, code: unescapeHtml(m[2]) }]);
+    }
+    expect((html.match(/<iframe\b(?![^>]*\bdata-preview\b)/g) ?? []).length, `${p.path}: frames`).toBe([...html.matchAll(/<\/iframe>\n<pre data-snippet=/g)].length);
+  }
+  return frames;
+}
+
+/**
+ * One snippet's render page: the page body is the snippet text, it validates, and every
+ * local link and source on it resolves.
+ * @param {typeof site.model.snippets[number]} s
+ * @param {{ page: string, code: string }[]} on the frames that show it
+ */
+async function checkRender(s, on) {
+  expect(on.map((f) => f.page), `${s.source}: ${s.name}`).toEqual([s.owner]);
+  expect(on[0].code, `${s.source}: ${s.name}, code below its render`).toBe(s.code);
+  // The render is the same text: the snippet is the render page's body, line for line.
+  const render = read(join(SITE_DIR, s.live ?? ""));
+  expect(render, `${s.live} renders the snippet text`).toContain(`  <body>\n${s.code}\n`);
+  expect(render).toContain('<meta name="robots" content="noindex">');
+  const report = await htmlValidate.validateString(render, s.live);
+  expect(report.results.flatMap((r) => r.messages.map((m) => `${s.live}:${m.line}:${m.column} ${m.ruleId} ${m.message}`))).toEqual([]);
+  for (const [, url] of render.matchAll(/<[a-z][^>]*?\s(?:href|src)="([^"#?][^"]*)"/g)) {
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) continue;
+    expect(existsSync(join(SITE_DIR, posix.join(posix.dirname(s.live ?? ""), url.split("#")[0]))), `${s.live}: ${url}`).toBe(true);
+  }
+}
+
+test.describe("docs build", { tag: "@chromium" }, () => {
   test("README.md, llms.txt and llms-full.txt are not stale", () => {
     for (const name of GENERATED) {
       const committed = existsSync(join(ROOT, name)) ? read(join(ROOT, name)) : "";
@@ -181,33 +221,9 @@ test.describe("docs build", { tag: "@chromium" }, () => {
   });
 
   test("every snippet is rendered live on exactly one page, its code directly below the render", async () => {
-    /** @type {Map<string, { page: string, code: string }[]>} render page → frames that show it */
-    const frames = new Map();
-    for (const p of site.pages) {
-      const html = read(join(SITE_DIR, p.path));
-      for (const m of html.matchAll(/<iframe\b[^>]*\bsrc="([^"]+)"[^>]*><\/iframe>\n<pre data-snippet="[^"]*"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)) {
-        const target = posix.join(posix.dirname(p.path), unescapeHtml(m[1]));
-        frames.set(target, [...(frames.get(target) ?? []), { page: p.path, code: unescapeHtml(m[2]) }]);
-      }
-      // Every frame on a docs page is a live example followed by its code, except the home page's previews (data-preview), whose code is on their own pages.
-      expect((html.match(/<iframe\b(?![^>]*\bdata-preview\b)/g) ?? []).length, `${p.path}: frames`).toBe([...html.matchAll(/<\/iframe>\n<pre data-snippet=/g)].length);
-    }
+    const frames = framesByRender();
     const all = site.model.snippets;
-    for (const s of all.filter((x) => !x.head)) {
-      const on = frames.get(s.live ?? "") ?? [];
-      expect(on.map((f) => f.page), `${s.source}: ${s.name}`).toEqual([s.owner]);
-      expect(on[0].code, `${s.source}: ${s.name}, code below its render`).toBe(s.code);
-      // The render is the same text: the snippet is the render page's body, line for line.
-      const render = read(join(SITE_DIR, s.live ?? ""));
-      expect(render, `${s.live} renders the snippet text`).toContain(`  <body>\n${s.code}\n`);
-      expect(render).toContain('<meta name="robots" content="noindex">');
-      const report = await htmlValidate.validateString(render, s.live);
-      expect(report.results.flatMap((r) => r.messages.map((m) => `${s.live}:${m.line}:${m.column} ${m.ruleId} ${m.message}`))).toEqual([]);
-      for (const [, url] of render.matchAll(/<[a-z][^>]*?\s(?:href|src)="([^"#?][^"]*)"/g)) {
-        if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)) continue;
-        expect(existsSync(join(SITE_DIR, posix.join(posix.dirname(s.live ?? ""), url.split("#")[0]))), `${s.live}: ${url}`).toBe(true);
-      }
-    }
+    for (const s of all.filter((x) => !x.head)) await checkRender(s, frames.get(s.live ?? "") ?? []);
     // A head snippet (a theme's <style>) is printed on one page and loaded by every render of its example.
     for (const s of all.filter((x) => x.head)) {
       const renders = all.filter((x) => x.source === s.source && x.live);
