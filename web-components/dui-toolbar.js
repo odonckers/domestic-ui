@@ -37,6 +37,29 @@
 const ITEMS = "button, a[href], input, select, textarea, [tabindex]";
 const TEXT_ENTRY = "input:not([type='button'], [type='checkbox'], [type='radio'], [type='reset'], [type='submit'], [type='image'], [type='color'], [type='file']), textarea, select";
 
+/**
+ * The index a navigation key moves to, before wrapping; null for any other key.
+ * @param {string} key
+ * @param {number} index the focused item
+ * @param {number} last the last index
+ * @param {{ vertical: boolean, rtl: boolean }} flow
+ * @returns {number | null}
+ */
+function arrowTarget(key, index, last, { vertical, rtl }) {
+  switch (key) {
+    case vertical ? "ArrowDown" : "ArrowRight":
+      return !vertical && rtl ? index - 1 : index + 1;
+    case vertical ? "ArrowUp" : "ArrowLeft":
+      return !vertical && rtl ? index + 1 : index - 1;
+    case "Home":
+      return 0;
+    case "End":
+      return last;
+    default:
+      return null;
+  }
+}
+
 class DuiToolbar extends HTMLElement {
   #ready = false;
 
@@ -80,23 +103,8 @@ class DuiToolbar extends HTMLElement {
     const rtl = getComputedStyle(this).direction === "rtl";
     // Text fields need their own arrow, Home and End keys.
     if (target.matches(TEXT_ENTRY) && event.key !== "Tab") return;
-    let next = -1;
-    switch (event.key) {
-      case vertical ? "ArrowDown" : "ArrowRight":
-        next = !vertical && rtl ? index - 1 : index + 1;
-        break;
-      case vertical ? "ArrowUp" : "ArrowLeft":
-        next = !vertical && rtl ? index + 1 : index - 1;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = items.length - 1;
-        break;
-      default:
-        return;
-    }
+    const next = arrowTarget(event.key, index, items.length - 1, { vertical, rtl });
+    if (next === null) return;
     event.preventDefault();
     items[(next + items.length) % items.length].focus();
   }

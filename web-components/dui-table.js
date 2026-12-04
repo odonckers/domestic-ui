@@ -118,6 +118,51 @@ function columnIndex(cell) {
   return index;
 }
 
+/** The header cell a sort() column argument names, if it is one of `headers`. @param {HTMLTableCellElement | number} column @param {HTMLTableCellElement[]} headers */
+function headerOf(column, headers) {
+  const th = typeof column === "number" ? headers.find((h) => columnIndex(h) === column) : column;
+  return th && headers.includes(th) ? th : undefined;
+}
+
+/**
+ * The text a cell sorts by: its data-sort-value, a <time datetime>, else its text.
+ * @param {HTMLTableCellElement | null | undefined} cell
+ */
+function sortText(cell) {
+  const raw = cell?.dataset.sortValue ?? cell?.querySelector("time[datetime]")?.getAttribute("datetime") ?? cell?.textContent ?? "";
+  return raw.trim().replace(/\s+/g, " ");
+}
+
+/** Empty first, then by value. @param {number | null} a @param {number | null} b */
+function compareNumbers(a, b) {
+  if (a === null || b === null) {
+    if (a === b) return 0;
+    return a === null ? -1 : 1;
+  }
+  return a - b;
+}
+
+/**
+ * Reorder one <tbody> by a column: numerically when every non-empty cell is a number, else by locale.
+ * Equal rows keep their order.
+ * @param {HTMLTableSectionElement} body
+ * @param {number} index
+ * @param {1 | -1} sign
+ * @param {Intl.Collator} collator
+ */
+function sortBody(body, index, sign, collator) {
+  const keys = [...body.rows].map((row, i) => {
+    const text = sortText(cellAt(row, index));
+    return { row, i, text, number: text ? toNumber(text) : null };
+  });
+  if (keys.length < 2) return;
+  const numeric = keys.every((k) => !k.text || k.number !== null);
+  /** @param {typeof keys[number]} a @param {typeof keys[number]} b */
+  const compare = (a, b) => (numeric ? compareNumbers(a.number, b.number) : collator.compare(a.text, b.text));
+  keys.sort((a, b) => sign * compare(a, b) || a.i - b.i);
+  body.append(...keys.map((k) => k.row));
+}
+
 class DuiTable extends HTMLElement {
   /** @type {HTMLTableElement | null} */
   #table = null;
@@ -152,8 +197,8 @@ class DuiTable extends HTMLElement {
     const table = this.#table;
     if (!table?.tHead) return false;
     const headers = [...table.tHead.querySelectorAll("th")];
-    const th = typeof column === "number" ? headers.find((h) => columnIndex(h) === column) : column;
-    if (!th || !headers.includes(th)) return false;
+    const th = headerOf(column, headers);
+    if (!th) return false;
     const index = columnIndex(th);
     const event = new CustomEvent("dui-table-sort", { bubbles: true, cancelable: true, detail: { column: th, index, direction } });
     if (!this.dispatchEvent(event)) return false;
@@ -164,24 +209,7 @@ class DuiTable extends HTMLElement {
 
     const sign = direction === "descending" ? -1 : 1;
     const collator = new Intl.Collator(table.closest("[lang]")?.getAttribute("lang") || undefined, { numeric: true, sensitivity: "base" });
-    for (const body of table.tBodies) {
-      const keys = [...body.rows].map((row, i) => {
-        const cell = cellAt(row, index);
-        const raw = cell?.dataset.sortValue ?? cell?.querySelector("time[datetime]")?.getAttribute("datetime") ?? cell?.textContent ?? "";
-        const text = raw.trim().replace(/\s+/g, " ");
-        return { row, i, text, number: text ? toNumber(text) : null };
-      });
-      if (keys.length < 2) continue;
-      const numeric = keys.every((k) => !k.text || k.number !== null);
-      /** @param {typeof keys[number]} a @param {typeof keys[number]} b */
-      const compare = (a, b) => {
-        if (!numeric) return collator.compare(a.text, b.text);
-        if (a.number === null || b.number === null) return a.number === b.number ? 0 : a.number === null ? -1 : 1;
-        return a.number - b.number;
-      };
-      keys.sort((a, b) => sign * compare(a, b) || a.i - b.i);
-      body.append(...keys.map((k) => k.row));
-    }
+    for (const body of table.tBodies) sortBody(body, index, sign, collator);
     return true;
   }
 
@@ -269,16 +297,25 @@ class DuiTable extends HTMLElement {
       this.#selectAll.indeterminate = selected > 0 && selected < boxes.length;
       this.#selectAll.disabled = boxes.length === 0;
     }
-    const status = [...this.querySelectorAll("[role='status']")].find((el) => !table.contains(el));
-    if (status) {
-      const text = (this.getAttribute("selection-text") ?? "{selected} of {total} selected").replace("{selected}", String(selected)).replace("{total}", String(boxes.length));
-      // Only on a change: rewriting the same text can repeat the announcement.
-      if (status.textContent !== text) status.textContent = text;
-    }
+    this.#announceSelection(table, selected, boxes.length);
     for (const control of this.querySelectorAll("[role='toolbar'] :is(button, input, select, textarea)")) {
       if (table.contains(control)) continue;
       /** @type {HTMLButtonElement} */ (control).disabled = selected === 0;
     }
+  }
+
+  /**
+   * Write "{selected} of {total} selected" to the status outside the table.
+   * @param {HTMLTableElement} table
+   * @param {number} selected
+   * @param {number} total
+   */
+  #announceSelection(table, selected, total) {
+    const status = [...this.querySelectorAll("[role='status']")].find((el) => !table.contains(el));
+    if (!status) return;
+    const text = (this.getAttribute("selection-text") ?? "{selected} of {total} selected").replace("{selected}", String(selected)).replace("{total}", String(total));
+    // Only on a change: rewriting the same text can repeat the announcement.
+    if (status.textContent !== text) status.textContent = text;
   }
 }
 

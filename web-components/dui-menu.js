@@ -170,16 +170,26 @@ class DuiMenu extends HTMLElement {
       case "Tab":
         // No preventDefault: focus moves on and the focusout handler closes the menu.
         return;
-      default: {
-        if (event.key.length !== 1 || event.key === " ") return;
-        const char = event.key.toLocaleLowerCase();
-        const order = [...items.slice(index + 1), ...items.slice(0, index + 1)];
-        const match = order.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(char));
-        if (match) match.focus();
+      default:
+        if (!this.#typeahead(event.key, items, index)) return;
         break;
-      }
     }
     event.preventDefault();
+  }
+
+  /**
+   * Focus the next item whose text starts with the typed character.
+   * @param {string} key
+   * @param {HTMLElement[]} items
+   * @param {number} index the focused item, -1 for none
+   * @returns {boolean} whether the key was a character to match
+   */
+  #typeahead(key, items, index) {
+    if (key.length !== 1 || key === " ") return false;
+    const char = key.toLocaleLowerCase();
+    const order = [...items.slice(index + 1), ...items.slice(0, index + 1)];
+    order.find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(char))?.focus();
+    return true;
   }
 }
 
