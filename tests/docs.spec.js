@@ -10,7 +10,7 @@ import { parseTokenFile, resolveTokens, resolveValue } from "../site/lib/tokens.
 import { linksOf, validateOtherSystems } from "../site/lib/other-systems.mjs";
 import { DIAGRAM_DIR, checkDiagrams, diagramProblems, loadDiagrams } from "../site/lib/diagrams.mjs";
 import { navLabel } from "../site/lib/nav.mjs";
-import { markdownToHtml } from "../site/lib/markdown.mjs";
+import { markdownToHtml, shiftHeadings, splitSections } from "../site/lib/markdown.mjs";
 import { escapeHtml, unescapeHtml } from "../site/lib/util.mjs";
 import { SITE_DIR, WCAG_TAGS, builtPages, livePages, redirectPages, summarize } from "./docs-helpers.js";
 import { blockExternalRequests, examples, schemes, withoutMotion } from "./helpers.js";
@@ -350,6 +350,14 @@ test.describe("markdown parser", () => {
     expect(markdownToHtml("Each of these:\n- one\n- two", {})).toBe("<p>Each of these:</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>");
     expect(markdownToHtml("- item, the main ones:\n  - nested", {})).toBe("<ul>\n<li>item, the main ones:\n<ul>\n<li>nested</li>\n</ul>\n</li>\n</ul>");
     expect(read(join(SITE_DIR, "principles/opinions-we-hold.html"))).not.toMatch(/^\s*- /m);
+  });
+
+  test("a fence closes only on a bare fence line, the same for rendering, splitting and shifting headings", () => {
+    // CommonMark 4.5: a closing fence has no info string, so "```js" inside a ```md block is code.
+    const md = "## A\n\n```md\n```js\n## Not a heading\n```\n\n## B\n\n~~~ sh\n## Also code\n~~~";
+    expect(splitSections(md, 2).sections.map((s) => s.heading)).toEqual(["A", "B"]);
+    expect([...markdownToHtml(md).matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1])).toEqual(["a", "b"]);
+    expect(shiftHeadings(md, 1).split("\n").filter((l) => l.startsWith("#"))).toEqual(["### A", "## Not a heading", "### B", "## Also code"]);
   });
 
   test("reference links resolve and their definitions render as nothing (Changelog)", () => {

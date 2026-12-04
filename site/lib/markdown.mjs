@@ -34,7 +34,8 @@ import { escapeHtml, unescapeHtml, slugify } from "./util.mjs";
  * @typedef {{ ordered: boolean, start: number, text: string, children: ListItem[] }} ListItem
  */
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([\w-]*)\s*$/;
+/** An opening code fence and its info string; a backtick fence's info has no backtick (CommonMark 4.5). */
+const FENCE = /^ {0,3}(?:(`{3,})([^`]*)|(~{3,})(.*))$/;
 const HEADING = /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const LIST_ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+)(.*)$/;
 const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
@@ -51,9 +52,39 @@ const normalizeLabel = (label) => label.trim().replace(/\s+/g, " ").toLowerCase(
 const isTableStart = (lines, i) => lines[i].trim().startsWith("|") && i + 1 < lines.length && TABLE_DELIMITER.test(lines[i + 1]);
 /**
  * @param {string[]} lines
+ * @param {LineKind[]} kinds
  * @param {number} i
  */
-const startsBlock = (lines, i) => FENCE.test(lines[i]) || HEADING.test(lines[i]) || isTableStart(lines, i) || LIST_ITEM.test(lines[i]);
+const startsBlock = (lines, kinds, i) => kinds[i] === "open" || HEADING.test(lines[i]) || isTableStart(lines, i) || LIST_ITEM.test(lines[i]);
+
+/** @typedef {"text" | "open" | "code" | "close"} LineKind */
+
+/**
+ * Classify each line as text or part of a fenced code block (CommonMark
+ * 4.5, https://spec.commonmark.org/0.31.2/#fenced-code-blocks): a fence
+ * closes only on a line of the same character, at least as long, with
+ * nothing after it. An unclosed fence runs to the end. tokenize,
+ * shiftHeadings and splitSections all read fences through this.
+ * @param {string[]} lines
+ * @returns {LineKind[]}
+ */
+export function fenceKinds(lines) {
+  let fence = "";
+  return lines.map((line) => {
+    if (!fence) {
+      const m = line.match(FENCE);
+      if (!m) return "text";
+      fence = m[1] ?? m[3];
+      return "open";
+    }
+    const close = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+    if (close && close[1][0] === fence[0] && close[1].length >= fence.length) {
+      fence = "";
+      return "close";
+    }
+    return "code";
+  });
+}
 
 /** Split a pipe-table row into raw cells. `\|` is a literal pipe (GFM). @param {string} line */
 const splitRow = (line) =>
@@ -71,6 +102,7 @@ const splitRow = (line) =>
  */
 export function tokenize(md) {
   const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const kinds = fenceKinds(lines);
   /** @type {Block[]} */
   const blocks = [];
   let i = 0;
@@ -82,17 +114,14 @@ export function tokenize(md) {
     }
     const start = i;
     let m;
-    if ((m = line.match(FENCE))) {
-      const marker = m[1];
-      const body = [];
+    if (kinds[i] === "open") {
+      const fence = line.match(FENCE);
+      const info = fence?.[2] ?? fence?.[4] ?? "";
       i++;
-      while (i < lines.length) {
-        const close = lines[i].match(/^ {0,3}(`{3,}|~{3,})\s*$/);
-        if (close && close[1][0] === marker[0] && close[1].length >= marker.length) break;
-        body.push(lines[i++]);
-      }
-      i++;
-      blocks.push({ type: "code", lang: m[2], code: body.join("\n"), raw: lines.slice(start, i).join("\n") });
+      while (kinds[i] === "code") i++;
+      const code = lines.slice(start + 1, i).join("\n");
+      if (kinds[i] === "close") i++;
+      blocks.push({ type: "code", lang: info.trim().split(/\s+/)[0], code, raw: lines.slice(start, i).join("\n") });
     } else if ((m = line.match(HEADING))) {
       i++;
       blocks.push({ type: "heading", level: m[1].length, text: m[2], raw: line });
@@ -104,9 +133,10 @@ export function tokenize(md) {
     } else if (LIST_ITEM.test(line)) {
       i++;
       while (i < lines.length) {
-        if (lines[i].trim()) {
+        if (kinds[i] === "code" || kinds[i] === "close") i++;
+        else if (lines[i].trim()) {
           // Item, indented continuation, or a lazy continuation line.
-          if (LIST_ITEM.test(lines[i]) || /^\s/.test(lines[i]) || !startsBlock(lines, i)) i++;
+          if (LIST_ITEM.test(lines[i]) || /^\s/.test(lines[i]) || !startsBlock(lines, kinds, i)) i++;
           else break;
         } else {
           // A blank line ends the list unless an item or indented text follows.
@@ -120,7 +150,7 @@ export function tokenize(md) {
       blocks.push({ type: "list", items: parseList(raw.split("\n")), raw });
     } else {
       i++;
-      while (i < lines.length && lines[i].trim() && !startsBlock(lines, i)) i++;
+      while (i < lines.length && lines[i].trim() && !startsBlock(lines, kinds, i)) i++;
       const raw = lines.slice(start, i).join("\n");
       blocks.push({ type: "paragraph", text: raw.split("\n").map((l) => l.trim()).join("\n"), raw });
     }
@@ -363,18 +393,10 @@ export function markdownToHtml(md, options = {}) {
  * @param {number} delta
  */
 export function shiftHeadings(md, delta) {
-  let fence = "";
-  return md
-    .split("\n")
-    .map((line) => {
-      const f = line.match(/^ {0,3}(`{3,}|~{3,})/);
-      if (f && (!fence || (f[1][0] === fence[0] && f[1].length >= fence.length && !line.trim().slice(f[1].length)))) {
-        fence = fence ? "" : f[1];
-        return line;
-      }
-      if (fence) return line;
-      return line.replace(/^(#{1,6})(?=\s)/, (h) => "#".repeat(Math.min(6, Math.max(1, h.length + delta))));
-    })
+  const lines = md.split("\n");
+  const kinds = fenceKinds(lines);
+  return lines
+    .map((line, i) => (kinds[i] === "text" ? line.replace(/^(#{1,6})(?=\s)/, (h) => "#".repeat(Math.min(6, Math.max(1, h.length + delta)))) : line))
     .join("\n");
 }
 
@@ -392,16 +414,15 @@ export function splitSections(md, level) {
   const intro = [];
   /** @type {string[]} */
   let current = intro;
-  let fence = "";
-  for (const line of md.replace(/\r\n?/g, "\n").split("\n")) {
-    const f = line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (f && (!fence || (f[1][0] === fence[0] && f[1].length >= fence.length))) fence = fence ? "" : f[1];
-    const m = !fence && line.match(marker);
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const kinds = fenceKinds(lines);
+  lines.forEach((line, i) => {
+    const m = kinds[i] === "text" && line.match(marker);
     if (m) {
       current = [];
       sections.push({ heading: m[1], lines: current });
     } else current.push(line);
-  }
+  });
   return {
     intro: intro.join("\n").trim(),
     sections: sections.map((s) => ({ heading: s.heading, body: s.lines.join("\n").trim() })),
