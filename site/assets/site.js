@@ -126,7 +126,11 @@ const status = document.querySelector("[data-token-filter-status]");
 const input = filter?.querySelector('input[type="search"]');
 if (filter instanceof HTMLElement && input instanceof HTMLInputElement && status) {
   const groups = [...document.querySelectorAll("[data-token-group]")];
-  const rows = groups.flatMap((g) => [...g.querySelectorAll("tbody tr")].map((tr) => ({ tr, text: (tr.textContent ?? "").toLowerCase() })));
+  const rows = groups.flatMap((g) =>
+    [...g.querySelectorAll("tbody tr")]
+      .filter((tr) => tr instanceof HTMLTableRowElement)
+      .map((tr) => ({ tr, text: (tr.textContent ?? "").toLowerCase() })),
+  );
   let timer = 0;
 
   const apply = () => {
@@ -164,6 +168,13 @@ if (filter instanceof HTMLElement && input instanceof HTMLInputElement && status
 const searchSlot = document.querySelector("[data-docs-search]");
 const searchDialog = document.getElementById("docs-search-dialog");
 const searchCombobox = searchDialog?.querySelector("dui-combobox");
+
+/**
+ * True once <dui-combobox> has upgraded and carries its API.
+ * @param {Element | null | undefined} element
+ * @returns {element is import("../../web-components/dui-combobox.js").DuiCombobox}
+ */
+const isCombobox = (element) => !!element && "setOptions" in element && typeof element.setOptions === "function";
 const searchInput = document.getElementById("docs-search-input");
 if (searchSlot instanceof HTMLElement && searchDialog instanceof HTMLDialogElement && searchCombobox && searchInput instanceof HTMLInputElement) {
   const opener = searchSlot.querySelector("button");
@@ -194,7 +205,8 @@ if (searchSlot instanceof HTMLElement && searchDialog instanceof HTMLDialogEleme
           for (const h of r.headings) add(`${r.title} › ${h.text}`, r.level, new URL(`#${encodeURIComponent(h.id)}`, new URL(r.url, indexUrl)));
         }
         await customElements.whenDefined("dui-combobox");
-        /** @type {any} */ (searchCombobox).setOptions(options);
+        if (!isCombobox(searchCombobox)) throw new TypeError("dui-combobox is not upgraded: setOptions is missing");
+        searchCombobox.setOptions(options);
         if (loadStatus) loadStatus.textContent = "";
       } catch {
         loading = null; // try again on the next open

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /*
  * Docs build. Zero dependencies.
  *
@@ -147,7 +146,7 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
   for (const [path, r] of Object.entries(result.redirects)) put(path, r.html);
   put("examples.md", redirectMarkdown("index.html", "Getting started"));
   writeFileSync(join(out, "search-index.json"), searchIndex(result.pages, html));
-  for (const name of ["llms.txt", "llms-full.txt"]) writeFileSync(join(out, name), result.files[name]);
+  for (const name of /** @type {const} */ (["llms.txt", "llms-full.txt"])) writeFileSync(join(out, name), result.files[name]);
   if (writeRoot) for (const name of GENERATED) writeFileSync(join(root, name), result.files[name]);
   return result;
 }

@@ -26,13 +26,19 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const reviewFile = join(root, "docs", "DEPENDENCIES.md");
+/** @param {string} p */
 const rel = (p) => relative(root, p);
 
 /** @type {Map<string, Set<string>>} dependency name -> files that declare it */
 const used = new Map();
+/**
+ * @param {string} name
+ * @param {string} file
+ */
 const add = (name, file) => {
-  if (!used.has(name)) used.set(name, new Set());
-  used.get(name).add(rel(file));
+  let files = used.get(name);
+  if (!files) used.set(name, (files = new Set()));
+  files.add(rel(file));
 };
 
 // npm manifests: the root and each demo app.
@@ -73,6 +79,10 @@ if (existsSync(reviewFile)) {
   }
 }
 
+/**
+ * @param {string} review
+ * @param {string} name
+ */
 const covers = (review, name) =>
   review === name || (review.endsWith("/*") && name.startsWith(review.slice(0, -1)));
 

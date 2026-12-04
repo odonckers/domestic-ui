@@ -42,14 +42,23 @@ export const FEATURES = [
 
 const ENGINES = { chrome: "Chromium", firefox: "Firefox", safari: "WebKit" };
 
-/** @param {string} id */
+/**
+ * @typedef {{ id: string, tier: "unknown" }
+ *   | { id: string, tier: "widely" | "newly", since: string | undefined }
+ *   | { id: string, tier: "limited", engines: string[] }} FeatureStatus
+ */
+
+/**
+ * @param {string} id
+ * @returns {FeatureStatus}
+ */
 export function status(id) {
   const f = features[id];
   if (!f || f.kind !== "feature") return { id, tier: "unknown" };
   const s = f.status ?? {};
   if (s.baseline === "high") return { id, tier: "widely", since: s.baseline_high_date };
   if (s.baseline === "low") return { id, tier: "newly", since: s.baseline_low_date };
-  const engines = Object.keys(ENGINES).filter((k) => s.support?.[k]).map((k) => ENGINES[k]);
+  const engines = Object.entries(ENGINES).filter(([k]) => s.support?.[k]).map(([, label]) => label);
   return { id, tier: "limited", engines };
 }
 
@@ -59,7 +68,7 @@ if (process.argv.includes("--json")) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
   for (const r of rows) {
-    const detail = r.tier === "limited" ? r.engines.join(", ") || "no engine" : r.since ?? "";
+    const detail = r.tier === "limited" ? r.engines.join(", ") || "no engine" : r.tier === "unknown" ? "" : r.since ?? "";
     console.log(`${r.name.padEnd(36)} ${r.tier.padEnd(8)} ${detail}`);
   }
 }

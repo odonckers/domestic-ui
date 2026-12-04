@@ -284,7 +284,8 @@ class DuiAppShell extends HTMLElement {
 
   /** After a drawer closes: state now, the sidebar back in place once the closing transition is over. @param {Sidebar} sidebar */
   #closed(sidebar) {
-    const dialog = /** @type {HTMLDialogElement} */ (sidebar.dialog);
+    const dialog = sidebar.dialog;
+    if (!dialog) return;
     if (!sidebar.docked) for (const toggle of sidebar.toggles) toggle.setAttribute("aria-expanded", "false");
     // The browser returns focus to the element focused before showModal(); make sure it lands somewhere.
     const opener = sidebar.opener;

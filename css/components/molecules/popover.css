@@ -158,8 +158,25 @@
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 
+  /*
+   * Menus grow out of the corner next to their invoker, not their own
+   * centre (our choice, so the zoom reads as coming from the button).
+   */
+  [popover][data-popover] {
+    transform-origin: top left;
+  }
+
+  [popover][data-popover]:dir(rtl) {
+    transform-origin: top right;
+  }
+
   [popover][data-popover~="block-start"] {
     position-area: block-start span-inline-end;
+    transform-origin: bottom left;
+  }
+
+  [popover][data-popover~="block-start"]:dir(rtl) {
+    transform-origin: bottom right;
   }
 
   [popover][data-popover~="inline-start"] {

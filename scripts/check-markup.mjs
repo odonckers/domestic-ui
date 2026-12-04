@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /*
  * Markup check: pages are written in the documented vocabulary only.
  *

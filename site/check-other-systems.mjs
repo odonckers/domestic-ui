@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-check
 /*
  * Dead-link check for site/data/other-systems.json. Zero dependencies.
  *

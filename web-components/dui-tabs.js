@@ -97,7 +97,7 @@ class DuiTabs extends HTMLElement {
     const list = this.querySelector(":scope > nav, :scope > [role='tablist']");
     if (!list) return;
     const links = [...list.querySelectorAll("a[href^='#']")];
-    this.#tabs = links.filter((link) => this.#panelFor(link));
+    this.#tabs = links.filter((link) => link instanceof HTMLElement).filter((link) => this.#panelFor(link));
     if (!this.#tabs.length) return;
 
     list.setAttribute("role", "tablist");
@@ -131,7 +131,9 @@ class DuiTabs extends HTMLElement {
       this.select(/** @type {HTMLElement} */ (tab), { focus: true });
     });
 
-    list.addEventListener("keydown", (event) => this.#onKeydown(event));
+    list.addEventListener("keydown", (event) => {
+      if (event instanceof KeyboardEvent) this.#onKeydown(event);
+    });
   }
 
   /** @param {KeyboardEvent} event */

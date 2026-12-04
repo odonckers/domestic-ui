@@ -1,4 +1,3 @@
-// @ts-check
 /*
  * The Docs navigation, used three ways on every page:
  *

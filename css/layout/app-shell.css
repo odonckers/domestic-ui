@@ -67,10 +67,11 @@
  * https://developer.mozilla.org/en-US/docs/Web/CSS/overflow
  * https://developer.mozilla.org/en-US/docs/Web/CSS/position#sticky_positioning
  *
- * Motion: collapsing and expanding a sidebar beside main animates the
- * grid columns for --dui-motion-duration-slow times --dui-motion-movement,
- * so reduced motion and data-motion="none" make it instant (WCAG 2.3.3);
- * the drawer is dialog.css's drawer and moves like it. Elevation: the
+ * Motion: collapsing and expanding a sidebar beside main is instant. Our
+ * choice: animating grid-template-columns re-lays out main on every frame,
+ * so tables and toolbars rewrap mid-way; a sidebar toggle is a frequent
+ * action, and frequent actions read better without motion. The drawer is
+ * dialog.css's drawer and moves like it. Elevation: the
  * shell is a frame on --dui-color-surface-frame. When the primary sidebar
  * sits beside main, the app bar and the sidebars sit flat on the frame
  * with no hairlines, and main is the one floating panel: inset by
@@ -176,7 +177,6 @@
   background-color: var(--dui-color-surface-frame);
   background-image: var(--dui-pattern-image);
   background-size: var(--dui-pattern-size) var(--dui-pattern-size);
-  transition: grid-template-columns calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)) var(--dui-motion-easing-standard);
 }
 
 /* A shell that fills the page takes no flow margin from the skip link before it. */
@@ -367,14 +367,6 @@
     overscroll-behavior: contain;
     background-color: transparent;
     border: 0;
-
-    /* Stays drawn while its column closes, then hides (no transition where unsupported). */
-    transition: display calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)) allow-discrete;
-  }
-
-  /* The content keeps its width while the column opens or closes, so it never rewraps mid-way. */
-  [data-app-shell] > :is(nav, aside):has(~ main) > * {
-    min-inline-size: calc(var(--dui-size-sidebar) - var(--dui-space-panel-inset) - var(--dui-space-xs) * 2);
   }
 
   /* The app bar sits flat on the frame: main's edge separates it from the content. */
@@ -431,7 +423,6 @@
     margin-inline-start: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
-    transition: display calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)) allow-discrete;
   }
 
   [data-app-shell] > main ~ aside > * {
