@@ -16,13 +16,6 @@ if (!process.env.TEST_WORKER_INDEX || !existsSync(join(ROOT, "_site", "index.htm
 
 export const SITE_DIR = join(ROOT, "_site");
 
-/** The same tags as tests/a11y.spec.js. */
-export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-/** Readable summary of axe violations for the failure message. @param {any[]} violations */
-export const summarize = (violations) =>
-  violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n    ${v.nodes.map((/** @type {any} */ n) => n.target.join(" ")).join("\n    ")}`).join("\n");
-
 /** Every .html file in _site/, as a path relative to _site/, sorted. */
 const allHtml = readdirSync(SITE_DIR, { recursive: true })
   .map((name) => String(name).split("\\").join("/"))

@@ -1,6 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 import { examples, withoutMotion } from "./helpers.js";
+import { box } from "./support/page.js";
 
 /*
  * Organisms in css/components/organisms/: page header, filter bar, form sections (large forms).
@@ -22,13 +23,6 @@ const LAYOUTS = ["index", "list-detail", "split", "dashboard", "action-bar", "se
 test("the organism examples are picked up by every per-page check", () => {
   for (const path of ORGANISMS) expect(examples).toContain(path);
 });
-
-/** @param {import("@playwright/test").Locator} locator */
-const box = async (locator) => {
-  const b = await locator.boundingBox();
-  if (!b) throw new Error("not rendered");
-  return b;
-};
 
 test.describe("page header", () => {
   const header = "[data-page-header]:has(> nav)";

@@ -126,8 +126,7 @@ test.describe("docs syntax highlighting", () => {
   });
 });
 
-test("in forced colors, highlighted code is plain text, not painted like a selection", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+test("in forced colors, highlighted code is plain text, not painted like a selection", { tag: "@chromium" }, async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("_site/components/atoms/button.html");
   const code = page.locator("main pre > code").first();

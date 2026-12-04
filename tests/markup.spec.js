@@ -12,9 +12,7 @@ import { loadVocabulary, undocumentedWords } from "../site/lib/vocabulary.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 
-test.describe("markup check", () => {
-  test.skip(({ browserName }) => browserName !== "chromium", "reads files only; one engine is enough");
-
+test.describe("markup check", { tag: "@chromium" }, () => {
   const vocab = loadVocabulary(ROOT);
   /** @type {string} */
   let dir;

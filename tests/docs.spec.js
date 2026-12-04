@@ -12,8 +12,9 @@ import { DIAGRAM_DIR, checkDiagrams, diagramProblems, loadDiagrams } from "../si
 import { navLabel } from "../site/lib/nav.mjs";
 import { markdownToHtml } from "../site/lib/markdown.mjs";
 import { escapeHtml, unescapeHtml } from "../site/lib/util.mjs";
-import { SITE_DIR, WCAG_TAGS, builtPages, livePages, redirectPages, summarize } from "./docs-helpers.js";
+import { SITE_DIR, builtPages, livePages, redirectPages } from "./docs-helpers.js";
 import { blockExternalRequests, examples, schemes, withoutMotion } from "./helpers.js";
+import { axe, box, summarize, WCAG_TAGS } from "./support/page.js";
 
 /*
  * Docs site checks. tests/docs-helpers.js builds _site/ once; see there.
@@ -74,8 +75,7 @@ function isDedentedSlice(source, snippet, decoration) {
   return false;
 }
 
-test.describe("docs build", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
+test.describe("docs build", { tag: "@chromium" }, () => {
 
   test("README.md, llms.txt and llms-full.txt are not stale", () => {
     for (const name of GENERATED) {
@@ -333,8 +333,7 @@ test.describe("docs build", () => {
   });
 });
 
-test.describe("markdown parser", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
+test.describe("markdown parser", { tag: "@chromium" }, () => {
 
   test("a pipe table inside a list item renders as a table in that item (Density explainer)", () => {
     const html = markdownToHtml("## Tokens\n\n- The knob:\n\n  | Token | Value |\n  | --- | --- |\n  | `--a` | 1 |\n- Next", {});
@@ -362,8 +361,7 @@ test.describe("markdown parser", () => {
   });
 });
 
-test.describe("how other systems do it", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
+test.describe("how other systems do it", { tag: "@chromium" }, () => {
 
   // Read the data here, independently of the build's renderer.
   const data = JSON.parse(read(join(ROOT, "site/data/other-systems.json")));
@@ -470,8 +468,7 @@ test.describe("how other systems do it", () => {
   });
 });
 
-test.describe("atoms from the group README", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
+test.describe("atoms from the group README", { tag: "@chromium" }, () => {
 
   // Read the index table here, independently of the build's parser.
   const readme = read(join(ROOT, "css/components/atoms/README.md"));
@@ -599,8 +596,7 @@ test.describe("atoms from the group README", () => {
   });
 });
 
-test.describe("tokens from css/tokens/", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "browser-independent; run once"));
+test.describe("tokens from css/tokens/", { tag: "@chromium" }, () => {
 
   const files = readdirSync(join(ROOT, "css/tokens")).filter((f) => f.endsWith(".css")).sort();
 
@@ -704,8 +700,7 @@ test.describe("tokens from css/tokens/", () => {
   });
 });
 
-test.describe("docs pages in the browser", () => {
-  test.beforeEach(({ browserName }) => test.skip(browserName !== "chromium", "axe on docs runs in Chromium only to keep time down"));
+test.describe("docs pages in the browser", { tag: "@chromium" }, () => {
 
   for (const page of site.pages) {
     const url = `_site/${page.path}`;
@@ -714,7 +709,7 @@ test.describe("docs pages in the browser", () => {
         const external = await blockExternalRequests(browser, baseURL ?? "");
         await browser.emulateMedia({ colorScheme });
         await browser.goto(url, { waitUntil: "networkidle" });
-        const { violations } = await new AxeBuilder({ page: browser }).withTags(WCAG_TAGS).analyze();
+        const { violations } = await axe(browser);
         expect(violations, summarize(violations)).toEqual([]);
         expect(external, "external network requests").toEqual([]);
       });
@@ -727,7 +722,7 @@ test.describe("docs pages in the browser", () => {
       for (const colorScheme of schemes) {
         await page.emulateMedia({ colorScheme });
         await page.goto(`_site/${path}`, { waitUntil: "networkidle" });
-        const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        const { violations } = await axe(page);
         expect(violations, `${colorScheme}\n${summarize(violations)}`).toEqual([]);
       }
       expect(external, "external network requests").toEqual([]);
@@ -831,7 +826,7 @@ test.describe("docs pages in the browser", () => {
       const target = (/** @type {URL} */ url) => url.pathname.endsWith(`/_site/${to}`);
       await page.route(target, (route) => route.fulfill({ status: 204 }));
       await page.goto(`_site/${path}`);
-      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const { violations } = await axe(page);
       expect(violations, `${path}\n${summarize(violations)}`).toEqual([]);
       await page.unroute(target);
       await page.goto(`_site/${path}`);
@@ -877,7 +872,7 @@ test.describe("docs pages in the browser", () => {
       const skip = page.locator(":focus");
       await expect(skip, path).toHaveClass(/\bskip-link\b/);
       await expect(skip).toHaveAttribute("href", "#main");
-      expect((await skip.boundingBox())?.width ?? 0, "visible on focus").toBeGreaterThan(1);
+      expect((await box(skip)).width, "visible on focus").toBeGreaterThan(1);
       await page.keyboard.press("Enter");
       await expect(page.locator("main"), path).toBeFocused();
     }
@@ -1001,8 +996,7 @@ test.describe("docs pages in the browser", () => {
   });
 });
 
-test("discovery picks up a new component with no site changes", async ({ browserName }) => {
-  test.skip(browserName !== "chromium", "browser-independent; run once");
+test("discovery picks up a new component with no site changes", { tag: "@chromium" }, async () => {
   const fixture = mkdtempSync(join(tmpdir(), "dui-docs-"));
   try {
     for (const path of ["PRINCIPLES.md", "css", "examples", "site/content", DIAGRAM_DIR]) cpSync(join(ROOT, path), join(fixture, path), { recursive: true });
@@ -1236,8 +1230,8 @@ test.describe("docs frame", () => {
     await expect(menu).toHaveAttribute("data-button", /\bicon\b/);
     await expect(menu.locator("svg")).toHaveAttribute("aria-hidden", "true");
     await expect(menu.locator("xpath=../span[@role='tooltip']")).toHaveText("Menu");
-    const box = await menu.boundingBox();
-    expect(box && box.width >= 24 && box.height >= 24).toBe(true);
+    const size = await box(menu);
+    expect(size.width >= 24 && size.height >= 24).toBe(true);
   });
 
   test("main scrolls inside its panel: the app bar and the Docs sidebar never move, and a target lands in view", async ({ page }) => {
@@ -1284,7 +1278,7 @@ test.describe("docs frame", () => {
 
   test.describe("reduced transparency", () => {
     test("the app bar is solid", async ({ page }) => {
-      await page.emulateMedia({ reducedTransparency: "reduce" }).catch(() => {});
+      await page.emulateMedia({ reducedTransparency: "reduce" });
       await page.goto("_site/index.html");
       const supported = await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches);
       test.skip(!supported, "this engine has no prefers-reduced-transparency emulation");
@@ -1539,7 +1533,7 @@ test.describe("page transitions (cross-document view transitions)", () => {
       const state = await page.evaluate(() => /** @type {any} */ (window).__dvt ?? null);
       if (supported) expect(state?.transition, "view transition").toBe(!reduce && (await page.evaluate(() => CSS.supports("view-transition-name: a"))));
       // Normal navigation: the new page starts at the top, with focus on the document.
-      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"), null, { timeout: 2000 }).catch(() => {});
+      await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"), null, { timeout: 2000 });
       expect(await page.evaluate(() => scrollY)).toBe(0);
       expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
       expect(errors).toEqual([]);

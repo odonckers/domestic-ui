@@ -1,7 +1,8 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { WCAG_TAGS, builtPages, summarize } from "./docs-helpers.js";
+import { builtPages } from "./docs-helpers.js";
+import { box, summarize, WCAG_TAGS } from "./support/page.js";
 
 /*
  * Docs pages on small screens, in every Playwright project: no horizontal
@@ -72,7 +73,7 @@ test("at 375px the Menu button opens the Docs sidebar as a modal drawer by keybo
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
   // The 36px control size on a fine pointer (44px on a coarse one), less sub-pixel rounding.
-  expect((await menu.boundingBox())?.height ?? 0, "button target size").toBeGreaterThanOrEqual(35.9);
+  expect((await box(menu)).height, "button target size").toBeGreaterThanOrEqual(35.9);
 
   await menu.focus();
   await page.keyboard.press("Enter");
@@ -91,7 +92,7 @@ test("at 375px the Menu button opens the Docs sidebar as a modal drawer by keybo
   await expect(current).toBeFocused();
   await expect(current).toBeInViewport();
   // The 32px row size on a fine pointer (44px on a coarse one), less sub-pixel rounding.
-  expect((await current.boundingBox())?.height ?? 0, "link target size").toBeGreaterThanOrEqual(31.9);
+  expect((await box(current)).height, "link target size").toBeGreaterThanOrEqual(31.9);
 
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
@@ -156,7 +157,7 @@ test("the search dialog does not scroll sideways at 320 and 375 CSS pixels", asy
     await expect(page.locator("#docs-search-dialog [role=option]").first()).toBeVisible();
     const result = await page.evaluate(overflow);
     expect(result, `at ${viewport.width}px: ${result}`).toBeNull();
-    const box = await page.locator("#docs-search-dialog").boundingBox();
-    expect(box && box.x >= 0 && box.x + box.width <= viewport.width, `dialog inside the viewport at ${viewport.width}px`).toBe(true);
+    const dialog = await box(page.locator("#docs-search-dialog"));
+    expect(dialog.x >= 0 && dialog.x + dialog.width <= viewport.width, `dialog inside the viewport at ${viewport.width}px`).toBe(true);
   }
 });

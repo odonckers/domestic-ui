@@ -1,7 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
+import { schemes, withoutMotion } from "./helpers.js";
+import { axe, box, summarize, withInPage } from "./support/page.js";
 
 /*
  * Icon atom (css/components/atoms/icon.css) and icon-only buttons
@@ -12,10 +12,9 @@ import { schemes, withoutMotion, WCAG_TAGS, summarize } from "./helpers.js";
  */
 
 const PAGE = "examples/atoms/icon.html";
+/** Forced-colors emulation is Chromium-only in Playwright; playwright.config.js keeps `@chromium` tests off the other engines. @param {boolean} forcedColors */
+const chromiumOnlyWhen = (forcedColors) => (forcedColors ? "@chromium" : []);
 const ICON_ONLY = ["Search", "Close", "More actions"];
-
-/** @param {import("@playwright/test").Page} page */
-const axe = (page) => new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
 /** @param {import("@playwright/test").Page} page @param {string} name */
 const iconButton = (page, name) => page.locator('[data-button~="icon"]').filter({ has: page.getByText(name, { exact: true }) });
@@ -45,11 +44,10 @@ test.describe("icon-only buttons", () => {
     test(`are square targets of at least 24 by 24 pixels (${density})`, async ({ page }) => {
       await page.evaluate((d) => document.documentElement.setAttribute("data-density", d), density);
       for (const name of ICON_ONLY) {
-        const box = await iconButton(page, name).boundingBox();
-        expect(box, name).not.toBeNull();
-        expect(box?.width, name).toBeGreaterThanOrEqual(density === "compact" ? 32 : 36);
-        expect(box?.height, name).toBeGreaterThanOrEqual(24);
-        expect(Math.abs((box?.width ?? 0) - (box?.height ?? 0)), `${name} is square`).toBeLessThan(1);
+        const rect = await box(iconButton(page, name));
+        expect(rect.width, name).toBeGreaterThanOrEqual(density === "compact" ? 32 : 36);
+        expect(rect.height, name).toBeGreaterThanOrEqual(24);
+        expect(Math.abs(rect.width - rect.height), `${name} is square`).toBeLessThan(1);
       }
     });
   }
@@ -76,11 +74,13 @@ test.describe("icon-only buttons", () => {
   test("the tooltip shows on hover, stays while the pointer moves onto it, and Esc hides it", async ({ page }) => {
     const button = iconButton(page, "More actions");
     const tip = button.locator("xpath=following-sibling::*[@role='tooltip']");
+    await page.clock.install();
     await button.hover();
     await expect(tip).toBeVisible();
-    const box = await tip.boundingBox();
-    if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-    await page.waitForTimeout(300);
+    const target = await box(tip);
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
+    // Run past the tooltip's hide delay: it must still be open, because the pointer is on it.
+    await page.clock.runFor(1000);
     await expect(tip).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(tip).toBeHidden();
@@ -92,6 +92,7 @@ test.describe("icon-only buttons", () => {
 
 test.describe("icons", () => {
   test.beforeEach(async ({ page }) => {
+    await withInPage(page);
     await page.goto(PAGE);
   });
 
@@ -133,19 +134,14 @@ test.describe("icons", () => {
   });
 
   for (const forcedColors of /** @type {const} */ (["none", "active"])) {
-    test(`strokes follow currentColor and stay visible (forced colors: ${forcedColors})`, async ({ page, browserName }) => {
-      test.skip(forcedColors === "active" && browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+    test(`strokes follow currentColor and stay visible (forced colors: ${forcedColors})`, { tag: chromiumOnlyWhen(forcedColors === "active") }, async ({ page }) => {
       await page.emulateMedia({ forcedColors });
+      await expect(page.locator("main svg[data-icon]")).not.toHaveCount(0);
       for (const icon of await page.locator("main svg[data-icon]").all()) {
         const paint = await icon.evaluate((el) => {
           const style = getComputedStyle(el);
           const holder = el.parentElement ?? el;
-          let node = holder;
-          let background = "rgba(0, 0, 0, 0)";
-          while (node && background === "rgba(0, 0, 0, 0)") {
-            background = getComputedStyle(node).backgroundColor;
-            node = node.parentElement;
-          }
+          const background = dui.surfaceOf(el);
           return { stroke: style.stroke, color: style.color, holderColor: getComputedStyle(holder).color, background };
         });
         expect(paint.stroke).toBe(paint.color);
@@ -174,8 +170,7 @@ const modes = [...schemes.map((colorScheme) => ({ colorScheme, forcedColors: /**
 
 for (const { colorScheme, forcedColors } of modes) {
   const label = forcedColors === "active" ? "forced colors" : colorScheme;
-  test(`${PAGE} has no axe violations, with each tooltip shown (${label})`, async ({ page, browserName }) => {
-    test.skip(forcedColors === "active" && browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+  test(`${PAGE} has no axe violations, with each tooltip shown (${label})`, { tag: chromiumOnlyWhen(forcedColors === "active") }, async ({ page }) => {
     await withoutMotion(page);
     await page.emulateMedia({ colorScheme, forcedColors });
     await page.goto(PAGE, { waitUntil: "networkidle" });

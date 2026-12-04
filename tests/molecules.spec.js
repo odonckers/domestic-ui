@@ -1,7 +1,7 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { schemes, withoutMotion } from "./helpers.js";
+import { axe, box, settleAnimations, withInPage } from "./support/page.js";
 
 /*
  * Molecule behavior: keyboard interaction checked against the APG patterns,
@@ -11,10 +11,6 @@ import { schemes, withoutMotion } from "./helpers.js";
  * indicator contrast, and scoped theming. Axe runs on every page and revealed
  * state in a11y.spec.js; token contrast pairs live in tokens.spec.js.
  */
-
-/** Wait for CSS transitions to finish, so geometry and colors are final. */
-const settle = (/** @type {import("@playwright/test").Page} */ page) =>
-  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
 
 /**
  * Delete every CSS rule of a given type (and every rule whose text matches) from
@@ -83,6 +79,7 @@ test.describe("disclosure and accordion", () => {
 
   test("groups without a name can have several open", async ({ page }) => {
     const summaries = page.locator("#multi-title ~ .demo summary");
+    await expect(summaries).not.toHaveCount(0);
     for (const summary of await summaries.all()) {
       await summary.focus();
       await page.keyboard.press("Enter");
@@ -159,7 +156,7 @@ test.describe("dialog and drawer", () => {
       await opener.click();
       const drawer = page.getByRole("dialog", { name });
       await expect(drawer).toBeVisible();
-      await settle(page);
+      await settleAnimations(page);
       await expect(drawer.getByRole("button", { name: "Close" })).toBeFocused();
       const geometry = await drawer.evaluate((el) => {
         const r = el.getBoundingClientRect();
@@ -178,7 +175,7 @@ test.describe("dialog and drawer", () => {
   test("drawer header: title and Close share a middle line; the header stays at the top edge when the drawer scrolls", async ({ page }) => {
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
-    await settle(page);
+    await settleAnimations(page);
     const centers = await drawer.evaluate((el) => {
       const mid = (/** @type {Element} */ e) => {
         const r = e.getBoundingClientRect();
@@ -220,7 +217,7 @@ test.describe("dialog and drawer", () => {
     });
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     const title = page.getByRole("dialog", { name: "Menu" }).locator("header > h2");
-    await settle(page);
+    await settleAnimations(page);
     const png = (await title.screenshot()).toString("base64");
     const near = await page.evaluate(
       async ([data, rgb]) => {
@@ -246,7 +243,7 @@ test.describe("dialog and drawer", () => {
     await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
     await page.getByRole("button", { name: "Filters" }).click();
     const drawer = page.getByRole("dialog", { name: "Filters" });
-    await settle(page);
+    await settleAnimations(page);
     expect(await drawer.evaluate((el) => el.getBoundingClientRect().left)).toBeCloseTo(0, 0);
   });
 
@@ -254,7 +251,7 @@ test.describe("dialog and drawer", () => {
     const opener = page.getByRole("button", { name: "Filters" });
     const drawer = page.getByRole("dialog", { name: "Filters" });
     await opener.click();
-    await settle(page);
+    await settleAnimations(page);
     await page.mouse.click(10, 300); // the backdrop, away from the end-edge drawer
     await expect(drawer).toBeHidden();
 
@@ -279,7 +276,7 @@ test.describe("dialog and drawer", () => {
     expect(await deleteRules(page, "^@starting-style")).toBeGreaterThan(0);
     await page.getByRole("button", { name: "Filters" }).click();
     await expect(drawer).toBeVisible();
-    await settle(page);
+    await settleAnimations(page);
     expect(await drawer.evaluate((el) => getComputedStyle(el).translate)).toMatch(/^(none|0px( 0px)?)$/);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
@@ -335,11 +332,11 @@ test.describe("popover and tooltip", () => {
       const node = await axNode(page, 'button[popovertarget="share-popover"]');
       expect(node.properties?.find((p) => p.name === "expanded")?.value.value).toBe(true);
     }
-    const [b, p] = await Promise.all([button.boundingBox(), popover.boundingBox()]);
-    const buttonBottom = (b?.y ?? 0) + (b?.height ?? 0);
-    expect(p?.y).toBeGreaterThanOrEqual(buttonBottom - 1);
-    expect(p?.y).toBeLessThan(buttonBottom + 24);
-    expect(p?.x).toBeCloseTo(b?.x ?? 0, -1); // aligned to the button's start edge
+    const [b, p] = await Promise.all([box(button), box(popover)]);
+    const buttonBottom = b.y + b.height;
+    expect(p.y).toBeGreaterThanOrEqual(buttonBottom - 1);
+    expect(p.y).toBeLessThan(buttonBottom + 24);
+    expect(p.x).toBeCloseTo(b.x, -1); // aligned to the button's start edge
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();
     await expect(button).toBeFocused();
@@ -352,17 +349,18 @@ test.describe("popover and tooltip", () => {
     // button lands depends on font metrics, so scrolling alone left room below it
     // on CI and the popover had no reason to flip.
     await page.evaluate(() => window.scrollTo(0, 0));
-    const before = await button.boundingBox();
-    const width = page.viewportSize()?.width ?? 1280;
-    const height = Math.ceil((before?.y ?? 0) + (before?.height ?? 0) + 8);
+    const before = await box(button);
+    const width = page.viewportSize()?.width;
+    if (!width) throw new Error("no viewport");
+    const height = Math.ceil(before.y + before.height + 8);
     await page.setViewportSize({ width, height });
     await page.waitForFunction((h) => window.innerHeight === h, height);
     // Open from the keyboard: click() scrolls the button toward the middle first.
     await button.evaluate((el) => el.focus({ preventScroll: true }));
     await page.keyboard.press("Enter");
     await expect(popover).toBeVisible();
-    const [b, p] = await Promise.all([button.boundingBox(), popover.boundingBox()]);
-    expect((p?.y ?? 0) + (p?.height ?? 0)).toBeLessThanOrEqual((b?.y ?? 0) + 1);
+    const [b, p] = await Promise.all([box(button), box(popover)]);
+    expect(p.y + p.height).toBeLessThanOrEqual(b.y + 1);
   });
 
   test("auto popover light-dismisses on a click outside", async ({ page }) => {
@@ -385,14 +383,13 @@ test.describe("popover and tooltip", () => {
   test("without anchor positioning the popover falls back to the bottom of the viewport", async ({ page }) => {
     expect(await deleteRules(page, "^@supports \\(position-area")).toBeGreaterThan(0);
     await page.getByRole("button", { name: "Share" }).click();
-    const box = await page.locator("#share-popover").boundingBox();
+    const popover = await box(page.locator("#share-popover"));
     const viewport = page.viewportSize();
-    expect(box).not.toBeNull();
-    if (!box || !viewport) return;
-    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-    expect(box.y + box.height).toBeGreaterThan(viewport.height - 64);
-    expect(box.x).toBeGreaterThan(0);
-    expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
+    if (!viewport) throw new Error("no viewport");
+    expect(popover.y + popover.height).toBeLessThanOrEqual(viewport.height);
+    expect(popover.y + popover.height).toBeGreaterThan(viewport.height - 64);
+    expect(popover.x).toBeGreaterThan(0);
+    expect(Math.abs(popover.x + popover.width / 2 - viewport.width / 2)).toBeLessThan(2);
   });
 
   test("tooltip supplements the name, shows on focus, hides on Esc without moving focus", async ({ page }) => {
@@ -415,12 +412,14 @@ test.describe("popover and tooltip", () => {
   });
 
   test("tooltip shows on hover and stays while the pointer moves onto it (WCAG 1.4.13)", async ({ page }) => {
+    await page.clock.install();
     const tip = page.locator("#save-tip");
     await page.getByRole("button", { name: "Save", exact: true }).hover();
     await expect(tip).toBeVisible();
-    const box = await tip.boundingBox();
-    if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-    await page.waitForTimeout(300);
+    const target = await box(tip);
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 4 });
+    // Run past the tooltip's hide delay: it must still be open, because the pointer is on it.
+    await page.clock.runFor(1000);
     await expect(tip).toBeVisible();
     await page.mouse.move(5, 5);
     await expect(tip).toBeHidden();
@@ -852,10 +851,11 @@ test.describe("pagination", () => {
 
   test("every page link is at least the 36px control size", async ({ page }) => {
     await page.goto("examples/molecules/pagination.html");
+    await expect(page.locator("[data-pagination] a")).not.toHaveCount(0);
     for (const link of await page.locator("[data-pagination] a").all()) {
-      const box = await link.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(36);
-      expect(box?.height).toBeGreaterThanOrEqual(36);
+      const size = await box(link);
+      expect(size.width).toBeGreaterThanOrEqual(36);
+      expect(size.height).toBeGreaterThanOrEqual(36);
     }
   });
 });
@@ -864,14 +864,14 @@ test.describe("search", () => {
   test("search landmark with a labelled searchbox that submits on Enter", async ({ page }) => {
     await page.goto("examples/molecules/search.html");
     const guides = page.getByRole("search", { name: "Guides" });
-    const box = guides.getByRole("searchbox", { name: "Search the guides" });
-    await expect(box).toHaveAccessibleDescription('Try "tokens" or "dialog".');
+    const searchbox = guides.getByRole("searchbox", { name: "Search the guides" });
+    await expect(searchbox).toHaveAccessibleDescription('Try "tokens" or "dialog".');
     await expect(page.getByRole("search", { name: "Site" }).getByRole("searchbox", { name: "Search this site" })).toBeVisible();
     // Field and button share a row.
-    const [field, button] = await Promise.all([box.boundingBox(), guides.getByRole("button", { name: "Search" }).boundingBox()]);
-    expect(Math.abs((field?.y ?? 0) + (field?.height ?? 0) - ((button?.y ?? 0) + (button?.height ?? 0)))).toBeLessThan(2);
-    await box.fill("tokens");
-    await box.press("Enter");
+    const [field, button] = await Promise.all([box(searchbox), box(guides.getByRole("button", { name: "Search" }))]);
+    expect(Math.abs(field.y + field.height - (button.y + button.height))).toBeLessThan(2);
+    await searchbox.fill("tokens");
+    await searchbox.press("Enter");
     await expect(page).toHaveURL(/search\.html\?q=tokens$/);
   });
 });
@@ -886,10 +886,10 @@ test.describe("card", () => {
     await card.scrollIntoViewIfNeeded();
     await expect(card.getByRole("link", { name: "Theming guide" })).toHaveAccessibleName("Theming guide");
     // A click on the card body, away from the heading, hits the link's overlay.
-    const body = await card.locator(":scope > p").boundingBox();
+    const body = await box(card.locator(":scope > p"));
     const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.textContent, {
-      x: (body?.x ?? 0) + 10,
-      y: (body?.y ?? 0) + 5,
+      x: body.x + 10,
+      y: body.y + 5,
     });
     expect(hit).toBe("Theming guide");
   });
@@ -897,10 +897,10 @@ test.describe("card", () => {
   test("secondary actions stay clickable and focusable above the overlay", async ({ page }) => {
     const action = page.getByRole("link", { name: "View tokens" });
     await action.scrollIntoViewIfNeeded();
-    const box = await action.boundingBox();
+    const target = await box(action);
     const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.textContent, {
-      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      x: target.x + target.width / 2,
+      y: target.y + target.height / 2,
     });
     expect(hit).toBe("View tokens");
     await page.getByRole("link", { name: "Theming guide" }).focus();
@@ -952,13 +952,14 @@ test.describe("alerts and toasts", () => {
   });
 
   test("toasts appear in the status region, never take focus, and do not dismiss themselves", async ({ page }) => {
+    await page.clock.install();
     const copy = page.getByRole("button", { name: "Copy link" });
     await copy.click();
     const toaster = page.locator("dui-toaster");
     await expect(toaster.locator("[data-alert='success']")).toHaveText(/Success: Link copied\./);
     await expect(copy).toBeFocused();
     await expect(toaster.getByRole("button", { name: "Dismiss" })).toHaveAccessibleDescription("Success: Link copied.");
-    await page.waitForTimeout(1500);
+    await page.clock.runFor(10_000);
     await expect(toaster.locator("> *")).toHaveCount(1);
   });
 
@@ -1048,7 +1049,7 @@ test("tabs markup before the upgrade has no axe violations", async ({ page }) =>
   await page.goto("examples/molecules/tabs.html");
   await expect(page.getByRole("tab")).toHaveCount(0);
   expect(await page.evaluate(() => customElements.get("dui-tabs"))).toBeUndefined();
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const { violations } = await axe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 });
 
@@ -1057,85 +1058,49 @@ test("tabs markup before the upgrade has no axe violations", async ({ page }) =>
  * nav bar and the current pagination box against what surrounds them, and the
  * focus ring on new surfaces, in light and dark.
  */
-const contrastOf = ([a, b]) => {
-  const ctx = /** @type {CanvasRenderingContext2D} */ (document.createElement("canvas").getContext("2d", { willReadFrequently: true }));
-  const rgb = (color) => {
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = "#000";
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, 1, 1);
-    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-  };
-  const lum = (c) => {
-    const [R, G, B] = rgb(c).map((v) => {
-      const s = v / 255;
-      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-  };
-  const [la, lb] = [lum(a), lum(b)];
-  return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
-};
-
-/** Background color of the nearest ancestor with an opaque one. */
-const surfaceOf = (el) => {
-  const ctx = /** @type {CanvasRenderingContext2D} */ (document.createElement("canvas").getContext("2d", { willReadFrequently: true }));
-  const opaque = (color) => {
-    ctx.clearRect(0, 0, 1, 1);
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, 1, 1);
-    return ctx.getImageData(0, 0, 1, 1).data[3] === 255;
-  };
-  let node = el.parentElement;
-  while (node && !opaque(getComputedStyle(node).backgroundColor)) node = node.parentElement;
-  return getComputedStyle(node ?? document.documentElement).backgroundColor;
-};
-
 for (const colorScheme of schemes) {
   test(`indicators and focus rings on molecules reach 3:1 (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await withoutMotion(page);
-    const measure = async (locator, pick) => {
-      const pair = await locator.evaluate(
-        (el, [pickSource, surfaceSource]) => (0, eval)(`(${pickSource})`)(el, (0, eval)(`(${surfaceSource})`)),
-        [pick.toString(), surfaceOf.toString()],
-      );
-      return page.evaluate(([source, p]) => (0, eval)(`(${source})`)(p), [contrastOf.toString(), pair]);
-    };
+    await withInPage(page);
+    // Each pick runs in the page and returns the contrast ratio of two computed colors.
+    const measure = (/** @type {import("@playwright/test").Locator} */ locator, /** @type {(el: HTMLElement) => number} */ pick) => locator.evaluate(pick);
 
     // Tabs, in both theming panels: the selected segment border against the track.
     await page.goto("examples/theming.html");
+    await expect(page.getByRole("tab", { selected: true })).not.toHaveCount(0);
     for (const tab of await page.getByRole("tab", { selected: true }).all()) {
-      expect(await measure(tab, (el, surface) => [getComputedStyle(el).borderBlockEndColor, surface(el)])).toBeGreaterThanOrEqual(3);
+      expect(await measure(tab, (el) => dui.contrast(getComputedStyle(el).borderBlockEndColor, dui.surfaceOf(el)))).toBeGreaterThanOrEqual(3);
       await tab.focus();
-      expect(await measure(tab, (el, surface) => [getComputedStyle(el).outlineColor, surface(el)])).toBeGreaterThanOrEqual(3);
+      expect(await measure(tab, (el) => dui.contrast(getComputedStyle(el).outlineColor, dui.surfaceOf(el)))).toBeGreaterThanOrEqual(3);
     }
     // Card overlay focus ring against the panel.
+    await expect(page.locator("[data-card~='link'] h3 a")).not.toHaveCount(0);
     for (const link of await page.locator("[data-card~='link'] h3 a").all()) {
       await link.focus();
-      expect(await measure(link, (el, surface) => [getComputedStyle(el, "::after").outlineColor, surface(el.closest("article"))])).toBeGreaterThanOrEqual(3);
+      expect(await measure(link, (el) => dui.contrast(getComputedStyle(el, "::after").outlineColor, dui.surfaceOf(/** @type {Element} */ (el.closest("article")))))).toBeGreaterThanOrEqual(3);
     }
 
     // Nav: the current link's text on its pill fill; the focus ring on the fill.
     await page.goto("examples/molecules/nav.html");
     const current = page.locator("[data-nav] a[aria-current='page']").first();
-    expect(await measure(current, (el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])).toBeGreaterThanOrEqual(4.5);
+    expect(await measure(current, (el) => dui.contrast(getComputedStyle(el).color, getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(4.5);
     await current.focus();
-    expect(await measure(current, (el) => [getComputedStyle(el).outlineColor, getComputedStyle(el).backgroundColor])).toBeGreaterThanOrEqual(3);
+    expect(await measure(current, (el) => dui.contrast(getComputedStyle(el).outlineColor, getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(3);
 
     // Pagination: the current box against the surface; its inner focus ring against its fill.
     await page.goto("examples/molecules/pagination.html");
     const currentPage = page.locator("[data-pagination] a[aria-current='page']").first();
-    expect(await measure(currentPage, (el, surface) => [getComputedStyle(el).backgroundColor, surface(el)])).toBeGreaterThanOrEqual(3);
+    expect(await measure(currentPage, (el) => dui.contrast(getComputedStyle(el).backgroundColor, dui.surfaceOf(el)))).toBeGreaterThanOrEqual(3);
     await currentPage.focus();
-    expect(await measure(currentPage, (el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])).toBeGreaterThanOrEqual(3);
+    expect(await measure(currentPage, (el) => dui.contrast(getComputedStyle(el).color, getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(3);
     expect(await currentPage.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("inset");
 
     // Toolbar: the focus ring on a pressed toggle's tint.
     await page.goto("examples/molecules/toolbar.html");
     const pressed = page.getByRole("button", { name: "Bold", pressed: true });
     await pressed.focus();
-    expect(await measure(pressed, (el) => [getComputedStyle(el).outlineColor, getComputedStyle(el).backgroundColor])).toBeGreaterThanOrEqual(3);
+    expect(await measure(pressed, (el) => dui.contrast(getComputedStyle(el).outlineColor, getComputedStyle(el).backgroundColor))).toBeGreaterThanOrEqual(3);
   });
 }
 
@@ -1171,8 +1136,7 @@ test("molecules in the forest panel re-theme from the token overrides alone", as
 // Forced colors replace every border color, transparent included
 // (https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties): an
 // empty indicator bar must take the background color, or every item looks current.
-test("in forced colors only the current nav link and the selected tab show an indicator bar", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "forced-colors emulation is Chromium-only in Playwright");
+test("in forced colors only the current nav link and the selected tab show an indicator bar", { tag: "@chromium" }, async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   const system = (/** @type {string} */ name) =>
     page.evaluate((n) => {

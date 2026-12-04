@@ -140,9 +140,9 @@ async function countPixels(page, locator, colors) {
   );
 }
 
-test.describe("visited links (real :visited, Firefox)", () => {
-  test.beforeEach(async ({ page, browserName }) => {
-    test.skip(browserName !== "firefox", "Only Firefox paints :visited in Playwright's contexts");
+// Only Firefox paints :visited in Playwright's contexts.
+test.describe("visited links (real :visited, Firefox)", { tag: "@firefox" }, () => {
+  test.beforeEach(async ({ page }) => {
     await withoutMotion(page);
   });
 
