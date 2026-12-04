@@ -9,7 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_URL } from "./util.mjs";
 
-export const DEMO_VIEWS_PATH = "site/data/demo-views.json";
+const DEMO_VIEWS_PATH = "site/data/demo-views.json";
 
 /**
  * @typedef {object} DemoApp

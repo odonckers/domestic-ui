@@ -20,12 +20,6 @@ import { addOtherSystems, loadOtherSystems } from "./lib/other-systems.mjs";
 import { LIVE_DEMO, buildPages } from "./lib/pages.mjs";
 import { renderHtml, renderMarkdown } from "./lib/templates.mjs";
 
-export { extractSnippets, loadModel } from "./lib/discovery.mjs";
-export { markdownToHtml } from "./lib/markdown.mjs";
-export { generateLlms, generateLlmsFull, generateReadme } from "./lib/outputs.mjs";
-export { buildPages } from "./lib/pages.mjs";
-export { NAV } from "./lib/nav.mjs";
-
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..");
 const ASSETS = join(HERE, "assets");
@@ -156,7 +150,7 @@ export function build({ root = ROOT, outDir, writeRoot = true } = {}) {
  * @param {ReturnType<typeof generate>["files"]} files from generate()
  * @param {string} [root]
  */
-export function stale(files, root = ROOT) {
+function stale(files, root = ROOT) {
   return GENERATED.filter((name) => !existsSync(join(root, name)) || readFileSync(join(root, name), "utf8") !== files[name]);
 }
 

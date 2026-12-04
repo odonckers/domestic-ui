@@ -17,7 +17,7 @@ import { byString, unescapeHtml } from "./util.mjs";
 /** Where the files are, relative to the repository root. */
 export const DIAGRAM_DIR = "site/assets/diagrams";
 
-export const VIEWBOX = "0 0 320 180";
+const VIEWBOX = "0 0 320 180";
 
 /** Over this many bytes a diagram is no longer small and hand-readable. */
 const MAX_BYTES = 3072;

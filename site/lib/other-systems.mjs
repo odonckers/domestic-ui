@@ -10,13 +10,13 @@ import { join } from "node:path";
 import { COMPONENT_GROUPS } from "./discovery.mjs";
 
 /** Repo path of the data file. */
-export const OTHER_SYSTEMS_PATH = "site/data/other-systems.json";
+const OTHER_SYSTEMS_PATH = "site/data/other-systems.json";
 
 /** The systems, in the order they are listed on each page. */
-export const SYSTEM_KEYS = /** @type {const} */ (["apple", "material", "geist"]);
+const SYSTEM_KEYS = /** @type {const} */ (["apple", "material", "geist"]);
 
-export const OTHER_SYSTEMS_HEADING = "How other systems do it";
-export const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this system follows.";
+const OTHER_SYSTEMS_HEADING = "How other systems do it";
+const OTHER_SYSTEMS_NOTE = "For comparison only; these are not the standard this system follows.";
 
 /**
  * @typedef {{ url: string, title: string }} Link
@@ -110,7 +110,7 @@ export function validateOtherSystems(data, pagePaths) {
  * in css/components/ and every pattern.
  * @param {import("./discovery.mjs").Model} model
  */
-export const comparablePaths = (model) => [
+const comparablePaths = (model) => [
   model.base.sitePath,
   ...COMPONENT_GROUPS.flatMap(({ group }) => model.components[group].map((c) => c.sitePath)),
   ...model.patterns.map((p) => p.sitePath),
@@ -124,7 +124,7 @@ const mdText = (text) => text.replace(/([\\`*_[\]<])/g, "\\$1");
  * @param {OtherSystems} data
  * @param {Record<string, Entry>} entry
  */
-export function otherSystemsMd(data, entry) {
+function otherSystemsMd(data, entry) {
   const items = SYSTEM_KEYS.flatMap((key) => {
     const name = data.systems[key].name;
     const links = linksOf(entry[key]);

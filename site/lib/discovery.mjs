@@ -34,11 +34,11 @@ export const LEVELS = /** @type {const} */ ([
 ]);
 
 /** Layout primitives may live in any of these; the first file of a name wins. */
-export const LAYOUT_CSS_DIRS = /** @type {const} */ (["css/layout", "css/layouts", "css/components/layouts"]);
+const LAYOUT_CSS_DIRS = /** @type {const} */ (["css/layout", "css/layouts", "css/components/layouts"]);
 /** Standalone layout examples, joined to the CSS by file name. */
-export const LAYOUT_EXAMPLE_DIRS = /** @type {const} */ (["examples/layout", "examples/layouts"]);
+const LAYOUT_EXAMPLE_DIRS = /** @type {const} */ (["examples/layout", "examples/layouts"]);
 /** Where a pattern's example page is looked for, in order. */
-export const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organisms", "layouts", "layout", "patterns"]);
+const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organisms", "layouts", "layout", "patterns"]);
 
 /**
  * @typedef {object} Snippet
@@ -57,7 +57,6 @@ export const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organis
  * @property {string} name       slug: CSS file name, or the example file name for an index row with no CSS file
  * @property {string} title      front matter, else the index row's name, else from the file name
  * @property {string} summary    front matter, else the example's meta description, else the header's first sentence
- * @property {string} subtitle   the header's label line after its colon ("button variants, sizes and states")
  * @property {string} cssPath    repo path of the CSS file (first file for base; the linked base file for a row with no CSS of its own)
  * @property {boolean} ownCss    false for an index row such as "Form controls | none: css/base/forms.css"
  * @property {string | null} examplePath repo path of the standalone example page
@@ -92,7 +91,6 @@ export const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organis
  * @property {string[]} seeAlso   extra See also lines, Markdown (site: links to related pages)
  * @property {Key[]} keyboard     resolved: example comment, else CSS header, else front matter
  * @property {"example" | "css" | "front matter" | ""} keyboardFrom
- * @property {string} keyboardSource repo path the keyboard notes came from
  * @property {string[]} names     file names (without extension) that fill it in
  * @property {string[]} examplePaths matching example pages
  * @property {string[]} cssPaths  matching CSS files
@@ -127,7 +125,7 @@ export const PATTERN_EXAMPLE_DIRS = /** @type {const} */ (["molecules", "organis
  * @param {string} text
  * @returns {{ data: Record<string, string | string[]>, body: string }}
  */
-export function parseFrontMatter(text) {
+function parseFrontMatter(text) {
   const m = text.replace(/\r\n?/g, "\n").match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) return { data: {}, body: text };
   /** @type {Record<string, string | string[]>} */
@@ -218,7 +216,7 @@ const rootLinks = (md, dir) =>
  * @param {string} path
  * @returns {GroupReadme}
  */
-export function parseGroupReadme(md, path) {
+function parseGroupReadme(md, path) {
   const dir = posix.dirname(path);
   const text = rootLinks(md, dir);
   const links = (/** @type {string} */ cell) => [...cell.matchAll(MD_LINK_RE)].map((m) => ({ label: m[1], url: m[2] }));
@@ -407,7 +405,6 @@ export function loadModel(root) {
       name,
       title,
       summary,
-      subtitle: doc.label.replace(/^[^:]+:\s*/, ""),
       cssPath,
       ownCss,
       examplePath,
@@ -507,23 +504,22 @@ export function loadModel(root) {
 
     /** @type {Pattern["keyboardFrom"]} */
     let keyboardFrom = "";
-    let keyboardSource = "";
     /** @type {Key[]} */
     let keyboard = [];
     for (const p of examplePaths) {
       if (keyboard.length) break;
       keyboard = htmlKeyboard(read(p));
-      if (keyboard.length) [keyboardFrom, keyboardSource] = ["example", p];
+      if (keyboard.length) keyboardFrom = "example";
     }
     for (const p of cssPaths) {
       if (keyboard.length) break;
       const c = read(p);
       keyboard = parseHeader(headerComment(c)).keyboard;
-      if (keyboard.length) [keyboardFrom, keyboardSource] = ["css", p];
+      if (keyboard.length) keyboardFrom = "css";
     }
     if (!keyboard.length) {
       keyboard = parseKeyboard(strList(data.keyboard));
-      if (keyboard.length) [keyboardFrom, keyboardSource] = ["front matter", path];
+      if (keyboard.length) keyboardFrom = "front matter";
     }
 
     const level = LEVELS.find((l) => l.singular === str(data.level) || l.level === str(data.level))?.level;
@@ -546,7 +542,6 @@ export function loadModel(root) {
       seeAlso: strList(data["see-also"]),
       keyboard,
       keyboardFrom,
-      keyboardSource,
       names,
       examplePaths,
       cssPaths,
@@ -601,7 +596,6 @@ export function loadModel(root) {
     name: "base",
     title: str(baseOver?.data.title) || "Base elements",
     summary: str(baseOver?.data.summary) || "Native HTML elements styled by the base layer.",
-    subtitle: "",
     cssPath: "css/base/",
     ownCss: true,
     examplePath: baseExample,

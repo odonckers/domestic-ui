@@ -55,7 +55,7 @@ const joinLines = (lines) => lines.reduce((out, l) => (!out ? l : out.endsWith("
  * @param {string} text
  * @returns {(Row | Prose)[]}
  */
-export function parseApi(text) {
+function parseApi(text) {
   /** @type {(Row | Prose)[]} */
   const out = [];
   for (const raw of text.split("\n")) {

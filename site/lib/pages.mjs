@@ -17,7 +17,7 @@ import { previewKind } from "./tokens.mjs";
 import { loadVocabulary, vocabularyMd } from "./vocabulary.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BLOB_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify } from "./util.mjs";
+import { BLOB_URL, EDIT_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdCell, fence, firstSentence, mdCode, releaseUrl, slugify } from "./util.mjs";
 
 /**
  * @typedef {import("./discovery.mjs").Model} Model
@@ -45,16 +45,16 @@ import { BLOB_URL, REPO_URL, THEMES, archiveUrl, byString, escapeHtml, escapeMdC
  */
 
 /** Where the component API convention is documented: the Getting started page. */
-export const CONVENTION_LINK = "index.html#component-api";
+const CONVENTION_LINK = "index.html#component-api";
 
 /** Roadmap milestones that patterns are planned in. */
-export const MILESTONES = /** @type {Record<string, string>} */ ({
+const MILESTONES = /** @type {Record<string, string>} */ ({
   M3: "Molecules and navigation patterns",
   M3b: "App shell, complex layouts and organisms",
 });
 
 const md = (/** @type {string} */ text) => ({ md: text });
-const edit = (/** @type {string} */ path) => ({ href: `${REPO_URL}/edit/main/${path}`, label: "Edit this page on GitHub" });
+const edit = (/** @type {string} */ path) => ({ href: `${EDIT_URL}${path}`, label: "Edit this page on GitHub" });
 const plainMd = (/** @type {string} */ text) => plainText(text).replace(/\s+/g, " ").trim();
 
 /** A bare URL in comment prose. */
@@ -78,7 +78,7 @@ const commentMd = (text) =>
  * @param {string} href
  * @param {Model} model
  */
-export function repoTarget(href, model) {
+function repoTarget(href, model) {
   const [path, hash = ""] = href.replace(/^\.\//, "").split(/(?=#)/);
   // Example pages are not published; their snippets live on one docs page each.
   if (path.startsWith("examples/")) return `site:${model.exampleTargets[path] ?? "index.html"}`;
@@ -95,7 +95,7 @@ export function repoTarget(href, model) {
   if (path === "CONTRIBUTING.md") return `site:contributing.html${hash}`;
   if (path === "CHANGELOG.md") return `site:changelog.html${hash}`;
   if (path === "explainers/README.md" && model.explainersReadme) return `site:explainers/index.html${hash}`;
-  const explainer = model.explainers?.find((e) => e.path === path);
+  const explainer = model.explainers.find((e) => e.path === path);
   if (explainer) return `site:${explainer.sitePath}${hash}`;
   if (path === "web-components/README.md" && model.webComponentsReadme) return `site:${WEB_COMPONENTS_PATH}${hash}`;
   const tokenFile = model.tokenFiles.find((f) => f.path === path);
@@ -118,7 +118,7 @@ export const rewriteRepoLinks = (text, model) =>
   text.replace(/\]\(([^)\s]+)\)/g, (m, href) => (/^(?:[a-z]+:|#)/i.test(href) ? m : `](${repoTarget(href, model)})`));
 
 /** Site link to a principle by slug, or the principles index. @param {Model} model @param {string} slug */
-export const principleLink = (model, slug) =>
+const principleLink = (model, slug) =>
   model.principles.sections.find((s) => s.slug === slug)?.sitePath ?? "principles/index.html";
 
 /**
@@ -158,14 +158,14 @@ Imports are relative, so it works from any path. Paths under \`css/\` are public
 };
 
 /** @param {Model} model */
-export const layersMd = (model) => `\`css/domestic.css\` declares the [cascade layers](site:${principleLink(model, "cascade-layers")}), lowest priority first. Your unlayered CSS beats all of them.
+const layersMd = (model) => `\`css/domestic.css\` declares the [cascade layers](site:${principleLink(model, "cascade-layers")}), lowest priority first. Your unlayered CSS beats all of them.
 
 \`\`\`css
 @layer ${model.layers.join(", ")};
 \`\`\``;
 
 /** @param {Model} model */
-export const themingMd = (model) => `Override semantic \`--dui-*\` tokens on \`:root\`, or on an element with \`data-theme\` ([Theming](site:${principleLink(model, "theming")}), with a live example). Force a scheme with \`data-color-scheme="light"\` or \`"dark"\`.`;
+const themingMd = (model) => `Override semantic \`--dui-*\` tokens on \`:root\`, or on an element with \`data-theme\` ([Theming](site:${principleLink(model, "theming")}), with a live example). Force a scheme with \`data-color-scheme="light"\` or \`"dark"\`.`;
 
 const ATTRIBUTE_SELECTORS_URL = "https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors";
 const REL_URL = "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel";
@@ -175,7 +175,7 @@ const REL_URL = "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Att
  * an attribute where the API block names one instead of a class (`data-scroll`).
  * @param {Model} model
  */
-export const classApis = (model) =>
+const classApis = (model) =>
   [...model.layouts, ...model.utilities]
     .map((c) => {
       const attr = !/class="/.test(c.api ?? "") && (c.api ?? "").match(/\b(data-[a-z][\w-]*)/)?.[1];
@@ -188,14 +188,14 @@ export const classApis = (model) =>
  * Our choices bullet about `data-<…>`, after its first sentence.
  * @param {Model} model
  */
-export function conventionWhy(model) {
+function conventionWhy(model) {
   const bullet = Object.values(model.readmes).find((r) => r?.convention)?.convention ?? "";
   const text = bullet.replace(/^\*\*Our choice:\*\*\s*/, "");
   return text.slice(firstSentence(text).length).trim();
 }
 
 /** The component API convention, for the Getting started page and README.md. @param {Model} model */
-export function conventionMd(model) {
+function conventionMd(model) {
   const why = conventionWhy(model);
   return `Each component exposes one \`data-<component>\` attribute. Its value is space-separated words matched with the [\`~=\` selector](${ATTRIBUTE_SELECTORS_URL}), like [\`rel\`](${REL_URL}): \`data-button="primary small"\`. State uses native attributes and ARIA: \`disabled\`, \`aria-disabled\`, \`aria-busy\`, \`aria-invalid\`.
 
@@ -213,7 +213,7 @@ export function apiSummary(c) {
 }
 
 /** Every component-like page, in docs order. @param {Model} model */
-export const allComponents = (model) => [model.base, ...COMPONENT_GROUPS.flatMap(({ group }) => model.components[group]), ...model.layouts, ...model.utilities];
+const allComponents = (model) => [model.base, ...COMPONENT_GROUPS.flatMap(({ group }) => model.components[group]), ...model.layouts, ...model.utilities];
 
 /** "Available" or "Coming in M3". @param {Pattern} p */
 export const patternStatus = (p) => (p.available ? "Available" : `Coming in ${p.milestone}`);
@@ -337,7 +337,7 @@ ${frames.join("\n")}
 }
 
 /** Brad Frost's Atomic Design, which the component levels follow. */
-export const ATOMIC_DESIGN_URL = "https://atomicdesign.bradfrost.com/";
+const ATOMIC_DESIGN_URL = "https://atomicdesign.bradfrost.com/";
 
 /** How the sidebar is organized, in one paragraph. @param {Model} model */
 const organizationMd = (model) => {
@@ -369,15 +369,14 @@ const summaryMd = (c) => commentMd(withoutUrls(c.summary));
  * and the Not shipped table under its heading.
  * @param {Model} model
  * @param {string} group
- * @param {number} level heading level
  */
-function groupDetailsMd(model, group, level) {
+function groupDetailsMd(model, group) {
   const readme = model.readmes[group];
   if (!readme) return { choices: "", notShipped: "" };
   const src = `[\`${readme.path}\`](${BLOB_URL}${readme.path})`;
   return {
     choices: readme.choices.length ? `From ${src}:\n\n${readme.choices.map((c) => `- ${titledLinks(model, rewriteRepoLinks(c, model))}`).join("\n")}` : "",
-    notShipped: readme.notShipped ? `${"#".repeat(level)} Not shipped, and why\n\n${rewriteRepoLinks(readme.notShipped, model)}` : "",
+    notShipped: readme.notShipped ? `## Not shipped, and why\n\n${rewriteRepoLinks(readme.notShipped, model)}` : "",
   };
 }
 
@@ -386,28 +385,6 @@ export const demoListMd = (model) =>
   model.demos.length
     ? model.demos.map((d) => `- **${d.title}** ([\`${d.path}\`](${REPO_URL}/tree/main/${d.path.replace(/\/$/, "")})): ${rewriteRepoLinks(d.description.replace(/\s*\n\s*/g, " "), model)}`).join("\n")
     : "Coming in M5.";
-
-/**
- * What exists or is planned at one level: its components (tokens: token
- * groups; atoms: base elements first), then the registered patterns at that
- * level with their status. When a component group has neither components
- * nor patterns, one honest sentence says when it lands.
- * @param {Model} model
- * @param {string} level
- */
-export function levelMd(model, level) {
-  const patterns = sortedPatterns(model).filter((p) => p.level === level);
-  /** @type {string[]} */
-  let items = [];
-  if (level === "tokens") items = tokenListMd(model).split("\n");
-  else if (level === "layouts") items = model.layouts.map(componentLine);
-  else items = [...(level === "atoms" ? [componentLine(model.base)] : []), ...(model.components[level] ?? []).map(componentLine)];
-  const lines = [...items, ...patterns.map(patternLine)].join("\n");
-  const group = COMPONENT_GROUPS.find((g) => g.group === level);
-  const empty = group && !model.components[level].length && !patterns.length;
-  const note = empty ? `Components in \`css/components/${level}/\`: coming in ${group.milestone}; see the [components README](${BLOB_URL}css/components/README.md).` : "";
-  return [lines, note].filter(Boolean).join("\n\n");
-}
 
 /** @param {Model} model */
 const guideListMd = (model) => model.guides.map((g) => `- [${g.title}](site:${g.sitePath}): ${g.summary}`).join("\n") || "No guides yet.";
@@ -454,7 +431,7 @@ function principlePage(model, s) {
  * build time so the table cannot drift.
  * @param {string} root repository root
  */
-export function themeDiffs(root) {
+function themeDiffs(root) {
   const strip = (/** @type {string} */ css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
   const semanticPath = join(root, "css/tokens/semantic.css");
   const semantic = existsSync(semanticPath) ? strip(readFileSync(semanticPath, "utf8")) : "";
@@ -762,7 +739,7 @@ function levelIndex(model, group) {
       `${LEVEL_INTROS[group] ?? ""} A level of [Atomic Design](${ATOMIC_DESIGN_URL}); APIs follow the [component API convention](site:${CONVENTION_LINK}).`.trim(),
     ),
   ];
-  const details = groupDetailsMd(model, group, 2);
+  const details = groupDetailsMd(model, group);
   // The list repeats each page's summary, which opens that page's own part of llms-full.txt.
   blocks.push({ ...md(`## Pages\n\n${[...items, ...patterns].join("\n") || `Coming in ${milestone}; see the [components README](${BLOB_URL}css/components/README.md).`}`), inFull: false });
   if (details.choices) blocks.push(md(`## Our choices\n\n${details.choices}`));
@@ -1033,7 +1010,7 @@ function repoFilePage(model, file, text, section) {
     .replace(/^#\s+.+\n+/m, "")
     .replace(/^##\s+.+\n+(?=##\s|$(?![\s\S]))/gm, "")
     .trim();
-  const note = `From [\`${file}\`](${BLOB_URL}${file}); [edit ${file} on GitHub](${REPO_URL}/edit/main/${file}).`;
+  const note = `From [\`${file}\`](${BLOB_URL}${file}); [edit ${file} on GitHub](${EDIT_URL}${file}).`;
   return {
     path: `${section}.html`,
     inFull: false,
@@ -1276,7 +1253,7 @@ function guidePage(model, g) {
 export const LIVE_DEMO = "demos/vanilla";
 
 /** Site path of the Web components page. */
-export const WEB_COMPONENTS_PATH = "components/web-components.html";
+const WEB_COMPONENTS_PATH = "components/web-components.html";
 
 /**
  * web-components/README.md as a docs page: the rule, the index and the

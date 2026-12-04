@@ -23,7 +23,7 @@ indexes, which is why every docs link points at a file (`principles/index.html`,
 
 | File | Does |
 | --- | --- |
-| `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `stale(files, root)` compares `generate()`'s files with the disk for `--check`. |
+| `site/build.mjs` | Entry point and CLI. `generate(root)` builds everything in memory; `build({ root, outDir, writeRoot })` writes it; `--check` compares `generate()`'s files with the disk. |
 | `site/lib/discovery.mjs` | Reads the repository into one model: principles, token files, components, examples, demos, overrides, snippets. |
 | `site/lib/css-comments.mjs` | Parses CSS header comments and the `@layer` order. |
 | `site/lib/tokens.mjs` | Parses every file in `css/tokens/`, resolves light and dark values, picks a preview kind (see [Tokens](#tokens)). |
