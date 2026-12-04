@@ -139,12 +139,16 @@
   color: var(--dui-color-text-muted);
 }
 
-[data-list-detail] > :first-child li > :is(a, button):hover {
-  background-color: var(--dui-color-surface-sunken);
+@media (hover: hover) {
+  [data-list-detail] > :first-child li > :is(a, button):hover {
+    background-color: var(--dui-color-surface-sunken);
+  }
 }
 
-[data-list-detail] > :first-child li > a:hover {
-  text-decoration-line: underline;
+@media (hover: hover) {
+  [data-list-detail] > :first-child li > a:hover {
+    text-decoration-line: underline;
+  }
 }
 
 /* The selected item: a bar, a tint and bold text, never color alone. */

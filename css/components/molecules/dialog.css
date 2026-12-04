@@ -32,7 +32,8 @@
  * @starting-style and transition-behavior: allow-discrete, entering with
  * --dui-motion-easing-enter and leaving with --dui-motion-easing-exit.
  * Durations are --dui-motion-duration-normal (dialog) and
- * --dui-motion-duration-slow (drawer), so --dui-motion-scale retunes them.
+ * --dui-motion-duration-slow (drawer) to open and one step shorter to
+ * close, so --dui-motion-scale retunes them.
  * Under prefers-reduced-motion or data-motion="reduced" the movement is
  * dropped and the fade stays (WCAG 2.3.3); data-motion="none" turns it off.
  * Browsers without these features simply open and close with no transition
@@ -155,7 +156,8 @@
 
 /*
  * Fade and lift in, with the enter easing; fade and drop out with the exit
- * easing. Movement (translate) runs for the duration times
+ * easing, one duration step shorter than the enter (our choice: a closing
+ * surface is already dismissed, so it should not hold the eye). Movement (translate) runs for the duration times
  * --dui-motion-movement, so reduced motion keeps only the fade. The first
  * declaration is the fallback without allow-discrete.
  */
@@ -163,18 +165,23 @@
   opacity: 0;
   translate: 0 var(--dui-motion-distance);
   transition:
-    opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
+    opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
+    translate calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
   transition:
-    opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
-    display var(--dui-motion-duration-normal) allow-discrete,
-    overlay var(--dui-motion-duration-normal) allow-discrete;
+    opacity var(--dui-motion-duration-fast) var(--dui-motion-easing-exit),
+    translate calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
+    display var(--dui-motion-duration-fast) allow-discrete,
+    overlay var(--dui-motion-duration-fast) allow-discrete;
 }
 
 [data-dialog]:not([data-dialog~="drawer"])[open] {
   opacity: 1;
   translate: 0 0;
+  transition-duration:
+    var(--dui-motion-duration-normal),
+    calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)),
+    var(--dui-motion-duration-normal),
+    var(--dui-motion-duration-normal);
   transition-timing-function: var(--dui-motion-easing-enter);
 }
 
@@ -204,13 +211,13 @@
   opacity: 0;
   translate: calc(100% * var(--dui-motion-movement)) 0;
   transition:
-    opacity var(--dui-motion-duration-slow) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
+    opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
+    translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit);
   transition:
-    opacity var(--dui-motion-duration-slow) var(--dui-motion-easing-exit),
-    translate calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
-    display var(--dui-motion-duration-slow) allow-discrete,
-    overlay var(--dui-motion-duration-slow) allow-discrete;
+    opacity var(--dui-motion-duration-normal) var(--dui-motion-easing-exit),
+    translate calc(var(--dui-motion-duration-normal) * var(--dui-motion-movement)) var(--dui-motion-easing-exit),
+    display var(--dui-motion-duration-normal) allow-discrete,
+    overlay var(--dui-motion-duration-normal) allow-discrete;
 }
 
 [data-dialog~="drawer"][data-dialog~="start"] {
@@ -232,6 +239,11 @@
 [data-dialog~="drawer"][open] {
   opacity: 1;
   translate: 0 0;
+  transition-duration:
+    var(--dui-motion-duration-slow),
+    calc(var(--dui-motion-duration-slow) * var(--dui-motion-movement)),
+    var(--dui-motion-duration-slow),
+    var(--dui-motion-duration-slow);
   transition-timing-function: var(--dui-motion-easing-spring);
 }
 

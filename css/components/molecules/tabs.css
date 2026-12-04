@@ -120,8 +120,10 @@
   outline-offset: calc(var(--dui-focus-width) * -1);
 }
 
-[role="tab"]:hover {
-  color: var(--dui-color-text);
+@media (hover: hover) {
+  [role="tab"]:hover {
+    color: var(--dui-color-text);
+  }
 }
 
 /* Selected: a raised segment with full-strength text. */

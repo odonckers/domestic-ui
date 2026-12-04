@@ -143,9 +143,11 @@
  * full-strength text on hover and when current, so the current page and
  * the content stand out from the navigation around them.
  */
-[data-nav] :is(a:not(:where([data-button])), summary):hover {
-  background-color: var(--dui-color-surface-hover);
-  color: var(--dui-color-text);
+@media (hover: hover) {
+  [data-nav] :is(a:not(:where([data-button])), summary):hover {
+    background-color: var(--dui-color-surface-hover);
+    color: var(--dui-color-text);
+  }
 }
 
 /*
