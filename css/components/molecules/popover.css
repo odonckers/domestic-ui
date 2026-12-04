@@ -105,6 +105,7 @@
 }
 
 [popover][data-popover] {
+  overscroll-behavior: contain;
   padding: var(--dui-space-s) var(--dui-space-m);
   background-color: var(--dui-elevation-popover-surface);
   border: var(--dui-border-width) solid transparent;
