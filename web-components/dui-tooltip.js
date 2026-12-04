@@ -93,11 +93,7 @@ class DuiTooltip extends HTMLElement {
     clearTimeout(this.#timer);
     const tip = this.#tip;
     if (!tip || tip.matches(":popover-open")) return;
-    try {
-      tip.showPopover({ source: this.#trigger ?? undefined });
-    } catch {
-      tip.showPopover();
-    }
+    tip.showPopover({ source: this.#trigger ?? undefined });
   }
 
   hide() {
