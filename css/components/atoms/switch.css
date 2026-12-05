@@ -78,7 +78,7 @@ input[type="checkbox"][role="switch"]::before {
   inline-size: var(--dui-size-check);
   aspect-ratio: 1;
   border-radius: var(--dui-radius-pill);
-  background-color: light-dark(var(--dui-color-surface), var(--dui-color-text));
+  background-color: var(--dui-color-thumb);
   transition: translate calc(var(--dui-motion-duration-fast) * var(--dui-motion-movement)) var(--dui-motion-easing-standard);
 }
 
