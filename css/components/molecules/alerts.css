@@ -34,9 +34,9 @@
  * and the tone color is used for the prefix and the icon disc (4.5:1,
  * tested).
  *
- * Toasts: data-alert="toasts" on a fixed region, plus the <dui-toaster>
- * web component (web-components/dui-toaster.js) for a show() method and
- * dismiss buttons. The region is role="status" and in the page from the
+ * Toasts: a fixed <dui-toaster> region, whose web component
+ * (web-components/dui-toaster.js) adds a show() method and dismiss
+ * buttons. The region is role="status" and in the page from the
  * start. Each toast has a Dismiss button. A toast is a status, not a
  * dialog: it never takes focus. See explainers/toast.md.
  *
@@ -55,8 +55,8 @@
  *
  * API
  *   data-alert="info | success | warning | danger"   an inline alert with a tone
- *   data-alert="toasts"                               the toast region (fixed position)
- *   data-alert="dismiss"                              a toast's dismiss button
+ *   <dui-toaster role="status">                       the toast region (fixed position)
+ *   <button> as a toast's last child                  its dismiss button
  *   role="status" | role="alert"                      native ARIA live regions
  *
  * Example
@@ -66,7 +66,7 @@
  *
  *   <div role="status"></div>            (empty on load; your script fills it)
  *
- *   <dui-toaster data-alert="toasts" role="status"></dui-toaster>
+ *   <dui-toaster role="status"></dui-toaster>
  *   <script type="module" src="web-components/dui-toaster.js"></script>
  *   document.querySelector("dui-toaster").show("Draft saved.", { tone: "success" });
  *
@@ -85,7 +85,7 @@
  */
 
 /* Toast region: fixed at the bottom inline-end corner, newest message last. */
-[data-alert~="toasts"] {
+dui-toaster {
   position: fixed;
   z-index: 1;
   inset-block-end: max(var(--dui-space-m), env(safe-area-inset-bottom, 0));
@@ -100,7 +100,7 @@
   pointer-events: none;
 }
 
-[data-alert~="toasts"] > * {
+dui-toaster > * {
   display: flex;
   align-items: flex-start;
   gap: var(--dui-space-s);
@@ -113,18 +113,18 @@
 }
 
 @starting-style {
-  [data-alert~="toasts"] > * {
+  dui-toaster > * {
     opacity: 0;
     translate: 0 var(--dui-motion-distance);
   }
 }
 
-[data-alert~="toasts"] > * > :not([data-alert~="dismiss"]) {
+dui-toaster > * > :not(button:last-child) {
   flex: 1;
   margin: 0;
 }
 
-[data-alert~="dismiss"] {
+dui-toaster > * > button:last-child {
   flex-shrink: 0;
   margin-block: calc(var(--dui-space-2xs) * -1);
 }
@@ -158,7 +158,7 @@
   --_glyph: "×";
 }
 
-:is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) {
+[data-alert] {
   position: relative;
   padding: var(--dui-space-s) var(--dui-space-m);
   padding-inline-start: calc(var(--dui-space-m) + var(--dui-size-check) + var(--dui-space-s));
@@ -175,12 +175,12 @@
   border-radius: var(--dui-radius-surface);
 }
 
-:is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) > * + * {
+[data-alert] > * + * {
   margin-block-start: var(--dui-space-xs);
 }
 
 /* Decorative icon: a filled circle with a glyph, silent for screen readers. */
-:is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"])::before {
+[data-alert]::before {
   content: var(--_glyph) / "";
   position: absolute;
   inset-inline-start: var(--dui-space-m);
@@ -198,16 +198,16 @@
 }
 
 /* The prefix word ("Warning:") in the tone color. */
-:is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) > :first-child > strong:first-child {
+[data-alert] > :first-child > strong:first-child {
   color: var(--_tone);
 }
 
 @media (forced-colors: active) {
-  :is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"]) {
+  [data-alert] {
     border-color: canvastext;
   }
 
-  :is([data-alert~="info"], [data-alert~="success"], [data-alert~="warning"], [data-alert~="danger"])::before {
+  [data-alert]::before {
     forced-color-adjust: none;
     background-color: canvastext;
     color: canvas;

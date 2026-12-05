@@ -113,7 +113,6 @@ test.describe("alerts and toasts", () => {
   test("server-rendered toasts get a Dismiss button when the component loads", async ({ page }) => {
     await page.evaluate(async () => {
       const region = document.createElement("dui-toaster");
-      region.dataset.alert = "toasts";
       region.innerHTML = '<div data-alert="info"><p><strong>Info:</strong> Welcome back.</p></div>';
       document.body.append(region);
     });

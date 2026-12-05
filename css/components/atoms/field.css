@@ -16,16 +16,16 @@
  *
  * API
  *   data-field              on the wrapper (a <div>, or a <fieldset> for groups)
- *   data-field="hint"       on the hint
- *   data-field="error"      on the error message
+ *   data-field-hint         on the hint
+ *   data-field-error        on the error message
  *
  * Example
  *   <div data-field>
  *     <label for="email">Email</label>
  *     <input id="email" name="email" type="email" aria-invalid="true"
  *            aria-describedby="email-hint email-error">
- *     <p id="email-hint" data-field="hint">We only use this to reply.</p>
- *     <p id="email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+ *     <p id="email-hint" data-field-hint>We only use this to reply.</p>
+ *     <p id="email-error" data-field-error>Error: enter an email address like name@example.com.</p>
  *   </div>
  *
  * Not color alone (WCAG 1.4.1): the error text starts with "Error:" (write it
@@ -46,7 +46,7 @@
  *   https://developer.mozilla.org/en-US/docs/Web/CSS/:user-invalid
  */
 
-[data-field]:not([data-field="hint"], [data-field="error"]) {
+[data-field] {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -54,21 +54,21 @@
 }
 
 /* The flex gap replaces the base rhythm and label spacing inside a field. */
-[data-field]:not([data-field="hint"], [data-field="error"]) > * {
+[data-field] > * {
   margin-block: 0;
 }
 
 /* Labels that wrap a checkbox, radio or switch stay as wide as their text. */
-[data-field]:not([data-field="hint"], [data-field="error"]) > label:has(> input) {
+[data-field] > label:has(> input) {
   align-self: flex-start;
 }
 
-[data-field="hint"] {
+[data-field-hint] {
   color: var(--dui-color-text-muted);
   font-size: var(--dui-step--1);
 }
 
-[data-field="error"] {
+[data-field-error] {
   color: var(--dui-color-danger);
   font-size: var(--dui-step--1);
 }

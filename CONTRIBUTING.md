@@ -112,6 +112,7 @@ changing or removing any of them is a breaking change:
 - semantic tokens and knobs in `css/tokens/semantic.css` (primitives in `css/tokens/primitives.css` are internal and
   may change in any release);
 - each component's `data-<component>` attribute and its words (`data-button="secondary small"`);
+- each component part's `data-<component>-<part>` attribute and its words (`data-table-cell="number"`);
 - the scope attributes `data-theme`, `data-color-scheme`, `data-density`, `data-motion` and `data-contrast`, and their
   values;
 - the markup contract of each component: which native elements, attributes and ARIA states it expects;

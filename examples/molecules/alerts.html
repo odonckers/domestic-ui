@@ -49,7 +49,7 @@
           Enter / Space: on Dismiss, removes the toast and focuses the next one
       -->
       <p data-text="lead">Inline alerts with a tone, live regions that announce changes, and toasts that wait for you.</p>
-      <p>API: <code>data-alert="info | success | warning | danger"</code>; <code>role="status"</code> or <code>role="alert"</code> for live regions; <code>&lt;dui-toaster data-alert="toasts" role="status"&gt;</code> for toasts. Source: <a href="../../css/components/molecules/alerts.css"><code>css/components/molecules/alerts.css</code></a>.</p>
+      <p>API: <code>data-alert="info | success | warning | danger"</code>; <code>role="status"</code> or <code>role="alert"</code> for live regions; <code>&lt;dui-toaster role="status"&gt;</code> for toasts. Source: <a href="../../css/components/molecules/alerts.css"><code>css/components/molecules/alerts.css</code></a>.</p>
       <p>
         Each tone starts with a word ("Warning:") in the markup and has an icon, so color is not the only cue.
         A live region must be in the page <em>before</em> its text changes, or screen readers may stay silent
@@ -128,7 +128,7 @@
       </section>
     </main>
 
-    <dui-toaster data-alert="toasts" role="status"></dui-toaster>
+    <dui-toaster role="status"></dui-toaster>
 
     <footer>
       <p><small>domestic-ui packages existing standards and well-known patterns. MIT licensed.</small></p>

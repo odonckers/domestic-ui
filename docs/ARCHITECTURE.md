@@ -96,6 +96,7 @@ These surfaces are the public API. Changing or removing any of them is a breakin
 | Semantic tokens | `--dui-<category>-<role>[-<variant>]`, lowercase, no abbreviations | `--dui-color-surface-raised`, `--dui-size-control` | PRINCIPLES.md, section 5 |
 | Knobs | Unitless or percentage scalars named `-scale`, `-strength` or the input they control | `--dui-radius-scale`, `--dui-density-scale`, `--dui-contrast` | PRINCIPLES.md, sections 5 to 7 |
 | Component attribute | One `data-<component>` per component; its value is a space-separated word list matched with `~=` | `data-button="secondary small"`, `data-dialog="drawer end"` | The header comment of the component's CSS file |
+| Component part | `data-<component>-<part>` on a child the component styles, bare or with its own word list. A word on the component attribute never names a child | `data-field-hint`, `data-table-cell="number"`, `data-dashboard-tile="wide"` | The same header comment |
 | Scope attributes | `data-<concern>` on any element, applying to its subtree | `data-theme`, `data-color-scheme`, `data-density`, `data-motion`, `data-contrast` | PRINCIPLES.md |
 | State | Native attributes and ARIA only | `open`, `hidden`, `disabled`, `aria-current`, `aria-pressed`, `aria-expanded`, `aria-sort` | Each component |
 | Custom elements | `dui-<name>`, one per file in `web-components/`, attributes in HTML naming (`activation="manual"`) | `<dui-tabs>`, `<dui-menu>` | The element's header comment and `web-components/README.md` |

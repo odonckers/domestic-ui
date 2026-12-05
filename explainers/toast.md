@@ -41,17 +41,18 @@ users have read it; move focus to the message; or say "error" only with red.
 ## Proposed markup and API
 
 - The region MUST be in the page from the start, before any message is added:
-  `<dui-toaster data-alert="toasts" role="status"></dui-toaster>`. The component adds
-  `role="status"` if it is missing. `data-alert="toasts"` positions it at the bottom inline-end
-  corner and stacks messages, newest last.
+  `<dui-toaster role="status"></dui-toaster>`. The component adds
+  `role="status"` if it is missing. The stylesheet positions it at the bottom inline-end corner
+  and stacks messages, newest last.
 - A message is a child with a tone, `data-alert="info | success | warning | danger"`, whose text
   MUST start with a word for the tone ("Success:").
 - `element.show(text, { tone, prefix })` builds a message and returns it. `tone` defaults to
   `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:". Pass your own for
   other languages, or `""` for none.
-- Each message gets a Dismiss button (`data-alert="dismiss"`) whose description is the message.
-  `data-dismiss-label` on the region changes its text (default "Dismiss").
-- `element.dismiss(toast)` removes a message. It first fires `dui-toast-dismiss` on the toast;
+- Each message gets a Dismiss button, its last child, whose description is the message. A
+  message rendered by the server MAY bring its own last-child `<button>`, which the component
+  uses instead. `dismiss-label` on the region changes the text (default "Dismiss").
+- `element.dismiss(toast)` removes a message. It first fires `dui-toaster-dismiss` on the toast;
   the event bubbles and is cancelable.
 - Messages MUST NOT be removed on a timer by the component. **Our choice:** no timeout option at
   all, so nobody can opt into breaking WCAG 2.2.1 by accident.
@@ -59,7 +60,7 @@ users have read it; move focus to the message; or say "error" only with red.
   adds their Dismiss buttons when it loads.
 
 ```html
-<dui-toaster data-alert="toasts" role="status"></dui-toaster>
+<dui-toaster role="status"></dui-toaster>
 <script type="module" src="web-components/dui-toaster.js"></script>
 <script type="module">
   document.querySelector("dui-toaster").show("Draft saved.", { tone: "success" });

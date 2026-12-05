@@ -132,13 +132,13 @@ function bulkAction(event) {
             <thead>
               <tr>
                 <td></td>
-                <th scope="col" data-table="sortable">Order</th>
-                <th scope="col" data-table="sortable">Customer</th>
-                <th scope="col" data-table="sortable">SKU</th>
-                <th scope="col" data-table="sortable number">Qty</th>
-                <th scope="col" data-table="sortable">Placed</th>
-                <th scope="col" data-table="sortable">Status</th>
-                <th scope="col" data-table="sortable number">Total</th>
+                <th scope="col" data-table-cell="sortable">Order</th>
+                <th scope="col" data-table-cell="sortable">Customer</th>
+                <th scope="col" data-table-cell="sortable">SKU</th>
+                <th scope="col" data-table-cell="sortable number">Qty</th>
+                <th scope="col" data-table-cell="sortable">Placed</th>
+                <th scope="col" data-table-cell="sortable">Status</th>
+                <th scope="col" data-table-cell="sortable number">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -152,10 +152,10 @@ function bulkAction(event) {
                 <th scope="row"><a :href="`?order=${order.id}`" @click="openOrder($event, order.id, { drawer: true })">{{ order.id }}</a></th>
                 <td>{{ order.customer }}</td>
                 <td>{{ order.sku }}</td>
-                <td data-table="number">{{ order.qty }}</td>
+                <td data-table-cell="number">{{ order.qty }}</td>
                 <td><time :datetime="order.date">{{ order.placed }}</time></td>
                 <td><span :data-badge="order.tone">{{ order.status }}</span></td>
-                <td data-table="number">{{ order.total }}</td>
+                <td data-table-cell="number">{{ order.total }}</td>
               </tr>
             </tbody>
           </table>

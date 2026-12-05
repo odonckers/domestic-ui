@@ -8,7 +8,7 @@ interface Window {
   __dvt?: { supported: boolean; transition: boolean };
   /** Events recorded by the contract spec: one entry per input or change event. */
   log: string[];
-  /** How many dui-toast-dismiss events the toaster test saw. */
+  /** How many dui-toaster-dismiss events the toaster test saw. */
   dismissals(): number;
   /** Whether #nav was hidden at DOMContentLoaded, recorded by the app-shell spec. */
   navHiddenAtLoad?: boolean | "until-found";

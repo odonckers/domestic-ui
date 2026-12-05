@@ -66,7 +66,7 @@ replace it and the condition that retires it; retiring one is a breaking change
 | `<dui-tabs>` | `dui-tabs-change` | After the selected tab changes; `event.detail` is `{ tab, panel }`. Bubbles. |
 | `<dui-combobox>` | `dui-combobox-filter` | On every input, before filtering; `event.detail` is `{ query }`. Bubbles; cancelable: cancel it to load options yourself, then call `setOptions()`. |
 | `<dui-combobox>` | `change` (on the input) | When an option is accepted with Enter or a click, as a native control would. |
-| `<dui-toaster>` | `dui-toast-dismiss` | Before a toast is removed. Bubbles; cancelable. |
+| `<dui-toaster>` | `dui-toaster-dismiss` | Before a toast is removed. Bubbles; cancelable. |
 | `<dui-app-shell>` | `dui-app-shell-toggle` | After a sidebar is expanded, collapsed, opened or closed; `event.detail` is `{ sidebar, edge, expanded, drawer }`. Bubbles. |
 | `<dui-table>` | `dui-table-sort` | Before the rows move; `event.detail` is `{ column, index, direction }` (the `<th>`, its column index, `"ascending"` or `"descending"`). Bubbles; cancelable: cancel it to sort on the server, then set `aria-sort` and replace the rows yourself. |
 

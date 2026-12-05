@@ -311,7 +311,7 @@ test.describe("dui-app-shell", () => {
 
 test.describe("dui-toaster", () => {
   test("a moved toaster dismisses a toast with one event", async ({ page }) => {
-    await mount(page, `<dui-toaster data-alert="toasts"></dui-toaster><section id="elsewhere" aria-label="Elsewhere"></section>`, ["dui-toaster"]);
+    await mount(page, `<dui-toaster></dui-toaster><section id="elsewhere" aria-label="Elsewhere"></section>`, ["dui-toaster"]);
     await page.evaluate(() => {
       const toaster = document.querySelector("dui-toaster");
       if (!toaster) throw new Error("no dui-toaster");
@@ -319,13 +319,24 @@ test.describe("dui-toaster", () => {
       toaster.show("Saved");
       let count = 0;
       Object.assign(window, { dismissals: () => count });
-      toaster.addEventListener("dui-toast-dismiss", (/** @type {Event} */ event) => {
+      toaster.addEventListener("dui-toaster-dismiss", (/** @type {Event} */ event) => {
         count += 1;
         event.preventDefault();
       });
     });
     await page.getByRole("button", { name: "Dismiss" }).click();
     expect(await page.evaluate(() => window.dismissals())).toBe(1);
+  });
+
+  test("dismiss-label names the button, and a toast's own last button is its dismiss button", async ({ page }) => {
+    const own = `<div data-alert="info"><p id="own">Welcome back.</p><button type="button" aria-describedby="own">Close</button></div>`;
+    await mount(page, `<dui-toaster dismiss-label="Fermer">${own}</dui-toaster>`, ["dui-toaster"]);
+    const toaster = page.locator("dui-toaster");
+    await expect(toaster.getByRole("button")).toHaveCount(1);
+    await page.evaluate(() => document.querySelector("dui-toaster")?.show("Saved"));
+    await expect(toaster.getByRole("button", { name: "Fermer" })).toHaveCount(1);
+    await toaster.getByRole("button", { name: "Close" }).click();
+    await expect(toaster.locator("> *")).toHaveCount(1);
   });
 });
 

@@ -630,7 +630,7 @@ Each of these is a choice between valid options, not a standard.
     leading edge and a tint, never color alone. The count is a `role="status"` element present from load.
   - **Our choice:** a sticky table header sticks to the nearest scroll container, so a sticky table goes in
     `data-scroll="block inline"` (at most `--dui-size-pane` tall) or in none. Numeric columns are marked per
-    cell with the same attribute (`data-table="number"`), because words on the table cannot target a column.
+    cell with the same attribute (`data-table-cell="number"`), because words on the table cannot target a column.
 - **Our choice:** layout primitives come from [Every Layout](https://every-layout.dev/)'s
   Stack, Cluster and Grid. Their custom properties are registered with
   [`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/@property) as non-inheriting,
@@ -732,7 +732,7 @@ are shown in [`examples/layouts/`](examples/layouts/index.html):
 | --- | --- |
 | `data-list-detail` | A list of links (`aria-current` on the selected one) beside a labelled detail; the detail scrolls on its own when side by side |
 | `data-split="[1:1 \| 1:2 \| 2:1]"` | Two regions side by side at a ratio |
-| `data-dashboard`, `data-dashboard="wide \| full"` on a tile | Headed tiles on raised surfaces that reflow without media queries |
+| `data-dashboard`, `data-dashboard-tile="wide \| full"` on a tile | Headed tiles on raised surfaces that reflow without media queries |
 | `data-action-bar` | A form's buttons in a bar that sticks to the bottom of the scroll area and never hides the focused field |
 | `data-app-shell`, `data-app-shell="contained"` | The frame of an application: `<header>`, a primary sidebar (`<nav>`), `<main>`, an optional auxiliary `<aside>` and `<footer>` in named grid areas; `<dui-app-shell>` makes the sidebars collapsible and drawers when narrow |
 

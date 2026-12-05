@@ -28,22 +28,27 @@
  * Retire when: Kept.
  *
  * API
- *   <dui-toaster data-alert="toasts" role="status"></dui-toaster>
+ *   <dui-toaster role="status"></dui-toaster>
  *     (role="status" is added if missing)
  *   element.show(text, { tone, prefix }) → the toast element
  *     tone: "info" | "success" | "warning" | "danger" (default "info")
  *     prefix: the leading word (default "Info:", "Success:", "Warning:",
  *     "Error:"; pass your own for other languages, or "" for none)
  *   element.dismiss(toast)
- *   data-dismiss-label="…"   on <dui-toaster>: Dismiss button text (default "Dismiss")
+ *   dismiss-label="…"   on <dui-toaster>: Dismiss button text (default "Dismiss")
+ *   A toast's dismiss button is its last child, when that is a <button>;
+ *   a server-rendered toast may bring its own.
  *
  * Events
- *   dui-toast-dismiss   bubbles from the toast before it is removed; cancelable.
+ *   dui-toaster-dismiss   bubbles from the toast before it is removed; cancelable.
  *
  * Keyboard
  *   Tab: reaches each toast's Dismiss button (toasts never take focus)
  *   Enter / Space: on Dismiss, removes the toast
  */
+
+/** A toast's dismiss button: the last child, when it is a <button>. */
+const DISMISS = "dui-toaster > * > button:last-child";
 
 const PREFIX = { info: "Info:", success: "Success:", warning: "Warning:", danger: "Error:" };
 
@@ -62,8 +67,8 @@ class DuiToaster extends HTMLElement {
     if (this.#ready) return;
     this.#ready = true;
     this.addEventListener("click", (event) => {
-      const button = /** @type {HTMLElement} */ (event.target).closest("[data-alert~='dismiss']");
-      const toast = button?.closest("dui-toaster > *");
+      const button = /** @type {HTMLElement} */ (event.target).closest(DISMISS);
+      const toast = button?.parentElement;
       if (toast) this.dismiss(/** @type {HTMLElement} */ (toast));
     });
     this.addEventListener("focusin", (event) => {
@@ -96,27 +101,26 @@ class DuiToaster extends HTMLElement {
   /** @param {HTMLElement} toast */
   dismiss(toast) {
     if (toast.parentElement !== this) return;
-    const event = new CustomEvent("dui-toast-dismiss", { bubbles: true, cancelable: true });
+    const event = new CustomEvent("dui-toaster-dismiss", { bubbles: true, cancelable: true });
     if (!toast.dispatchEvent(event)) return;
     const hadFocus = toast.contains(document.activeElement);
     const sibling = /** @type {HTMLElement | null} */ (toast.nextElementSibling ?? toast.previousElementSibling);
     toast.remove();
     if (!hadFocus) return;
-    const next = sibling?.querySelector("[data-alert~='dismiss']");
+    const next = sibling?.querySelector(":scope > button:last-child");
     if (next instanceof HTMLElement) next.focus();
     else if (this.#returnFocus?.isConnected) this.#returnFocus.focus();
   }
 
   /** @param {HTMLElement} toast */
   #addDismiss(toast) {
-    if (toast.querySelector("[data-alert~='dismiss']")) return;
+    if (toast.querySelector(":scope > button:last-child")) return;
     const message = toast.querySelector("p, div") ?? toast;
     if (!message.id) message.id = `dui-toast-${++uid}`;
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.alert = "dismiss";
     button.dataset.button = "quiet small";
-    button.textContent = this.dataset.dismissLabel ?? "Dismiss";
+    button.textContent = this.getAttribute("dismiss-label") ?? "Dismiss";
     button.setAttribute("aria-describedby", message.id);
     toast.append(button);
   }

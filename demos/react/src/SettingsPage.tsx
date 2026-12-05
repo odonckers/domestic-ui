@@ -89,7 +89,7 @@ export default function SettingsPage() {
             <div data-field="">
               <label htmlFor="bio">Note for your household</label>
               <textarea id="bio" name="bio" rows={3} maxLength={200} aria-describedby="bio-hint" />
-              <p id="bio-hint" data-field="hint">Shown on the household page. Up to 200 characters.</p>
+              <p id="bio-hint" data-field-hint>Shown on the household page. Up to 200 characters.</p>
             </div>
           </div>
         </section>

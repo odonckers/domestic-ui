@@ -41,7 +41,7 @@
     <main id="main">
       <h1>Field</h1>
       <p data-text="lead">One control with its label, hint and error message.</p>
-      <p>API: <code>data-field on the wrapper, data-field="hint" and data-field="error" on the messages</code>. Source: <a href="../../css/components/atoms/field.css"><code>css/components/atoms/field.css</code></a>.</p>
+      <p>API: <code>data-field on the wrapper, data-field-hint and data-field-error on the messages</code>. Source: <a href="../../css/components/atoms/field.css"><code>css/components/atoms/field.css</code></a>.</p>
       <p>
         The label names the control. The hint and error are in the control's
         <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby"><code>aria-describedby</code></a>,
@@ -57,7 +57,7 @@
           <div data-field>
             <label for="f-name">Display name</label>
             <input id="f-name" name="display-name" type="text" autocomplete="nickname" aria-describedby="f-name-hint">
-            <p id="f-name-hint" data-field="hint">Shown next to your comments.</p>
+            <p id="f-name-hint" data-field-hint>Shown next to your comments.</p>
           </div>
           <!-- /dui:snippet -->
         </div>
@@ -71,8 +71,8 @@
           <div data-field>
             <label for="f-email">Email</label>
             <input id="f-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="f-email-hint f-email-error">
-            <p id="f-email-hint" data-field="hint">We only use this to reply.</p>
-            <p id="f-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+            <p id="f-email-hint" data-field-hint>We only use this to reply.</p>
+            <p id="f-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
           </div>
           <!-- /dui:snippet -->
         </div>
@@ -91,7 +91,7 @@
             <div data-field>
               <label for="f-code">Invite code</label>
               <input id="f-code" name="code" type="text" required minlength="6" aria-describedby="f-code-hint">
-              <p id="f-code-hint" data-field="hint">Six characters or more.</p>
+              <p id="f-code-hint" data-field-hint>Six characters or more.</p>
             </div>
             <div class="cluster">
               <button type="submit">Join</button>
@@ -110,7 +110,7 @@
             <legend>Size</legend>
             <label><input type="radio" name="size" value="s"> Small</label>
             <label><input type="radio" name="size" value="m"> Medium</label>
-            <p id="f-size-error" data-field="error">Error: choose a size.</p>
+            <p id="f-size-error" data-field-error>Error: choose a size.</p>
           </fieldset>
           <!-- /dui:snippet -->
         </div>

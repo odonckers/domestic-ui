@@ -28,6 +28,10 @@
     "function-disallowed-list": [
       ["light-dark", "color-mix"],
       { "message": "%s() derives a color in a component. Read a semantic --dui-color-* token; derivations live in css/tokens/." }
+    ],
+    "selector-disallowed-list": [
+      ["/\\[(data-[a-z-]+)[^\\]]*\\](\\s*>\\s*|\\s+)[^,()+]*\\[\\1[\\]~=]/", "/\\[(data-[a-z-]+)\\]:not\\(\\[\\1=/"],
+      { "message": "Selector \"%s\" uses one data-* attribute for both a component and its part. Give the part its own data-<component>-<part> attribute (docs/ARCHITECTURE.md, section 4)." }
     ]
   },
   "overrides": [

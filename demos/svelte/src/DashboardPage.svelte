@@ -30,7 +30,7 @@
         {#if card.note}<p data-text="small muted">{card.note}</p>{/if}
       </section>
     {/each}
-    <section data-dashboard="full" aria-labelledby="upcoming-title">
+    <section data-dashboard-tile="full" aria-labelledby="upcoming-title">
       <h2 id="upcoming-title">Upcoming chores</h2>
 
       <details>
