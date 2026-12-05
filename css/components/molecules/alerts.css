@@ -130,31 +130,35 @@ dui-toaster > * > button:last-child {
 }
 
 /*
- * Each tone sets three private properties (--_tone, --_tone-surface and
- * --_glyph); the rules below read them, so a tone is one mapping, not
- * three copies of every rule.
+ * Each tone sets four private properties (--_tone, --_tone-surface,
+ * --_tone-border and --_glyph); the rules below read them, so a tone is
+ * one mapping, not four copies of every rule.
  */
 [data-alert~="info"] {
   --_tone: var(--dui-color-info);
   --_tone-surface: var(--dui-color-info-surface);
+  --_tone-border: var(--dui-color-info-border);
   --_glyph: "i";
 }
 
 [data-alert~="success"] {
   --_tone: var(--dui-color-success);
   --_tone-surface: var(--dui-color-success-surface);
+  --_tone-border: var(--dui-color-success-border);
   --_glyph: "✓";
 }
 
 [data-alert~="warning"] {
   --_tone: var(--dui-color-warning);
   --_tone-surface: var(--dui-color-warning-surface);
+  --_tone-border: var(--dui-color-warning-border);
   --_glyph: "!";
 }
 
 [data-alert~="danger"] {
   --_tone: var(--dui-color-danger);
   --_tone-surface: var(--dui-color-danger-surface);
+  --_tone-border: var(--dui-color-danger-border);
   --_glyph: "×";
 }
 
@@ -164,7 +168,7 @@ dui-toaster > * > button:last-child {
   padding-inline-start: calc(var(--dui-space-m) + var(--dui-size-check) + var(--dui-space-s));
   background-color: var(--_tone-surface);
   color: var(--dui-color-text);
-  border: var(--dui-border-width) solid color-mix(in oklab, var(--_tone) var(--dui-border-tint-amount), transparent);
+  border: var(--dui-border-width) solid var(--_tone-border);
 
   /*
    * Our choice: a tinted card with a tone border, rounded on every corner.
