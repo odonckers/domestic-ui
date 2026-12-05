@@ -90,7 +90,7 @@
         <div data-field="">
           <label for="bio">Note for your household</label>
           <textarea id="bio" name="bio" rows="3" maxlength="200" aria-describedby="bio-hint"></textarea>
-          <p id="bio-hint" data-field="hint">Shown on the household page. Up to 200 characters.</p>
+          <p id="bio-hint" data-field-hint>Shown on the household page. Up to 200 characters.</p>
         </div>
       </div>
     </section>

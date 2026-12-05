@@ -197,7 +197,7 @@ for (const name of selectedApps()) {
           expect(colors.badge).not.toEqual(colors.page);
           // Four summary tiles and the chores tile across the whole row, laid out by the dashboard grid.
           await expect(page.locator("main div[data-dashboard] > section[aria-labelledby]")).toHaveCount(5);
-          await expect(page.locator('main div[data-dashboard] > section[data-dashboard="full"] [data-scroll="inline"] > table[data-table]')).toHaveCount(1);
+          await expect(page.locator('main div[data-dashboard] > section[data-dashboard-tile="full"] [data-scroll="inline"] > table[data-table]')).toHaveCount(1);
           const display = await page.locator("main div[data-dashboard]").evaluate((el) => getComputedStyle(el).display);
           expect(display).toEqual("grid");
         }

@@ -52,15 +52,15 @@
  * the 24px of WCAG 2.5.8.
  *
  * API
- *   data-table               on the <table>: header surface, sort buttons, selection, empty and loading states
- *   data-table="sticky"      on the <table>: the header row sticks to the nearest scroll container
- *   data-table="number"      on every <th> and <td> of a numeric column: end-aligned, tabular, no wrapping
- *   data-table="sortable"    on a <thead> <th>: <dui-table> turns its text into a sort button
+ *   data-table                    on the <table>: header surface, sort buttons, selection, empty and loading states
+ *   data-table="sticky"           on the <table>: the header row sticks to the nearest scroll container
+ *   data-table-cell="number"      on every <th> and <td> of a numeric column: end-aligned, tabular, no wrapping
+ *   data-table-cell="sortable"    on a <thead> <th>: <dui-table> turns its text into a sort button
  *   aria-sort="ascending | descending"   on the sorted <th> only (native ARIA)
- *   aria-busy="true"         on the <table> while rows load
+ *   aria-busy="true"              on the <table> while rows load
  *
  * Cells: words on the table cannot target a column, so number and sortable
- * go on cells, with the same attribute.
+ * go on each cell, in data-table-cell.
  *
  * Selection: a <label> with a checkbox and visually hidden text naming the
  * row ("Select order 1042") in the first cell of each body row, and an
@@ -81,9 +81,9 @@
  *         <thead>
  *           <tr>
  *             <td></td>
- *             <th scope="col" data-table="sortable">Order</th>
- *             <th scope="col" data-table="sortable">Placed</th>
- *             <th scope="col" data-table="sortable number">Total</th>
+ *             <th scope="col" data-table-cell="sortable">Order</th>
+ *             <th scope="col" data-table-cell="sortable">Placed</th>
+ *             <th scope="col" data-table-cell="sortable number">Total</th>
  *           </tr>
  *         </thead>
  *         <tbody>
@@ -91,7 +91,7 @@
  *             <td><label><input type="checkbox"><span class="visually-hidden">Select order 1042</span></label></td>
  *             <th scope="row">1042</th>
  *             <td><time datetime="2025-03-12">12 Mar 2025</time></td>
- *             <td data-table="number">€1,240.00</td>
+ *             <td data-table-cell="number">€1,240.00</td>
  *           </tr>
  *         </tbody>
  *       </table>
@@ -144,7 +144,7 @@ dui-table {
   }
 
   /* Number columns */
-  & :is(th, td)[data-table~="number"] {
+  & :is(th, td)[data-table-cell~="number"] {
     text-align: end;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -169,7 +169,7 @@ dui-table {
     text-align: inherit;
   }
 
-  & > thead > tr > th[data-table~="number"] > button {
+  & > thead > tr > th[data-table-cell~="number"] > button {
     justify-content: flex-end;
   }
 

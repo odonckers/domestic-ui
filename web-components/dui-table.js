@@ -33,7 +33,7 @@
  *                               container), a role="status" element for the
  *                               selection count and an optional
  *                               role="toolbar" of bulk actions
- *   data-table="sortable"       on a <thead> <th>: its content moves into a
+ *   data-table-cell="sortable"  on a <thead> <th>: its content moves into a
  *                               <button> followed by an aria-hidden arrow
  *   aria-sort="ascending | descending"   on the sorted <th>; set in markup
  *                               when the server sorted the rows (they are
@@ -222,7 +222,7 @@ class DuiTable extends HTMLElement {
   #upgradeSorting() {
     const table = this.#table;
     if (!table) return;
-    const sortable = [...(table.tHead?.querySelectorAll("th[data-table~='sortable']") ?? [])];
+    const sortable = [...(table.tHead?.querySelectorAll("th[data-table-cell~='sortable']") ?? [])];
     for (const th of sortable) {
       if (th.querySelector("button")) continue;
       const button = document.createElement("button");
@@ -244,7 +244,7 @@ class DuiTable extends HTMLElement {
   #onClick(event) {
     const button = /** @type {Element} */ (event.target).closest?.("th > button");
     const th = /** @type {HTMLTableCellElement | null} */ (button?.parentElement ?? null);
-    if (!th?.matches("[data-table~='sortable']") || !this.#table?.tHead?.contains(th)) return;
+    if (!th?.matches("[data-table-cell~='sortable']") || !this.#table?.tHead?.contains(th)) return;
     this.sort(th, th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending");
   }
 

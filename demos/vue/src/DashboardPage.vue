@@ -28,7 +28,7 @@ const chores = [
         <p>{{ card.count }}</p>
         <p v-if="card.note" data-text="small muted">{{ card.note }}</p>
       </section>
-      <section data-dashboard="full" aria-labelledby="upcoming-title">
+      <section data-dashboard-tile="full" aria-labelledby="upcoming-title">
         <h2 id="upcoming-title">Upcoming chores</h2>
 
         <details>

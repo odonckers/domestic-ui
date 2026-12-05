@@ -29,7 +29,7 @@ export default function DashboardPage() {
             {note && <p data-text="small muted">{note}</p>}
           </section>
         ))}
-        <section data-dashboard="full" aria-labelledby="upcoming-title">
+        <section data-dashboard-tile="full" aria-labelledby="upcoming-title">
           <h2 id="upcoming-title">Upcoming chores</h2>
 
           <details>

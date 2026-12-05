@@ -49,7 +49,7 @@
         <div data-field>
           <label for="preview-customer">Customer</label>
           <input id="preview-customer" name="customer" type="text" value="Ada Lovelace" aria-describedby="preview-customer-hint">
-          <p id="preview-customer-hint" data-field="hint">As it appears on the invoice.</p>
+          <p id="preview-customer-hint" data-field-hint>As it appears on the invoice.</p>
         </div>
         <p class="cluster">
           <span data-badge>Draft</span>
@@ -70,11 +70,11 @@
               <table data-table>
                 <caption id="preview-caption">Items in order 1042</caption>
                 <thead>
-                  <tr><th scope="col">Item</th><th scope="col" data-table="number">Qty</th><th scope="col" data-table="number">Total</th></tr>
+                  <tr><th scope="col">Item</th><th scope="col" data-table-cell="number">Qty</th><th scope="col" data-table-cell="number">Total</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>Brass gears</td><td data-table="number">12</td><td data-table="number">€ 480.00</td></tr>
-                  <tr><td>Punched cards</td><td data-table="number">500</td><td data-table="number">€ 760.00</td></tr>
+                  <tr><td>Brass gears</td><td data-table-cell="number">12</td><td data-table-cell="number">€ 480.00</td></tr>
+                  <tr><td>Punched cards</td><td data-table-cell="number">500</td><td data-table-cell="number">€ 760.00</td></tr>
                 </tbody>
               </table>
             </section>
@@ -123,8 +123,8 @@
             <div data-field>
               <label for="calm-email">Email</label>
               <input id="calm-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="calm-email-hint calm-email-error">
-              <p id="calm-email-hint" data-field="hint">Release notes go to this address.</p>
-              <p id="calm-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+              <p id="calm-email-hint" data-field-hint>Release notes go to this address.</p>
+              <p id="calm-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
             </div>
             <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
             <div class="cluster">
@@ -182,8 +182,8 @@
             <div data-field>
               <label for="soft-email">Email</label>
               <input id="soft-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="soft-email-hint soft-email-error">
-              <p id="soft-email-hint" data-field="hint">Release notes go to this address.</p>
-              <p id="soft-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+              <p id="soft-email-hint" data-field-hint>Release notes go to this address.</p>
+              <p id="soft-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
             </div>
             <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
             <div class="cluster">
@@ -241,8 +241,8 @@
             <div data-field>
               <label for="neutral-email">Email</label>
               <input id="neutral-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="neutral-email-hint neutral-email-error">
-              <p id="neutral-email-hint" data-field="hint">Release notes go to this address.</p>
-              <p id="neutral-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+              <p id="neutral-email-hint" data-field-hint>Release notes go to this address.</p>
+              <p id="neutral-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
             </div>
             <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
             <div class="cluster">
@@ -300,8 +300,8 @@
             <div data-field>
               <label for="compact-email">Email</label>
               <input id="compact-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="compact-email-hint compact-email-error">
-              <p id="compact-email-hint" data-field="hint">Release notes go to this address.</p>
-              <p id="compact-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+              <p id="compact-email-hint" data-field-hint>Release notes go to this address.</p>
+              <p id="compact-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
             </div>
             <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
             <div class="cluster">

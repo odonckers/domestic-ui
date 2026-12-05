@@ -89,15 +89,15 @@ test.describe("dashboard tiles", () => {
     await page.setViewportSize(WIDE);
     await page.goto(PAGES[2]);
     const one = await box(page.locator("[data-dashboard=''] > :nth-child(1)"));
-    const wide = await box(page.locator("[data-dashboard='wide']"));
-    const full = await box(page.locator("[data-dashboard='full']"));
-    const grid = await box(page.locator("[data-dashboard]:not([data-dashboard~='wide'], [data-dashboard~='full'])"));
+    const wide = await box(page.locator("[data-dashboard-tile='wide']"));
+    const full = await box(page.locator("[data-dashboard-tile='full']"));
+    const grid = await box(page.locator("[data-dashboard]"));
     expect(wide.width).toBeGreaterThan(one.width * 2);
     expect(full.width).toBeCloseTo(grid.width, 0);
 
     await page.setViewportSize(NARROW);
     const narrowOne = await box(page.locator("[data-dashboard=''] > :nth-child(1)"));
-    const narrowWide = await box(page.locator("[data-dashboard='wide']"));
+    const narrowWide = await box(page.locator("[data-dashboard-tile='wide']"));
     expect(narrowWide.width).toBeCloseTo(narrowOne.width, 0);
   });
 });

@@ -47,7 +47,7 @@
       <p data-text="lead">Records in a native <code>&lt;table&gt;</code> with a caption and row headers, plus sorting, selection, empty and loading states.</p>
       <p>
         API: <code>data-table</code> on the <code>&lt;table&gt;</code> (<code>data-table="sticky"</code> for a sticky header), and on cells
-        <code>data-table="number"</code> for numeric columns and <code>data-table="sortable"</code> for sortable headers.
+        <code>data-table-cell="number"</code> for numeric columns and <code>data-table-cell="sortable"</code> for sortable headers.
         Source: <a href="../../css/components/organisms/data-table.css"><code>css/components/organisms/data-table.css</code></a>.
       </p>
       <p>
@@ -70,11 +70,11 @@
               <caption id="sort-caption">Recent orders</caption>
               <thead>
                 <tr>
-                  <th scope="col" data-table="sortable">Order</th>
-                  <th scope="col" data-table="sortable">Customer</th>
-                  <th scope="col" data-table="sortable">Placed</th>
-                  <th scope="col" data-table="sortable">Status</th>
-                  <th scope="col" data-table="sortable number">Total</th>
+                  <th scope="col" data-table-cell="sortable">Order</th>
+                  <th scope="col" data-table-cell="sortable">Customer</th>
+                  <th scope="col" data-table-cell="sortable">Placed</th>
+                  <th scope="col" data-table-cell="sortable">Status</th>
+                  <th scope="col" data-table-cell="sortable number">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -83,56 +83,56 @@
                   <td>Analytical Engines Ltd.</td>
                   <td><time datetime="2025-03-12">12 Mar 2025</time></td>
                   <td><span data-badge="accent">Shipped</span></td>
-                  <td data-table="number">€1,240.00</td>
+                  <td data-table-cell="number">€1,240.00</td>
                 </tr>
                 <tr>
                   <th scope="row">1041</th>
                   <td>Bletchley Instruments</td>
                   <td><time datetime="2025-03-10">10 Mar 2025</time></td>
                   <td><span data-badge="success">Delivered</span></td>
-                  <td data-table="number">€48.50</td>
+                  <td data-table-cell="number">€48.50</td>
                 </tr>
                 <tr>
                   <th scope="row">1040</th>
                   <td>Cobol Systems BV</td>
                   <td><time datetime="2025-03-09">9 Mar 2025</time></td>
                   <td><span data-badge="neutral">Open</span></td>
-                  <td data-table="number">€3,980.00</td>
+                  <td data-table-cell="number">€3,980.00</td>
                 </tr>
                 <tr>
                   <th scope="row">1039</th>
                   <td>Orbital Mechanics GmbH</td>
                   <td><time datetime="2025-03-07">7 Mar 2025</time></td>
                   <td><span data-badge="warning">On hold</span></td>
-                  <td data-table="number">€615.90</td>
+                  <td data-table-cell="number">€615.90</td>
                 </tr>
                 <tr>
                   <th scope="row">1038</th>
                   <td>Difference Engine Works</td>
                   <td><time datetime="2025-02-27">27 Feb 2025</time></td>
                   <td><span data-badge="success">Delivered</span></td>
-                  <td data-table="number">€310.25</td>
+                  <td data-table-cell="number">€310.25</td>
                 </tr>
                 <tr>
                   <th scope="row">1037</th>
                   <td>Hollerith Tabulating Co.</td>
                   <td><time datetime="2025-03-01">1 Mar 2025</time></td>
                   <td><span data-badge="danger">Cancelled</span></td>
-                  <td data-table="number">€72.00</td>
+                  <td data-table-cell="number">€72.00</td>
                 </tr>
                 <tr>
                   <th scope="row">1036</th>
                   <td>Lovelace Analytics</td>
                   <td><time datetime="2025-02-24">24 Feb 2025</time></td>
                   <td><span data-badge="accent">Shipped</span></td>
-                  <td data-table="number">€12,450.00</td>
+                  <td data-table-cell="number">€12,450.00</td>
                 </tr>
                 <tr>
                   <th scope="row">1035</th>
                   <td>Turing Logistics</td>
                   <td><time datetime="2025-02-28">28 Feb 2025</time></td>
                   <td><span data-badge="neutral">Open</span></td>
-                  <td data-table="number">€905.10</td>
+                  <td data-table-cell="number">€905.10</td>
                 </tr>
               </tbody>
             </table>
@@ -168,7 +168,7 @@
                     <th scope="col">Customer</th>
                     <th scope="col">Placed</th>
                     <th scope="col">Status</th>
-                    <th scope="col" data-table="number">Total</th>
+                    <th scope="col" data-table-cell="number">Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -178,7 +178,7 @@
                     <td>Analytical Engines Ltd.</td>
                     <td><time datetime="2025-03-12">12 Mar 2025</time></td>
                     <td><span data-badge="accent">Shipped</span></td>
-                    <td data-table="number">€1,240.00</td>
+                    <td data-table-cell="number">€1,240.00</td>
                   </tr>
                   <tr>
                     <td><label><input type="checkbox" name="orders[]" value="1041"><span class="visually-hidden">Select order 1041</span></label></td>
@@ -186,7 +186,7 @@
                     <td>Bletchley Instruments</td>
                     <td><time datetime="2025-03-10">10 Mar 2025</time></td>
                     <td><span data-badge="success">Delivered</span></td>
-                    <td data-table="number">€48.50</td>
+                    <td data-table-cell="number">€48.50</td>
                   </tr>
                   <tr>
                     <td><label><input type="checkbox" name="orders[]" value="1040"><span class="visually-hidden">Select order 1040</span></label></td>
@@ -194,7 +194,7 @@
                     <td>Cobol Systems BV</td>
                     <td><time datetime="2025-03-09">9 Mar 2025</time></td>
                     <td><span data-badge="neutral">Open</span></td>
-                    <td data-table="number">€3,980.00</td>
+                    <td data-table-cell="number">€3,980.00</td>
                   </tr>
                   <tr>
                     <td><label><input type="checkbox" name="orders[]" value="1039"><span class="visually-hidden">Select order 1039</span></label></td>
@@ -202,7 +202,7 @@
                     <td>Orbital Mechanics GmbH</td>
                     <td><time datetime="2025-03-07">7 Mar 2025</time></td>
                     <td><span data-badge="warning">On hold</span></td>
-                    <td data-table="number">€615.90</td>
+                    <td data-table-cell="number">€615.90</td>
                   </tr>
                   <tr>
                     <td><label><input type="checkbox" name="orders[]" value="1038"><span class="visually-hidden">Select order 1038</span></label></td>
@@ -210,7 +210,7 @@
                     <td>Difference Engine Works</td>
                     <td><time datetime="2025-02-27">27 Feb 2025</time></td>
                     <td><span data-badge="success">Delivered</span></td>
-                    <td data-table="number">€310.25</td>
+                    <td data-table-cell="number">€310.25</td>
                   </tr>
                   <tr>
                     <td><label><input type="checkbox" name="orders[]" value="1037"><span class="visually-hidden">Select order 1037</span></label></td>
@@ -218,7 +218,7 @@
                     <td>Hollerith Tabulating Co.</td>
                     <td><time datetime="2025-03-01">1 Mar 2025</time></td>
                     <td><span data-badge="danger">Cancelled</span></td>
-                    <td data-table="number">€72.00</td>
+                    <td data-table-cell="number">€72.00</td>
                   </tr>
                 </tbody>
               </table>
@@ -242,7 +242,7 @@
                 <th scope="col">Customer</th>
                 <th scope="col">Placed</th>
                 <th scope="col">Status</th>
-                <th scope="col" data-table="number">Total</th>
+                <th scope="col" data-table-cell="number">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -271,13 +271,13 @@
           <table data-table id="loading-table">
             <caption id="loading-caption">Invoices</caption>
             <thead>
-              <tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col" data-table="number">Amount</th></tr>
+              <tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col" data-table-cell="number">Amount</th></tr>
             </thead>
             <tbody>
-                <tr><th scope="row">INV-2051</th><td>Cobol Systems BV</td><td><time datetime="2025-03-31">31 Mar 2025</time></td><td data-table="number">€4,820.00</td></tr>
-                <tr><th scope="row">INV-2050</th><td>Turing Logistics</td><td><time datetime="2025-03-28">28 Mar 2025</time></td><td data-table="number">€1,105.40</td></tr>
-                <tr><th scope="row">INV-2049</th><td>Lovelace Analytics</td><td><time datetime="2025-03-21">21 Mar 2025</time></td><td data-table="number">€15,064.50</td></tr>
-                <tr><th scope="row">INV-2048</th><td>Bletchley Instruments</td><td><time datetime="2025-03-14">14 Mar 2025</time></td><td data-table="number">€58.69</td></tr>
+                <tr><th scope="row">INV-2051</th><td>Cobol Systems BV</td><td><time datetime="2025-03-31">31 Mar 2025</time></td><td data-table-cell="number">€4,820.00</td></tr>
+                <tr><th scope="row">INV-2050</th><td>Turing Logistics</td><td><time datetime="2025-03-28">28 Mar 2025</time></td><td data-table-cell="number">€1,105.40</td></tr>
+                <tr><th scope="row">INV-2049</th><td>Lovelace Analytics</td><td><time datetime="2025-03-21">21 Mar 2025</time></td><td data-table-cell="number">€15,064.50</td></tr>
+                <tr><th scope="row">INV-2048</th><td>Bletchley Instruments</td><td><time datetime="2025-03-14">14 Mar 2025</time></td><td data-table-cell="number">€58.69</td></tr>
             </tbody>
           </table>
         </section>
@@ -308,10 +308,10 @@
                 <th scope="col">Status</th>
                 <th scope="col">Carrier</th>
                 <th scope="col">Warehouse</th>
-                <th scope="col" data-table="number">Items</th>
-                <th scope="col" data-table="number">Net</th>
-                <th scope="col" data-table="number">VAT</th>
-                <th scope="col" data-table="number">Total</th>
+                <th scope="col" data-table-cell="number">Items</th>
+                <th scope="col" data-table-cell="number">Net</th>
+                <th scope="col" data-table-cell="number">VAT</th>
+                <th scope="col" data-table-cell="number">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -323,10 +323,10 @@
                   <td><span data-badge="neutral">Open</span></td>
                   <td>DHL Express</td>
                   <td>Rotterdam</td>
-                  <td data-table="number">21</td>
-                  <td data-table="number">€8,532.87</td>
-                  <td data-table="number">€1,791.90</td>
-                  <td data-table="number">€10,324.77</td>
+                  <td data-table-cell="number">21</td>
+                  <td data-table-cell="number">€8,532.87</td>
+                  <td data-table-cell="number">€1,791.90</td>
+                  <td data-table-cell="number">€10,324.77</td>
                 </tr>
                 <tr>
                   <th scope="row">1033</th>
@@ -336,10 +336,10 @@
                   <td><span data-badge="accent">Shipped</span></td>
                   <td>DPD Classic</td>
                   <td>Leipzig</td>
-                  <td data-table="number">26</td>
-                  <td data-table="number">€5,872.37</td>
-                  <td data-table="number">€1,233.20</td>
-                  <td data-table="number">€7,105.57</td>
+                  <td data-table-cell="number">26</td>
+                  <td data-table-cell="number">€5,872.37</td>
+                  <td data-table-cell="number">€1,233.20</td>
+                  <td data-table-cell="number">€7,105.57</td>
                 </tr>
                 <tr>
                   <th scope="row">1032</th>
@@ -349,10 +349,10 @@
                   <td><span data-badge="success">Delivered</span></td>
                   <td>PostNL Parcel</td>
                   <td>Lyon</td>
-                  <td data-table="number">5</td>
-                  <td data-table="number">€7,398.62</td>
-                  <td data-table="number">€1,553.71</td>
-                  <td data-table="number">€8,952.33</td>
+                  <td data-table-cell="number">5</td>
+                  <td data-table-cell="number">€7,398.62</td>
+                  <td data-table-cell="number">€1,553.71</td>
+                  <td data-table-cell="number">€8,952.33</td>
                 </tr>
                 <tr>
                   <th scope="row">1031</th>
@@ -362,10 +362,10 @@
                   <td><span data-badge="warning">On hold</span></td>
                   <td>UPS Standard</td>
                   <td>Milan</td>
-                  <td data-table="number">7</td>
-                  <td data-table="number">€3,316.57</td>
-                  <td data-table="number">€696.48</td>
-                  <td data-table="number">€4,013.05</td>
+                  <td data-table-cell="number">7</td>
+                  <td data-table-cell="number">€3,316.57</td>
+                  <td data-table-cell="number">€696.48</td>
+                  <td data-table-cell="number">€4,013.05</td>
                 </tr>
                 <tr>
                   <th scope="row">1030</th>
@@ -375,10 +375,10 @@
                   <td><span data-badge="neutral">Open</span></td>
                   <td>FedEx International</td>
                   <td>Rotterdam</td>
-                  <td data-table="number">4</td>
-                  <td data-table="number">€8,190.95</td>
-                  <td data-table="number">€1,720.10</td>
-                  <td data-table="number">€9,911.05</td>
+                  <td data-table-cell="number">4</td>
+                  <td data-table-cell="number">€8,190.95</td>
+                  <td data-table-cell="number">€1,720.10</td>
+                  <td data-table-cell="number">€9,911.05</td>
                 </tr>
                 <tr>
                   <th scope="row">1029</th>
@@ -388,10 +388,10 @@
                   <td><span data-badge="accent">Shipped</span></td>
                   <td>DHL Express</td>
                   <td>Leipzig</td>
-                  <td data-table="number">14</td>
-                  <td data-table="number">€375.96</td>
-                  <td data-table="number">€78.95</td>
-                  <td data-table="number">€454.91</td>
+                  <td data-table-cell="number">14</td>
+                  <td data-table-cell="number">€375.96</td>
+                  <td data-table-cell="number">€78.95</td>
+                  <td data-table-cell="number">€454.91</td>
                 </tr>
                 <tr>
                   <th scope="row">1028</th>
@@ -401,10 +401,10 @@
                   <td><span data-badge="success">Delivered</span></td>
                   <td>DPD Classic</td>
                   <td>Lyon</td>
-                  <td data-table="number">28</td>
-                  <td data-table="number">€3,786.82</td>
-                  <td data-table="number">€795.23</td>
-                  <td data-table="number">€4,582.05</td>
+                  <td data-table-cell="number">28</td>
+                  <td data-table-cell="number">€3,786.82</td>
+                  <td data-table-cell="number">€795.23</td>
+                  <td data-table-cell="number">€4,582.05</td>
                 </tr>
                 <tr>
                   <th scope="row">1027</th>
@@ -414,10 +414,10 @@
                   <td><span data-badge="warning">On hold</span></td>
                   <td>PostNL Parcel</td>
                   <td>Milan</td>
-                  <td data-table="number">16</td>
-                  <td data-table="number">€852.79</td>
-                  <td data-table="number">€179.09</td>
-                  <td data-table="number">€1,031.88</td>
+                  <td data-table-cell="number">16</td>
+                  <td data-table-cell="number">€852.79</td>
+                  <td data-table-cell="number">€179.09</td>
+                  <td data-table-cell="number">€1,031.88</td>
                 </tr>
                 <tr>
                   <th scope="row">1026</th>
@@ -427,10 +427,10 @@
                   <td><span data-badge="neutral">Open</span></td>
                   <td>UPS Standard</td>
                   <td>Rotterdam</td>
-                  <td data-table="number">28</td>
-                  <td data-table="number">€569.63</td>
-                  <td data-table="number">€119.62</td>
-                  <td data-table="number">€689.25</td>
+                  <td data-table-cell="number">28</td>
+                  <td data-table-cell="number">€569.63</td>
+                  <td data-table-cell="number">€119.62</td>
+                  <td data-table-cell="number">€689.25</td>
                 </tr>
                 <tr>
                   <th scope="row">1025</th>
@@ -440,10 +440,10 @@
                   <td><span data-badge="accent">Shipped</span></td>
                   <td>FedEx International</td>
                   <td>Leipzig</td>
-                  <td data-table="number">37</td>
-                  <td data-table="number">€1,149.27</td>
-                  <td data-table="number">€241.35</td>
-                  <td data-table="number">€1,390.62</td>
+                  <td data-table-cell="number">37</td>
+                  <td data-table-cell="number">€1,149.27</td>
+                  <td data-table-cell="number">€241.35</td>
+                  <td data-table-cell="number">€1,390.62</td>
                 </tr>
                 <tr>
                   <th scope="row">1024</th>
@@ -453,10 +453,10 @@
                   <td><span data-badge="success">Delivered</span></td>
                   <td>DHL Express</td>
                   <td>Lyon</td>
-                  <td data-table="number">15</td>
-                  <td data-table="number">€5,690.41</td>
-                  <td data-table="number">€1,194.99</td>
-                  <td data-table="number">€6,885.40</td>
+                  <td data-table-cell="number">15</td>
+                  <td data-table-cell="number">€5,690.41</td>
+                  <td data-table-cell="number">€1,194.99</td>
+                  <td data-table-cell="number">€6,885.40</td>
                 </tr>
                 <tr>
                   <th scope="row">1023</th>
@@ -466,10 +466,10 @@
                   <td><span data-badge="warning">On hold</span></td>
                   <td>DPD Classic</td>
                   <td>Milan</td>
-                  <td data-table="number">38</td>
-                  <td data-table="number">€8,531.47</td>
-                  <td data-table="number">€1,791.61</td>
-                  <td data-table="number">€10,323.08</td>
+                  <td data-table-cell="number">38</td>
+                  <td data-table-cell="number">€8,531.47</td>
+                  <td data-table-cell="number">€1,791.61</td>
+                  <td data-table-cell="number">€10,323.08</td>
                 </tr>
                 <tr>
                   <th scope="row">1022</th>
@@ -479,10 +479,10 @@
                   <td><span data-badge="neutral">Open</span></td>
                   <td>PostNL Parcel</td>
                   <td>Rotterdam</td>
-                  <td data-table="number">37</td>
-                  <td data-table="number">€5,286.45</td>
-                  <td data-table="number">€1,110.15</td>
-                  <td data-table="number">€6,396.60</td>
+                  <td data-table-cell="number">37</td>
+                  <td data-table-cell="number">€5,286.45</td>
+                  <td data-table-cell="number">€1,110.15</td>
+                  <td data-table-cell="number">€6,396.60</td>
                 </tr>
                 <tr>
                   <th scope="row">1021</th>
@@ -492,10 +492,10 @@
                   <td><span data-badge="accent">Shipped</span></td>
                   <td>UPS Standard</td>
                   <td>Leipzig</td>
-                  <td data-table="number">4</td>
-                  <td data-table="number">€8,787.25</td>
-                  <td data-table="number">€1,845.32</td>
-                  <td data-table="number">€10,632.57</td>
+                  <td data-table-cell="number">4</td>
+                  <td data-table-cell="number">€8,787.25</td>
+                  <td data-table-cell="number">€1,845.32</td>
+                  <td data-table-cell="number">€10,632.57</td>
                 </tr>
                 <tr>
                   <th scope="row">1020</th>
@@ -505,10 +505,10 @@
                   <td><span data-badge="success">Delivered</span></td>
                   <td>FedEx International</td>
                   <td>Lyon</td>
-                  <td data-table="number">3</td>
-                  <td data-table="number">€5,027.72</td>
-                  <td data-table="number">€1,055.82</td>
-                  <td data-table="number">€6,083.54</td>
+                  <td data-table-cell="number">3</td>
+                  <td data-table-cell="number">€5,027.72</td>
+                  <td data-table-cell="number">€1,055.82</td>
+                  <td data-table-cell="number">€6,083.54</td>
                 </tr>
                 <tr>
                   <th scope="row">1019</th>
@@ -518,10 +518,10 @@
                   <td><span data-badge="warning">On hold</span></td>
                   <td>DHL Express</td>
                   <td>Milan</td>
-                  <td data-table="number">9</td>
-                  <td data-table="number">€2,634.90</td>
-                  <td data-table="number">€553.33</td>
-                  <td data-table="number">€3,188.23</td>
+                  <td data-table-cell="number">9</td>
+                  <td data-table-cell="number">€2,634.90</td>
+                  <td data-table-cell="number">€553.33</td>
+                  <td data-table-cell="number">€3,188.23</td>
                 </tr>
             </tbody>
           </table>

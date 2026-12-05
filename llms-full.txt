@@ -105,7 +105,7 @@ The frame of every app screen: the [app shell](https://odonckers.github.io/domes
             <p>2</p>
             <p><span data-badge="danger">Needs attention</span></p>
           </section>
-          <section data-dashboard="full" aria-labelledby="recent-title">
+          <section data-dashboard-tile="full" aria-labelledby="recent-title">
             <h2 id="recent-title">Recent orders</h2>
             <section data-scroll="inline" aria-labelledby="recent-caption" tabindex="0">
               <table data-table>
@@ -115,7 +115,7 @@ The frame of every app screen: the [app shell](https://odonckers.github.io/domes
                     <th scope="col">Order</th>
                     <th scope="col">Customer</th>
                     <th scope="col">Status</th>
-                    <th scope="col" data-table="number">Total</th>
+                    <th scope="col" data-table-cell="number">Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -123,31 +123,31 @@ The frame of every app screen: the [app shell](https://odonckers.github.io/domes
                     <th scope="row"><a href="#nw-2051">NW-2051</a></th>
                     <td>Maple Street Bakery</td>
                     <td><span data-badge="warning">Open</span></td>
-                    <td data-table="number">$216.00</td>
+                    <td data-table-cell="number">$216.00</td>
                   </tr>
                   <tr>
                     <th scope="row"><a href="#nw-2050">NW-2050</a></th>
                     <td>Harbor Lane Café</td>
                     <td><span data-badge="accent">Packed</span></td>
-                    <td data-table="number">$126.00</td>
+                    <td data-table-cell="number">$126.00</td>
                   </tr>
                   <tr>
                     <th scope="row"><a href="#nw-2049">NW-2049</a></th>
                     <td>Riverside Dental</td>
                     <td><span data-badge="success">Delivered</span></td>
-                    <td data-table="number">$185.00</td>
+                    <td data-table-cell="number">$185.00</td>
                   </tr>
                   <tr>
                     <th scope="row"><a href="#nw-2048">NW-2048</a></th>
                     <td>Summit Climbing Gym</td>
                     <td><span data-badge>Shipped</span></td>
-                    <td data-table="number">$255.00</td>
+                    <td data-table-cell="number">$255.00</td>
                   </tr>
                   <tr>
                     <th scope="row"><a href="#nw-2047">NW-2047</a></th>
                     <td>Pine &amp; Co. Interiors</td>
                     <td><span data-badge="danger">Late</span></td>
-                    <td data-table="number">$345.00</td>
+                    <td data-table-cell="number">$345.00</td>
                   </tr>
                 </tbody>
               </table>
@@ -370,7 +370,7 @@ Every attribute, word, class, custom element and custom property a page may use,
 Attributes (words combine, space-separated, where it makes sense: `data-button="primary small"`):
 
 - `data-action-bar`: bare ([docs](https://odonckers.github.io/domestic-ui/layouts/action-bar.md))
-- `data-alert`: `danger`, `dismiss`, `info`, `success`, `toasts`, `warning` ([docs](https://odonckers.github.io/domestic-ui/patterns/alerts.md))
+- `data-alert`: `danger`, `info`, `success`, `warning` ([docs](https://odonckers.github.io/domestic-ui/patterns/alerts.md))
 - `data-app-shell`: bare, or `contained`, `page` ([docs](https://odonckers.github.io/domestic-ui/patterns/app-shell.md))
 - `data-badge`: bare, or `accent`, `danger`, `neutral`, `outline`, `primary`, `success`, `warning` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/badge.md))
 - `data-band`: bare, or `hero` ([docs](https://odonckers.github.io/domestic-ui/layouts/page.md))
@@ -379,11 +379,14 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-card`: bare, or `link` ([docs](https://odonckers.github.io/domestic-ui/patterns/card.md))
 - `data-color-scheme`: bare, or `dark`, `light` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-contrast`: bare, or `more` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
-- `data-dashboard`: bare, or `full`, `wide` ([docs](https://odonckers.github.io/domestic-ui/patterns/dashboard.md))
+- `data-dashboard`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/dashboard.md))
+- `data-dashboard-tile`: `full`, `wide` ([docs](https://odonckers.github.io/domestic-ui/patterns/dashboard.md))
 - `data-density`: `comfortable`, `compact` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
 - `data-dialog`: bare, or `drawer`, `end`, `start` ([docs](https://odonckers.github.io/domestic-ui/patterns/dialog.md))
 - `data-disclosure`: `accordion`, `plain` ([docs](https://odonckers.github.io/domestic-ui/patterns/disclosure.md))
-- `data-field`: bare, or `error`, `hint` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/field.md))
+- `data-field`: bare ([docs](https://odonckers.github.io/domestic-ui/components/atoms/field.md))
+- `data-field-error`: bare ([docs](https://odonckers.github.io/domestic-ui/components/atoms/field.md))
+- `data-field-hint`: bare ([docs](https://odonckers.github.io/domestic-ui/components/atoms/field.md))
 - `data-filter-bar`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/filter-bar.md))
 - `data-form-sections`: bare ([docs](https://odonckers.github.io/domestic-ui/patterns/large-forms.md))
 - `data-icon`: bare, or `mirror` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/icon.md))
@@ -398,7 +401,8 @@ Attributes (words combine, space-separated, where it makes sense: `data-button="
 - `data-scroll`: `block`, `inline` ([docs](https://odonckers.github.io/domestic-ui/layouts/scroll.md))
 - `data-split`: bare, or `1:1`, `1:2`, `2:1` ([docs](https://odonckers.github.io/domestic-ui/patterns/split.md))
 - `data-surface`: `inverse` ([docs](https://odonckers.github.io/domestic-ui/principles/theming.md))
-- `data-table`: bare, or `number`, `sortable`, `sticky` ([docs](https://odonckers.github.io/domestic-ui/patterns/data-table.md))
+- `data-table`: bare, or `sticky` ([docs](https://odonckers.github.io/domestic-ui/patterns/data-table.md))
+- `data-table-cell`: `number`, `sortable` ([docs](https://odonckers.github.io/domestic-ui/patterns/data-table.md))
 - `data-text`: `lead`, `muted`, `small` ([docs](https://odonckers.github.io/domestic-ui/components/atoms/text.md))
 - `data-theme`: `calm`, `compact`, `neutral`, `soft` ([docs](https://odonckers.github.io/domestic-ui/principles/themes.md))
 
@@ -951,8 +955,8 @@ both densities side by side. [`explainers/density.md`](https://odonckers.github.
     <div data-field>
       <label for="forest-email">Email</label>
       <input id="forest-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="forest-email-hint forest-email-error">
-      <p id="forest-email-hint" data-field="hint">Release notes go to this address.</p>
-      <p id="forest-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+      <p id="forest-email-hint" data-field-hint>Release notes go to this address.</p>
+      <p id="forest-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
     </div>
     <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
     <div class="cluster">
@@ -1148,7 +1152,7 @@ The theme menu in the app bar of these docs applies a theme to every page and re
   <div data-field>
     <label for="preview-customer">Customer</label>
     <input id="preview-customer" name="customer" type="text" value="Ada Lovelace" aria-describedby="preview-customer-hint">
-    <p id="preview-customer-hint" data-field="hint">As it appears on the invoice.</p>
+    <p id="preview-customer-hint" data-field-hint>As it appears on the invoice.</p>
   </div>
   <p class="cluster">
     <span data-badge>Draft</span>
@@ -1169,11 +1173,11 @@ The theme menu in the app bar of these docs applies a theme to every page and re
         <table data-table>
           <caption id="preview-caption">Items in order 1042</caption>
           <thead>
-            <tr><th scope="col">Item</th><th scope="col" data-table="number">Qty</th><th scope="col" data-table="number">Total</th></tr>
+            <tr><th scope="col">Item</th><th scope="col" data-table-cell="number">Qty</th><th scope="col" data-table-cell="number">Total</th></tr>
           </thead>
           <tbody>
-            <tr><td>Brass gears</td><td data-table="number">12</td><td data-table="number">€ 480.00</td></tr>
-            <tr><td>Punched cards</td><td data-table="number">500</td><td data-table="number">€ 760.00</td></tr>
+            <tr><td>Brass gears</td><td data-table-cell="number">12</td><td data-table-cell="number">€ 480.00</td></tr>
+            <tr><td>Punched cards</td><td data-table-cell="number">500</td><td data-table-cell="number">€ 760.00</td></tr>
           </tbody>
         </table>
       </section>
@@ -1225,8 +1229,8 @@ The theme menu in the app bar of these docs applies a theme to every page and re
       <div data-field>
         <label for="calm-email">Email</label>
         <input id="calm-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="calm-email-hint calm-email-error">
-        <p id="calm-email-hint" data-field="hint">Release notes go to this address.</p>
-        <p id="calm-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+        <p id="calm-email-hint" data-field-hint>Release notes go to this address.</p>
+        <p id="calm-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
       </div>
       <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
       <div class="cluster">
@@ -1284,8 +1288,8 @@ The theme menu in the app bar of these docs applies a theme to every page and re
       <div data-field>
         <label for="soft-email">Email</label>
         <input id="soft-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="soft-email-hint soft-email-error">
-        <p id="soft-email-hint" data-field="hint">Release notes go to this address.</p>
-        <p id="soft-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+        <p id="soft-email-hint" data-field-hint>Release notes go to this address.</p>
+        <p id="soft-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
       </div>
       <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
       <div class="cluster">
@@ -1343,8 +1347,8 @@ The theme menu in the app bar of these docs applies a theme to every page and re
       <div data-field>
         <label for="neutral-email">Email</label>
         <input id="neutral-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="neutral-email-hint neutral-email-error">
-        <p id="neutral-email-hint" data-field="hint">Release notes go to this address.</p>
-        <p id="neutral-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+        <p id="neutral-email-hint" data-field-hint>Release notes go to this address.</p>
+        <p id="neutral-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
       </div>
       <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
       <div class="cluster">
@@ -1402,8 +1406,8 @@ The theme menu in the app bar of these docs applies a theme to every page and re
       <div data-field>
         <label for="compact-email">Email</label>
         <input id="compact-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="compact-email-hint compact-email-error">
-        <p id="compact-email-hint" data-field="hint">Release notes go to this address.</p>
-        <p id="compact-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+        <p id="compact-email-hint" data-field-hint>Release notes go to this address.</p>
+        <p id="compact-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
       </div>
       <label><input type="checkbox" role="switch" name="notify" checked> Notify subscribers</label>
       <div class="cluster">
@@ -1697,7 +1701,7 @@ In the `<head>` of the live example above.
 
 ```html
 <button type="button" data-toast="success">Save</button>
-<dui-toaster data-alert="toasts" role="status"></dui-toaster>
+<dui-toaster role="status"></dui-toaster>
 ```
 
 #### Motion scale
@@ -1962,7 +1966,7 @@ In the `<head>` of the live example above.
       </footer>
     </form>
   </dialog>
-  <dui-toaster data-alert="toasts" role="status"></dui-toaster>
+  <dui-toaster role="status"></dui-toaster>
 </div>
 ```
 
@@ -2047,7 +2051,7 @@ Each of these is a choice between valid options, not a standard.
     leading edge and a tint, never color alone. The count is a `role="status"` element present from load.
   - **Our choice:** a sticky table header sticks to the nearest scroll container, so a sticky table goes in
     `data-scroll="block inline"` (at most `--dui-size-pane` tall) or in none. Numeric columns are marked per
-    cell with the same attribute (`data-table="number"`), because words on the table cannot target a column.
+    cell with the same attribute (`data-table-cell="number"`), because words on the table cannot target a column.
 - **Our choice:** layout primitives come from [Every Layout](https://every-layout.dev/)'s
   Stack, Cluster and Grid. Their custom properties are registered with
   [`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/@property) as non-inheriting,
@@ -2151,7 +2155,7 @@ are shown in [`examples/layouts/`](https://odonckers.github.io/domestic-ui/index
 | --- | --- |
 | `data-list-detail` | A list of links (`aria-current` on the selected one) beside a labelled detail; the detail scrolls on its own when side by side |
 | `data-split="[1:1 \| 1:2 \| 2:1]"` | Two regions side by side at a ratio |
-| `data-dashboard`, `data-dashboard="wide \| full"` on a tile | Headed tiles on raised surfaces that reflow without media queries |
+| `data-dashboard`, `data-dashboard-tile="wide \| full"` on a tile | Headed tiles on raised surfaces that reflow without media queries |
 | `data-action-bar` | A form's buttons in a bar that sticks to the bottom of the scroll area and never hides the focused field |
 | `data-app-shell`, `data-app-shell="contained"` | The frame of an application: `<header>`, a primary sidebar (`<nav>`), `<main>`, an optional auxiliary `<aside>` and `<footer>` in named grid areas; `<dui-app-shell>` makes the sidebars collapsible and drawers when narrow |
 
@@ -4569,7 +4573,7 @@ _Diagram: A field is one form entry in the content area: the label, the control,
 <div data-field>
   <label for="f-name">Display name</label>
   <input id="f-name" name="display-name" type="text" autocomplete="nickname" aria-describedby="f-name-hint">
-  <p id="f-name-hint" data-field="hint">Shown next to your comments.</p>
+  <p id="f-name-hint" data-field-hint>Shown next to your comments.</p>
 </div>
 ```
 
@@ -4579,8 +4583,8 @@ _Diagram: A field is one form entry in the content area: the label, the control,
 <div data-field>
   <label for="f-email">Email</label>
   <input id="f-email" name="email" type="email" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="f-email-hint f-email-error">
-  <p id="f-email-hint" data-field="hint">We only use this to reply.</p>
-  <p id="f-email-error" data-field="error">Error: enter an email address like name@example.com.</p>
+  <p id="f-email-hint" data-field-hint>We only use this to reply.</p>
+  <p id="f-email-error" data-field-error>Error: enter an email address like name@example.com.</p>
 </div>
 ```
 
@@ -4591,7 +4595,7 @@ _Diagram: A field is one form entry in the content area: the label, the control,
   <div data-field>
     <label for="f-code">Invite code</label>
     <input id="f-code" name="code" type="text" required minlength="6" aria-describedby="f-code-hint">
-    <p id="f-code-hint" data-field="hint">Six characters or more.</p>
+    <p id="f-code-hint" data-field-hint>Six characters or more.</p>
   </div>
   <div class="cluster">
     <button type="submit">Join</button>
@@ -4606,19 +4610,19 @@ _Diagram: A field is one form entry in the content area: the label, the control,
   <legend>Size</legend>
   <label><input type="radio" name="size" value="s"> Small</label>
   <label><input type="radio" name="size" value="m"> Medium</label>
-  <p id="f-size-error" data-field="error">Error: choose a size.</p>
+  <p id="f-size-error" data-field-error>Error: choose a size.</p>
 </fieldset>
 ```
 
 ### Attributes
 
-`data-field` on the wrapper, `data-field="hint"` and `data-field="error"` on the messages
+`data-field` on the wrapper, `data-field-hint` and `data-field-error` on the messages
 
 | Attribute or value | Where | Effect |
 | --- | --- | --- |
 | `data-field` | the wrapper (a `<div>`, or a `<fieldset>` for groups) |  |
-| `data-field="hint"` | the hint |  |
-| `data-field="error"` | the error message |  |
+| `data-field-hint` | the hint |  |
+| `data-field-error` | the error message |  |
 
 - The wrapper is a `<div>`, or a `<fieldset>` for a group of controls.
 - Hide an error that does not apply with `hidden`, and remove its id from `aria-describedby`.
@@ -4945,7 +4949,7 @@ From [`css/components/organisms/README.md`](https://github.com/odonckers/domesti
 - **Our choice:** the data table has hairline row separators and no zebra stripes; the row under the pointer gets the raised surface, and cells use the 14px interface size.
 - **Our choice:** a selected row is marked by its checked checkbox, a bar on its leading edge and a tint, never color alone; the count is a `role="status"` element in the page from load, and the bulk actions are disabled until a row is selected. The "select all" checkbox is added by the script, since it would do nothing without it.
 - **Our choice:** a sticky table header sticks to the nearest scroll container: put the table in `data-scroll="block inline"` (at most `--dui-size-pane` tall), or in no scroll container to stick to the viewport. In `data-scroll="inline"` alone it cannot stick.
-- **Our choice:** numeric columns are marked per cell (`data-table="number"`), the same attribute as the table, because words on the table cannot target a column.
+- **Our choice:** numeric columns are marked per cell (`data-table-cell="number"`), the same attribute as the table, because words on the table cannot target a column.
 - **Our choice:** every organism and layout switches with a container query on its own box, not a media query, because it sits in regions of any width (a split, an app shell's main area). Container query conditions cannot read custom properties, so each breakpoint is a length written in the file header.
 
 ### Not shipped, and why
@@ -5120,13 +5124,13 @@ _Diagram: An alert is a notice at the top of the content area under the heading,
 | Attribute or value | Effect |
 | --- | --- |
 | `data-alert="info \| success \| warning \| danger"` | an inline alert with a tone |
-| `data-alert="toasts"` | the toast region (fixed position) |
-| `data-alert="dismiss"` | a toast's dismiss button |
+| `<dui-toaster role="status">` | the toast region (fixed position) |
+| `<button> as a toast's last child` | its dismiss button |
 | `role="status" \| role="alert"` | native ARIA live regions |
 
 #### Toasts
 
-`data-alert="toasts"` on a fixed region, plus the `<dui-toaster>` web component (`web-components/dui-toaster.js`) for a `show()` method and dismiss buttons. The region is `role="status"` and in the page from the start. Each toast has a Dismiss button. A toast is a status, not a dialog: it never takes focus. See `explainers/toast.md`.
+A fixed `<dui-toaster>` region, whose web component (`web-components/dui-toaster.js`) adds a `show()` method and dismiss buttons. The region is `role="status"` and in the page from the start. Each toast has a Dismiss button. A toast is a status, not a dialog: it never takes focus. See `explainers/toast.md`.
 
 #### Motion
 
@@ -5902,7 +5906,7 @@ _Diagram: Site search sits in the app bar as a search input with a Search button
     <label for="guide-search">Search the guides</label>
     <input id="guide-search" type="search" name="q" autocomplete="off" aria-describedby="guide-search-hint">
     <button type="submit">Search</button>
-    <p id="guide-search-hint" data-field="hint">Try "tokens" or "dialog".</p>
+    <p id="guide-search-hint" data-field-hint>Try "tokens" or "dialog".</p>
   </form>
 </search>
 ```
@@ -7093,7 +7097,7 @@ _Diagram: A dashboard fills the content area with a grid of headed summary secti
     <p><strong>5</strong> quotes worth €21,700</p>
     <p><a href="?view=quotes&amp;status=pending">Review quotes</a></p>
   </section>
-  <section data-dashboard="wide" aria-labelledby="tile-recent-title">
+  <section data-dashboard-tile="wide" aria-labelledby="tile-recent-title">
     <h3 id="tile-recent-title">Recent invoices</h3>
     <section data-scroll="inline" aria-labelledby="recent-invoices" tabindex="0">
       <table>
@@ -7123,7 +7127,7 @@ _Diagram: A dashboard fills the content area with a grid of headed summary secti
     <p><strong>23</strong> parcels, 2 delayed at customs</p>
     <p><a href="?view=shipments">Track shipments</a></p>
   </section>
-  <section data-dashboard="full" aria-labelledby="tile-tasks-title">
+  <section data-dashboard-tile="full" aria-labelledby="tile-tasks-title">
     <h3 id="tile-tasks-title">Tasks for today</h3>
     <p>Approve credit note CN-2025-0013, call Orbital Mechanics GmbH about invoice INV-2025-0316, and confirm the April price list.</p>
   </section>
@@ -7135,8 +7139,8 @@ _Diagram: A dashboard fills the content area with a grid of headed summary secti
 | Attribute or value | Where | Effect |
 | --- | --- | --- |
 | `data-dashboard` | the wrapper (a `<div>`, or a `<ul>` of tiles) |  |
-| `data-dashboard="wide"` | a tile | two columns when they fit, else one |
-| `data-dashboard="full"` | a tile | the whole row |
+| `data-dashboard-tile="wide"` | a tile | two columns when they fit, else one |
+| `data-dashboard-tile="full"` | a tile | the whole row |
 
 Tiles: `<section aria-labelledby>` (or `<article>`, `<li>`) with a heading first.
 
@@ -7194,11 +7198,11 @@ _Diagram: A data table fills the content area under the page heading: a caption,
       <caption id="sort-caption">Recent orders</caption>
       <thead>
         <tr>
-          <th scope="col" data-table="sortable">Order</th>
-          <th scope="col" data-table="sortable">Customer</th>
-          <th scope="col" data-table="sortable">Placed</th>
-          <th scope="col" data-table="sortable">Status</th>
-          <th scope="col" data-table="sortable number">Total</th>
+          <th scope="col" data-table-cell="sortable">Order</th>
+          <th scope="col" data-table-cell="sortable">Customer</th>
+          <th scope="col" data-table-cell="sortable">Placed</th>
+          <th scope="col" data-table-cell="sortable">Status</th>
+          <th scope="col" data-table-cell="sortable number">Total</th>
         </tr>
       </thead>
       <tbody>
@@ -7207,56 +7211,56 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td>Analytical Engines Ltd.</td>
           <td><time datetime="2025-03-12">12 Mar 2025</time></td>
           <td><span data-badge="accent">Shipped</span></td>
-          <td data-table="number">€1,240.00</td>
+          <td data-table-cell="number">€1,240.00</td>
         </tr>
         <tr>
           <th scope="row">1041</th>
           <td>Bletchley Instruments</td>
           <td><time datetime="2025-03-10">10 Mar 2025</time></td>
           <td><span data-badge="success">Delivered</span></td>
-          <td data-table="number">€48.50</td>
+          <td data-table-cell="number">€48.50</td>
         </tr>
         <tr>
           <th scope="row">1040</th>
           <td>Cobol Systems BV</td>
           <td><time datetime="2025-03-09">9 Mar 2025</time></td>
           <td><span data-badge="neutral">Open</span></td>
-          <td data-table="number">€3,980.00</td>
+          <td data-table-cell="number">€3,980.00</td>
         </tr>
         <tr>
           <th scope="row">1039</th>
           <td>Orbital Mechanics GmbH</td>
           <td><time datetime="2025-03-07">7 Mar 2025</time></td>
           <td><span data-badge="warning">On hold</span></td>
-          <td data-table="number">€615.90</td>
+          <td data-table-cell="number">€615.90</td>
         </tr>
         <tr>
           <th scope="row">1038</th>
           <td>Difference Engine Works</td>
           <td><time datetime="2025-02-27">27 Feb 2025</time></td>
           <td><span data-badge="success">Delivered</span></td>
-          <td data-table="number">€310.25</td>
+          <td data-table-cell="number">€310.25</td>
         </tr>
         <tr>
           <th scope="row">1037</th>
           <td>Hollerith Tabulating Co.</td>
           <td><time datetime="2025-03-01">1 Mar 2025</time></td>
           <td><span data-badge="danger">Cancelled</span></td>
-          <td data-table="number">€72.00</td>
+          <td data-table-cell="number">€72.00</td>
         </tr>
         <tr>
           <th scope="row">1036</th>
           <td>Lovelace Analytics</td>
           <td><time datetime="2025-02-24">24 Feb 2025</time></td>
           <td><span data-badge="accent">Shipped</span></td>
-          <td data-table="number">€12,450.00</td>
+          <td data-table-cell="number">€12,450.00</td>
         </tr>
         <tr>
           <th scope="row">1035</th>
           <td>Turing Logistics</td>
           <td><time datetime="2025-02-28">28 Feb 2025</time></td>
           <td><span data-badge="neutral">Open</span></td>
-          <td data-table="number">€905.10</td>
+          <td data-table-cell="number">€905.10</td>
         </tr>
       </tbody>
     </table>
@@ -7287,7 +7291,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <th scope="col">Customer</th>
             <th scope="col">Placed</th>
             <th scope="col">Status</th>
-            <th scope="col" data-table="number">Total</th>
+            <th scope="col" data-table-cell="number">Total</th>
           </tr>
         </thead>
         <tbody>
@@ -7297,7 +7301,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Analytical Engines Ltd.</td>
             <td><time datetime="2025-03-12">12 Mar 2025</time></td>
             <td><span data-badge="accent">Shipped</span></td>
-            <td data-table="number">€1,240.00</td>
+            <td data-table-cell="number">€1,240.00</td>
           </tr>
           <tr>
             <td><label><input type="checkbox" name="orders[]" value="1041"><span class="visually-hidden">Select order 1041</span></label></td>
@@ -7305,7 +7309,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Bletchley Instruments</td>
             <td><time datetime="2025-03-10">10 Mar 2025</time></td>
             <td><span data-badge="success">Delivered</span></td>
-            <td data-table="number">€48.50</td>
+            <td data-table-cell="number">€48.50</td>
           </tr>
           <tr>
             <td><label><input type="checkbox" name="orders[]" value="1040"><span class="visually-hidden">Select order 1040</span></label></td>
@@ -7313,7 +7317,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Cobol Systems BV</td>
             <td><time datetime="2025-03-09">9 Mar 2025</time></td>
             <td><span data-badge="neutral">Open</span></td>
-            <td data-table="number">€3,980.00</td>
+            <td data-table-cell="number">€3,980.00</td>
           </tr>
           <tr>
             <td><label><input type="checkbox" name="orders[]" value="1039"><span class="visually-hidden">Select order 1039</span></label></td>
@@ -7321,7 +7325,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Orbital Mechanics GmbH</td>
             <td><time datetime="2025-03-07">7 Mar 2025</time></td>
             <td><span data-badge="warning">On hold</span></td>
-            <td data-table="number">€615.90</td>
+            <td data-table-cell="number">€615.90</td>
           </tr>
           <tr>
             <td><label><input type="checkbox" name="orders[]" value="1038"><span class="visually-hidden">Select order 1038</span></label></td>
@@ -7329,7 +7333,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Difference Engine Works</td>
             <td><time datetime="2025-02-27">27 Feb 2025</time></td>
             <td><span data-badge="success">Delivered</span></td>
-            <td data-table="number">€310.25</td>
+            <td data-table-cell="number">€310.25</td>
           </tr>
           <tr>
             <td><label><input type="checkbox" name="orders[]" value="1037"><span class="visually-hidden">Select order 1037</span></label></td>
@@ -7337,7 +7341,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
             <td>Hollerith Tabulating Co.</td>
             <td><time datetime="2025-03-01">1 Mar 2025</time></td>
             <td><span data-badge="danger">Cancelled</span></td>
-            <td data-table="number">€72.00</td>
+            <td data-table-cell="number">€72.00</td>
           </tr>
         </tbody>
       </table>
@@ -7359,7 +7363,7 @@ _Diagram: A data table fills the content area under the page heading: a caption,
         <th scope="col">Customer</th>
         <th scope="col">Placed</th>
         <th scope="col">Status</th>
-        <th scope="col" data-table="number">Total</th>
+        <th scope="col" data-table-cell="number">Total</th>
       </tr>
     </thead>
     <tbody>
@@ -7383,13 +7387,13 @@ _Diagram: A data table fills the content area under the page heading: a caption,
   <table data-table id="loading-table">
     <caption id="loading-caption">Invoices</caption>
     <thead>
-      <tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col" data-table="number">Amount</th></tr>
+      <tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col" data-table-cell="number">Amount</th></tr>
     </thead>
     <tbody>
-        <tr><th scope="row">INV-2051</th><td>Cobol Systems BV</td><td><time datetime="2025-03-31">31 Mar 2025</time></td><td data-table="number">€4,820.00</td></tr>
-        <tr><th scope="row">INV-2050</th><td>Turing Logistics</td><td><time datetime="2025-03-28">28 Mar 2025</time></td><td data-table="number">€1,105.40</td></tr>
-        <tr><th scope="row">INV-2049</th><td>Lovelace Analytics</td><td><time datetime="2025-03-21">21 Mar 2025</time></td><td data-table="number">€15,064.50</td></tr>
-        <tr><th scope="row">INV-2048</th><td>Bletchley Instruments</td><td><time datetime="2025-03-14">14 Mar 2025</time></td><td data-table="number">€58.69</td></tr>
+        <tr><th scope="row">INV-2051</th><td>Cobol Systems BV</td><td><time datetime="2025-03-31">31 Mar 2025</time></td><td data-table-cell="number">€4,820.00</td></tr>
+        <tr><th scope="row">INV-2050</th><td>Turing Logistics</td><td><time datetime="2025-03-28">28 Mar 2025</time></td><td data-table-cell="number">€1,105.40</td></tr>
+        <tr><th scope="row">INV-2049</th><td>Lovelace Analytics</td><td><time datetime="2025-03-21">21 Mar 2025</time></td><td data-table-cell="number">€15,064.50</td></tr>
+        <tr><th scope="row">INV-2048</th><td>Bletchley Instruments</td><td><time datetime="2025-03-14">14 Mar 2025</time></td><td data-table-cell="number">€58.69</td></tr>
     </tbody>
   </table>
 </section>
@@ -7415,10 +7419,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
         <th scope="col">Status</th>
         <th scope="col">Carrier</th>
         <th scope="col">Warehouse</th>
-        <th scope="col" data-table="number">Items</th>
-        <th scope="col" data-table="number">Net</th>
-        <th scope="col" data-table="number">VAT</th>
-        <th scope="col" data-table="number">Total</th>
+        <th scope="col" data-table-cell="number">Items</th>
+        <th scope="col" data-table-cell="number">Net</th>
+        <th scope="col" data-table-cell="number">VAT</th>
+        <th scope="col" data-table-cell="number">Total</th>
       </tr>
     </thead>
     <tbody>
@@ -7430,10 +7434,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="neutral">Open</span></td>
           <td>DHL Express</td>
           <td>Rotterdam</td>
-          <td data-table="number">21</td>
-          <td data-table="number">€8,532.87</td>
-          <td data-table="number">€1,791.90</td>
-          <td data-table="number">€10,324.77</td>
+          <td data-table-cell="number">21</td>
+          <td data-table-cell="number">€8,532.87</td>
+          <td data-table-cell="number">€1,791.90</td>
+          <td data-table-cell="number">€10,324.77</td>
         </tr>
         <tr>
           <th scope="row">1033</th>
@@ -7443,10 +7447,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="accent">Shipped</span></td>
           <td>DPD Classic</td>
           <td>Leipzig</td>
-          <td data-table="number">26</td>
-          <td data-table="number">€5,872.37</td>
-          <td data-table="number">€1,233.20</td>
-          <td data-table="number">€7,105.57</td>
+          <td data-table-cell="number">26</td>
+          <td data-table-cell="number">€5,872.37</td>
+          <td data-table-cell="number">€1,233.20</td>
+          <td data-table-cell="number">€7,105.57</td>
         </tr>
         <tr>
           <th scope="row">1032</th>
@@ -7456,10 +7460,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="success">Delivered</span></td>
           <td>PostNL Parcel</td>
           <td>Lyon</td>
-          <td data-table="number">5</td>
-          <td data-table="number">€7,398.62</td>
-          <td data-table="number">€1,553.71</td>
-          <td data-table="number">€8,952.33</td>
+          <td data-table-cell="number">5</td>
+          <td data-table-cell="number">€7,398.62</td>
+          <td data-table-cell="number">€1,553.71</td>
+          <td data-table-cell="number">€8,952.33</td>
         </tr>
         <tr>
           <th scope="row">1031</th>
@@ -7469,10 +7473,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="warning">On hold</span></td>
           <td>UPS Standard</td>
           <td>Milan</td>
-          <td data-table="number">7</td>
-          <td data-table="number">€3,316.57</td>
-          <td data-table="number">€696.48</td>
-          <td data-table="number">€4,013.05</td>
+          <td data-table-cell="number">7</td>
+          <td data-table-cell="number">€3,316.57</td>
+          <td data-table-cell="number">€696.48</td>
+          <td data-table-cell="number">€4,013.05</td>
         </tr>
         <tr>
           <th scope="row">1030</th>
@@ -7482,10 +7486,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="neutral">Open</span></td>
           <td>FedEx International</td>
           <td>Rotterdam</td>
-          <td data-table="number">4</td>
-          <td data-table="number">€8,190.95</td>
-          <td data-table="number">€1,720.10</td>
-          <td data-table="number">€9,911.05</td>
+          <td data-table-cell="number">4</td>
+          <td data-table-cell="number">€8,190.95</td>
+          <td data-table-cell="number">€1,720.10</td>
+          <td data-table-cell="number">€9,911.05</td>
         </tr>
         <tr>
           <th scope="row">1029</th>
@@ -7495,10 +7499,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="accent">Shipped</span></td>
           <td>DHL Express</td>
           <td>Leipzig</td>
-          <td data-table="number">14</td>
-          <td data-table="number">€375.96</td>
-          <td data-table="number">€78.95</td>
-          <td data-table="number">€454.91</td>
+          <td data-table-cell="number">14</td>
+          <td data-table-cell="number">€375.96</td>
+          <td data-table-cell="number">€78.95</td>
+          <td data-table-cell="number">€454.91</td>
         </tr>
         <tr>
           <th scope="row">1028</th>
@@ -7508,10 +7512,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="success">Delivered</span></td>
           <td>DPD Classic</td>
           <td>Lyon</td>
-          <td data-table="number">28</td>
-          <td data-table="number">€3,786.82</td>
-          <td data-table="number">€795.23</td>
-          <td data-table="number">€4,582.05</td>
+          <td data-table-cell="number">28</td>
+          <td data-table-cell="number">€3,786.82</td>
+          <td data-table-cell="number">€795.23</td>
+          <td data-table-cell="number">€4,582.05</td>
         </tr>
         <tr>
           <th scope="row">1027</th>
@@ -7521,10 +7525,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="warning">On hold</span></td>
           <td>PostNL Parcel</td>
           <td>Milan</td>
-          <td data-table="number">16</td>
-          <td data-table="number">€852.79</td>
-          <td data-table="number">€179.09</td>
-          <td data-table="number">€1,031.88</td>
+          <td data-table-cell="number">16</td>
+          <td data-table-cell="number">€852.79</td>
+          <td data-table-cell="number">€179.09</td>
+          <td data-table-cell="number">€1,031.88</td>
         </tr>
         <tr>
           <th scope="row">1026</th>
@@ -7534,10 +7538,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="neutral">Open</span></td>
           <td>UPS Standard</td>
           <td>Rotterdam</td>
-          <td data-table="number">28</td>
-          <td data-table="number">€569.63</td>
-          <td data-table="number">€119.62</td>
-          <td data-table="number">€689.25</td>
+          <td data-table-cell="number">28</td>
+          <td data-table-cell="number">€569.63</td>
+          <td data-table-cell="number">€119.62</td>
+          <td data-table-cell="number">€689.25</td>
         </tr>
         <tr>
           <th scope="row">1025</th>
@@ -7547,10 +7551,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="accent">Shipped</span></td>
           <td>FedEx International</td>
           <td>Leipzig</td>
-          <td data-table="number">37</td>
-          <td data-table="number">€1,149.27</td>
-          <td data-table="number">€241.35</td>
-          <td data-table="number">€1,390.62</td>
+          <td data-table-cell="number">37</td>
+          <td data-table-cell="number">€1,149.27</td>
+          <td data-table-cell="number">€241.35</td>
+          <td data-table-cell="number">€1,390.62</td>
         </tr>
         <tr>
           <th scope="row">1024</th>
@@ -7560,10 +7564,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="success">Delivered</span></td>
           <td>DHL Express</td>
           <td>Lyon</td>
-          <td data-table="number">15</td>
-          <td data-table="number">€5,690.41</td>
-          <td data-table="number">€1,194.99</td>
-          <td data-table="number">€6,885.40</td>
+          <td data-table-cell="number">15</td>
+          <td data-table-cell="number">€5,690.41</td>
+          <td data-table-cell="number">€1,194.99</td>
+          <td data-table-cell="number">€6,885.40</td>
         </tr>
         <tr>
           <th scope="row">1023</th>
@@ -7573,10 +7577,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="warning">On hold</span></td>
           <td>DPD Classic</td>
           <td>Milan</td>
-          <td data-table="number">38</td>
-          <td data-table="number">€8,531.47</td>
-          <td data-table="number">€1,791.61</td>
-          <td data-table="number">€10,323.08</td>
+          <td data-table-cell="number">38</td>
+          <td data-table-cell="number">€8,531.47</td>
+          <td data-table-cell="number">€1,791.61</td>
+          <td data-table-cell="number">€10,323.08</td>
         </tr>
         <tr>
           <th scope="row">1022</th>
@@ -7586,10 +7590,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="neutral">Open</span></td>
           <td>PostNL Parcel</td>
           <td>Rotterdam</td>
-          <td data-table="number">37</td>
-          <td data-table="number">€5,286.45</td>
-          <td data-table="number">€1,110.15</td>
-          <td data-table="number">€6,396.60</td>
+          <td data-table-cell="number">37</td>
+          <td data-table-cell="number">€5,286.45</td>
+          <td data-table-cell="number">€1,110.15</td>
+          <td data-table-cell="number">€6,396.60</td>
         </tr>
         <tr>
           <th scope="row">1021</th>
@@ -7599,10 +7603,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="accent">Shipped</span></td>
           <td>UPS Standard</td>
           <td>Leipzig</td>
-          <td data-table="number">4</td>
-          <td data-table="number">€8,787.25</td>
-          <td data-table="number">€1,845.32</td>
-          <td data-table="number">€10,632.57</td>
+          <td data-table-cell="number">4</td>
+          <td data-table-cell="number">€8,787.25</td>
+          <td data-table-cell="number">€1,845.32</td>
+          <td data-table-cell="number">€10,632.57</td>
         </tr>
         <tr>
           <th scope="row">1020</th>
@@ -7612,10 +7616,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="success">Delivered</span></td>
           <td>FedEx International</td>
           <td>Lyon</td>
-          <td data-table="number">3</td>
-          <td data-table="number">€5,027.72</td>
-          <td data-table="number">€1,055.82</td>
-          <td data-table="number">€6,083.54</td>
+          <td data-table-cell="number">3</td>
+          <td data-table-cell="number">€5,027.72</td>
+          <td data-table-cell="number">€1,055.82</td>
+          <td data-table-cell="number">€6,083.54</td>
         </tr>
         <tr>
           <th scope="row">1019</th>
@@ -7625,10 +7629,10 @@ _Diagram: A data table fills the content area under the page heading: a caption,
           <td><span data-badge="warning">On hold</span></td>
           <td>DHL Express</td>
           <td>Milan</td>
-          <td data-table="number">9</td>
-          <td data-table="number">€2,634.90</td>
-          <td data-table="number">€553.33</td>
-          <td data-table="number">€3,188.23</td>
+          <td data-table-cell="number">9</td>
+          <td data-table-cell="number">€2,634.90</td>
+          <td data-table-cell="number">€553.33</td>
+          <td data-table-cell="number">€3,188.23</td>
         </tr>
     </tbody>
   </table>
@@ -7641,14 +7645,14 @@ _Diagram: A data table fills the content area under the page heading: a caption,
 | --- | --- | --- |
 | `data-table` | the `<table>` | header surface, sort buttons, selection, empty and loading states |
 | `data-table="sticky"` | the `<table>` | the header row sticks to the nearest scroll container |
-| `data-table="number"` | every `<th>` and `<td>` of a numeric column | end-aligned, tabular, no wrapping |
-| `data-table="sortable"` | a `<thead>` `<th>` | `<dui-table>` turns its text into a sort button |
+| `data-table-cell="number"` | every `<th>` and `<td>` of a numeric column | end-aligned, tabular, no wrapping |
+| `data-table-cell="sortable"` | a `<thead>` `<th>` | `<dui-table>` turns its text into a sort button |
 | `aria-sort="ascending \| descending"` | the sorted `<th>` only (native ARIA) |  |
 | `aria-busy="true"` | the `<table>` while rows load |  |
 
 #### Cells
 
-Words on the table cannot target a column, so number and sortable go on cells, with the same attribute.
+Words on the table cannot target a column, so number and sortable go on each cell, in `data-table-cell`.
 
 #### Selection
 
@@ -7951,7 +7955,7 @@ _Diagram: A large form fills the content area as labelled groups of fields, in t
       <div data-field>
         <label for="inv-due">Due date</label>
         <input type="date" id="inv-due" name="due" value="2025-04-13" aria-describedby="inv-due-hint">
-        <p id="inv-due-hint" data-field="hint">30 days net, from the customer's payment terms.</p>
+        <p id="inv-due-hint" data-field-hint>30 days net, from the customer's payment terms.</p>
       </div>
       <div data-field>
         <label for="inv-currency">Currency</label>
@@ -8201,7 +8205,7 @@ _Diagram: List-detail splits the content area into a list of items and, beside i
             <div data-field>
               <label for="set-prefix">Invoice number prefix</label>
               <input type="text" id="set-prefix" name="prefix" value="INV-2025-" autocomplete="off" aria-describedby="set-prefix-hint">
-              <p id="set-prefix-hint" data-field="hint">The next invoice is INV-2025-0319.</p>
+              <p id="set-prefix-hint" data-field-hint>The next invoice is INV-2025-0319.</p>
             </div>
             <div data-field>
               <label for="set-footer">Invoice footer</label>
@@ -8723,7 +8727,7 @@ replace it and the condition that retires it; retiring one is a breaking change
 | `<dui-tabs>` | `dui-tabs-change` | After the selected tab changes; `event.detail` is `{ tab, panel }`. Bubbles. |
 | `<dui-combobox>` | `dui-combobox-filter` | On every input, before filtering; `event.detail` is `{ query }`. Bubbles; cancelable: cancel it to load options yourself, then call `setOptions()`. |
 | `<dui-combobox>` | `change` (on the input) | When an option is accepted with Enter or a click, as a native control would. |
-| `<dui-toaster>` | `dui-toast-dismiss` | Before a toast is removed. Bubbles; cancelable. |
+| `<dui-toaster>` | `dui-toaster-dismiss` | Before a toast is removed. Bubbles; cancelable. |
 | `<dui-app-shell>` | `dui-app-shell-toggle` | After a sidebar is expanded, collapsed, opened or closed; `event.detail` is `{ sidebar, edge, expanded, drawer }`. Bubbles. |
 | `<dui-table>` | `dui-table-sort` | Before the rows move; `event.detail` is `{ column, index, direction }` (the `<th>`, its column index, `"ascending"` or `"descending"`). Bubbles; cancelable: cancel it to sort on the server, then set `aria-sort` and replace the rows yourself. |
 
@@ -10357,17 +10361,18 @@ users have read it; move focus to the message; or say "error" only with red.
 ### Proposed markup and API
 
 - The region MUST be in the page from the start, before any message is added:
-  `<dui-toaster data-alert="toasts" role="status"></dui-toaster>`. The component adds
-  `role="status"` if it is missing. `data-alert="toasts"` positions it at the bottom inline-end
-  corner and stacks messages, newest last.
+  `<dui-toaster role="status"></dui-toaster>`. The component adds
+  `role="status"` if it is missing. The stylesheet positions it at the bottom inline-end corner
+  and stacks messages, newest last.
 - A message is a child with a tone, `data-alert="info | success | warning | danger"`, whose text
   MUST start with a word for the tone ("Success:").
 - `element.show(text, { tone, prefix })` builds a message and returns it. `tone` defaults to
   `"info"`. `prefix` defaults to "Info:", "Success:", "Warning:" or "Error:". Pass your own for
   other languages, or `""` for none.
-- Each message gets a Dismiss button (`data-alert="dismiss"`) whose description is the message.
-  `data-dismiss-label` on the region changes its text (default "Dismiss").
-- `element.dismiss(toast)` removes a message. It first fires `dui-toast-dismiss` on the toast;
+- Each message gets a Dismiss button, its last child, whose description is the message. A
+  message rendered by the server MAY bring its own last-child `<button>`, which the component
+  uses instead. `dismiss-label` on the region changes the text (default "Dismiss").
+- `element.dismiss(toast)` removes a message. It first fires `dui-toaster-dismiss` on the toast;
   the event bubbles and is cancelable.
 - Messages MUST NOT be removed on a timer by the component. **Our choice:** no timeout option at
   all, so nobody can opt into breaking WCAG 2.2.1 by accident.
@@ -10375,7 +10380,7 @@ users have read it; move focus to the message; or say "error" only with red.
   adds their Dismiss buttons when it loads.
 
 ```html
-<dui-toaster data-alert="toasts" role="status"></dui-toaster>
+<dui-toaster role="status"></dui-toaster>
 <script type="module" src="web-components/dui-toaster.js"></script>
 <script type="module">
   document.querySelector("dui-toaster").show("Draft saved.", { tone: "success" });

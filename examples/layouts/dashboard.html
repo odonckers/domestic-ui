@@ -45,8 +45,8 @@
       <h1>Dashboard</h1>
       <p data-text="lead">A grid of headed tiles that reflows from one column on a phone to as many as fit on a wide screen.</p>
       <p>
-        API: <code>data-dashboard</code> on the wrapper; <code>data-dashboard="wide"</code> on a tile that spans two columns when they fit,
-        <code>data-dashboard="full"</code> on a tile that spans the row. Tiles are <code>&lt;section&gt;</code> elements named by their heading.
+        API: <code>data-dashboard</code> on the wrapper; <code>data-dashboard-tile="wide"</code> on a tile that spans two columns when they fit,
+        <code>data-dashboard-tile="full"</code> on a tile that spans the row. Tiles are <code>&lt;section&gt;</code> elements named by their heading.
         Source: <a href="../../css/layout/dashboard.css"><code>css/layout/dashboard.css</code></a>.
       </p>
 
@@ -74,7 +74,7 @@
             <p><strong>5</strong> quotes worth €21,700</p>
             <p><a href="?view=quotes&amp;status=pending">Review quotes</a></p>
           </section>
-          <section data-dashboard="wide" aria-labelledby="tile-recent-title">
+          <section data-dashboard-tile="wide" aria-labelledby="tile-recent-title">
             <h3 id="tile-recent-title">Recent invoices</h3>
             <section data-scroll="inline" aria-labelledby="recent-invoices" tabindex="0">
               <table>
@@ -104,7 +104,7 @@
             <p><strong>23</strong> parcels, 2 delayed at customs</p>
             <p><a href="?view=shipments">Track shipments</a></p>
           </section>
-          <section data-dashboard="full" aria-labelledby="tile-tasks-title">
+          <section data-dashboard-tile="full" aria-labelledby="tile-tasks-title">
             <h3 id="tile-tasks-title">Tasks for today</h3>
             <p>Approve credit note CN-2025-0013, call Orbital Mechanics GmbH about invoice INV-2025-0316, and confirm the April price list.</p>
           </section>
