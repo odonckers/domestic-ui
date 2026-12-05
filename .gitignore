@@ -7,3 +7,6 @@ _site/
 
 # Gridlines alignment captures (npm run gridlines)
 .gridlines/
+
+# Wrangler local state (npx wrangler dev in infra/docs)
+.wrangler/

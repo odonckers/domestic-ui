@@ -1,76 +1,55 @@
 # Docs hosting
 
 The docs site moves from GitHub Pages (`https://odonckers.github.io/domestic-ui/`) to
-`https://docs.odonckers.dev/domestic-ui/`: a shared host for every odonckers project, one path per repository.
-The path stays the same as on GitHub Pages, so only the host changes.
+`https://docs.odonckers.dev/domestic-ui/`: a shared Cloudflare host for every odonckers project, one path per
+repository. The path stays the same as on GitHub Pages, so only the host changes.
 
-**Our choice:** one shared host instead of a subdomain per project, so a new project needs only a deploy role and
-a workflow job, with no new certificate, distribution or DNS record.
+## How it works
 
-## Pieces
+- `docs.odonckers.dev` is a proxied DNS record in the `odonckers.dev` Cloudflare zone. It points nowhere by
+  itself; [Workers routes](https://developers.cloudflare.com/workers/configuration/routing/routes/) decide what
+  answers each path.
+- Each project deploys its own assets-only [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/)
+  on its own routes, `docs.odonckers.dev/<project>` and `docs.odonckers.dev/<project>/*`, with
+  [`assets.base_path`](https://developers.cloudflare.com/workers/static-assets/routing/advanced/serving-a-subdirectory/)
+  set to `/<project>`. Projects never touch each other's files, and adding one changes nothing shared.
+- For domestic-ui that is [`docs/wrangler.jsonc`](docs/wrangler.jsonc) (Worker `docs-domestic-ui`) and the
+  `cloudflare` job in `.github/workflows/pages.yml`, which builds `_site/`, adds a `_redirects` file that sends
+  `/domestic-ui/` to `index.html`, and runs `wrangler deploy` on every push to `main`.
 
-| File | Deployed | What it makes |
-| --- | --- | --- |
-| [`docs-host.yml`](docs-host.yml) | Once, stack `docs-host` | A private S3 bucket, read only by [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) through [origin access control](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html). The CloudFront distribution: HTTPS (TLS 1.2+), HTTP/2 and HTTP/3, compression, the managed `CachingOptimized` and `SecurityHeadersPolicy` policies, `PriceClass_100` (North America and Europe edges). A CloudFront Function that serves `/<project>/` from `/<project>/index.html` and redirects `/<project>` to `/<project>/`. An ACM certificate for `docs.odonckers.dev` (in `us-east-1`, as CloudFront requires). The GitHub OIDC identity provider. |
-| [`docs-project-role.yml`](docs-project-role.yml) | Once per repository, stack `docs-<project>` | The role that repository's deploy job assumes through [GitHub Actions OIDC](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services), so no AWS keys are stored in GitHub. Only jobs in that repository's `docs` environment can assume it, and it can only write `<project>/` in the bucket and invalidate the distribution. |
+**Our choice:** one shared host with a Worker per path, instead of a subdomain per project, so a new project
+needs no new DNS record or certificate. Cloudflare's [Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)
+already covers `docs.odonckers.dev`.
 
-DNS for `odonckers.dev` is on Cloudflare, so its two records are added there by hand.
+**Our choice:** `html_handling: "none"`, so `page.html` is served as is, like GitHub Pages. Every link the site
+writes ends in `.html`, and Cloudflare's default would redirect each one to the extensionless URL.
 
 ## Set up the host (once)
 
-1. Deploy the host stack in `us-east-1` (console: CloudFormation, Create stack, upload `docs-host.yml`; or the
-   CLI):
+1. In Cloudflare, `odonckers.dev`, DNS, add `AAAA docs 100::`, **Proxied** (orange cloud). `100::` is the
+   [discard address Cloudflare documents](https://developers.cloudflare.com/workers/configuration/routing/routes/#subdomains-must-have-a-dns-record)
+   for hostnames that only Workers answer.
 
-   ```sh
-   aws cloudformation deploy --region us-east-1 --stack-name docs-host \
-     --template-file infra/docs-host.yml
-   ```
-
-   If the account already has the `token.actions.githubusercontent.com` identity provider, add
-   `--parameter-overrides CreateOidcProvider=false`.
-
-2. While the stack waits on the certificate, open ACM in `us-east-1` (or the stack's Events tab) and copy the
-   validation record. In Cloudflare, add it as a `CNAME`, **DNS only** (grey cloud). The stack continues once ACM
-   sees it, usually within minutes.
-
-3. When the stack finishes, add the site record in Cloudflare: `CNAME docs` → the `CloudFrontDomain` output,
-   **DNS only**. Cloudflare's proxy in front of CloudFront would put two CDNs and two TLS hops in a row.
-
-The host root (`https://docs.odonckers.dev/`) has no page yet and answers 404.
+The host root (`https://docs.odonckers.dev/`) has no Worker yet and returns a Cloudflare error page.
 
 ## Add a project
 
-1. Deploy a role stack for the repository:
+1. Create an API token (My Profile, API Tokens, Create Token, Custom token) with two permissions:
+   **Account, Workers Scripts, Edit** for your account, and **Zone, Workers Routes, Edit** for `odonckers.dev`.
+   One token can serve every project repository.
+2. In the repository's Settings, Secrets and variables, Actions:
+   - secret `CLOUDFLARE_API_TOKEN`: the token;
+   - variable `CLOUDFLARE_ACCOUNT_ID`: the account ID from the Cloudflare dashboard's overview page (an
+     identifier, not a secret).
+3. Copy `infra/docs/wrangler.jsonc` and the `cloudflare` job, and change the Worker name, `base_path`, routes and
+   redirects to the project's path. The job is skipped until `CLOUDFLARE_ACCOUNT_ID` is set.
+4. Optional hardening: in Settings, Environments, `docs`, limit deployment branches to `main`, and move the
+   token to an environment secret there.
 
-   ```sh
-   aws cloudformation deploy --region us-east-1 --stack-name docs-domestic-ui \
-     --template-file infra/docs-project-role.yml --capabilities CAPABILITY_IAM \
-     --parameter-overrides ProjectPath=domestic-ui GitHubRepo=odonckers/domestic-ui
-   ```
-
-2. In the repository's Settings, Secrets and variables, Actions, Variables, add three repository variables. They
-   are identifiers, not secrets:
-
-   | Variable | Stack output |
-   | --- | --- |
-   | `DOCS_DEPLOY_ROLE_ARN` | `DeployRoleArn` (role stack) |
-   | `DOCS_BUCKET` | `BucketName` (host stack) |
-   | `DOCS_DISTRIBUTION_ID` | `DistributionId` (host stack) |
-
-3. Copy the `aws` job from this repository's `.github/workflows/pages.yml` and set `PROJECT_PATH`. The job is
-   skipped until `DOCS_DEPLOY_ROLE_ARN` is set, then on every push to `main` it uploads the build to
-   `<project>/` (deleting only stale files under that path) and invalidates `/<project>/*`.
-
-4. Optional hardening: in Settings, Environments, `docs`, limit deployment branches to `main`.
+Check a config locally without deploying: `node site/build.mjs`, then in `infra/docs`, `npx wrangler deploy
+--dry-run`, or `npx wrangler dev` and open `http://localhost:8787/domestic-ui/index.html`.
 
 ## Cost
 
-S3 storage for sites this size is cents a month. CloudFront's
-[always-free tier](https://aws.amazon.com/cloudfront/pricing/) covers 1 TB of transfer and 10 million requests a
-month, and the first 1,000 invalidation paths each month are free (each deploy uses one). ACM public
-certificates used with CloudFront are free.
-
-## Updating
-
-Change a template in a pull request, then run the same `aws cloudformation deploy` command. The bucket keeps its
-contents. These templates live here until the host has a repository of its own.
+On the Workers free plan, [requests for static assets are free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+Only requests that run a Worker script are billed, and these Workers have none.

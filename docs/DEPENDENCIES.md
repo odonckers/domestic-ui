@@ -77,6 +77,7 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
 | [`actions/configure-pages`](https://github.com/actions/configure-pages) v6 | `pages.yml` | GitHub-hosted runner | MIT | GitHub | n/a | Pinned to major tag | 2026-11-27 |
 | [`actions/upload-pages-artifact`](https://github.com/actions/upload-pages-artifact) v5 | `pages.yml` | GitHub-hosted runner | MIT | GitHub | n/a | Pinned to major tag | 2026-11-27 |
 | [`actions/deploy-pages`](https://github.com/actions/deploy-pages) v5 | `pages.yml` | GitHub-hosted runner | MIT | GitHub | n/a | Pinned to major tag | 2026-11-27 |
+| [`cloudflare/wrangler-action`](https://github.com/cloudflare/wrangler-action) v4.1.3 | `pages.yml` `cloudflare` job | GitHub-hosted runner; deploys the docs Worker with `CLOUDFLARE_API_TOKEN` | MIT OR Apache-2.0 | Cloudflare | n/a (installs Wrangler 4.171.0 with npm at run time) | Pinned to full commit SHA | 2026-12-05 |
 | [`mcr.microsoft.com/playwright`](https://mcr.microsoft.com/en-us/artifact/mar/playwright/) v1.65.1-noble | `ci.yml` `lint` and `playwright` jobs | CI container, as a non-root user | Apache-2.0 (Ubuntu packages under their own) | Microsoft | n/a | Tag kept equal to `@playwright/test` | 2026-11-27 |
 
 ### Notes from the 2026-11-27 review
@@ -92,9 +93,10 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
   runner. A third-party action must be pinned to a full commit SHA, as
   [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)
   recommends.
-- The docs deploy to S3 and CloudFront (`pages.yml`, `aws` job) adds no action: it uses the AWS CLI already on
-  GitHub's `ubuntu-latest` runner and GitHub's OIDC token, so no AWS keys are stored. The AWS side (bucket,
-  distribution, per-project deploy role) is reviewed in [`infra/README.md`](../infra/README.md).
+- `cloudflare/wrangler-action` installs [Wrangler](https://github.com/cloudflare/workers-sdk) (MIT OR Apache-2.0,
+  published by Cloudflare as `wrangler-publisher`) at the exact version in `wranglerVersion`, only inside the
+  `cloudflare` job, which never runs on pull requests. Its token is scoped to one account's Workers and one zone's
+  Workers routes ([`infra/README.md`](../infra/README.md)).
 - Vendored assets are not packages but are reviewed here too: the optional Inter font in `css/fonts/` (SIL Open Font
   License 1.1, `css/fonts/OFL.txt`; static WOFF2 files from Fontsource 5.3.0) and the [Lucide](https://lucide.dev/)
   icons copied as inline SVG (ISC; static markup, no scripts).

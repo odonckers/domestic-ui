@@ -1,0 +1,22 @@
+// domestic-ui's docs on the shared host: https://docs.odonckers.dev/domestic-ui/
+// An assets-only Cloudflare Worker (no script) that serves the built _site/ under /domestic-ui.
+// Each project on docs.odonckers.dev deploys its own Worker on its own path. See infra/README.md.
+{
+  "$schema": "https://unpkg.com/wrangler@4.171.0/config-schema.json",
+  "name": "docs-domestic-ui",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../_site",
+    // The public path; files stay at the root of _site/.
+    "base_path": "/domestic-ui",
+    // Our choice: serve "page.html" as is, like GitHub Pages, because every link the site writes
+    // ends in ".html"; the default would redirect each one. _redirects covers "/domestic-ui/".
+    "html_handling": "none"
+  },
+  "routes": [
+    { "pattern": "docs.odonckers.dev/domestic-ui", "zone_name": "odonckers.dev" },
+    { "pattern": "docs.odonckers.dev/domestic-ui/*", "zone_name": "odonckers.dev" }
+  ]
+}

@@ -1,5 +1,5 @@
-# Builds the docs site with site/build.mjs and deploys it to GitHub Pages and, once
-# its deploy role exists (infra/README.md), to the shared docs host at docs.odonckers.dev/domestic-ui/.
+# Builds the docs site with site/build.mjs and deploys it to GitHub Pages and, once the
+# Cloudflare token is set (infra/README.md), to the shared docs host at docs.odonckers.dev/domestic-ui/.
 # The build has zero dependencies, so there is no npm install step.
 name: Pages
 
@@ -51,22 +51,15 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # Skipped until the stacks' outputs are saved as repository variables (infra/README.md).
-  # Uses the AWS CLI on the runner and GitHub's OIDC token, so no stored keys and no extra action.
-  aws:
-    if: vars.DOCS_DEPLOY_ROLE_ARN != ''
+  # Skipped until the CLOUDFLARE_ACCOUNT_ID variable is set (infra/README.md).
+  cloudflare:
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     environment:
       name: docs
       url: https://docs.odonckers.dev/domestic-ui/
-    env:
-      AWS_REGION: us-east-1
-      AWS_ROLE_ARN: ${{ vars.DOCS_DEPLOY_ROLE_ARN }}
-      AWS_ROLE_SESSION_NAME: domestic-ui-docs-${{ github.run_id }}
-      BUCKET: ${{ vars.DOCS_BUCKET }}
-      DISTRIBUTION_ID: ${{ vars.DOCS_DISTRIBUTION_ID }}
-      # The deploy role can only write this path in the shared bucket.
-      PROJECT_PATH: domestic-ui
     steps:
       - uses: actions/checkout@v7
 
@@ -77,27 +70,17 @@ jobs:
       - name: Build site
         run: node site/build.mjs
 
-      # The AWS CLI assumes AWS_ROLE_ARN itself when AWS_WEB_IDENTITY_TOKEN_FILE is set.
-      - name: Get AWS credentials (OIDC)
+      # With html_handling "none" nothing serves a folder's index.html, so send the site root to it.
+      # Paths include the base path (/domestic-ui), as Cloudflare's _redirects expects.
+      - name: Add redirects
         run: |
-          token_file="$RUNNER_TEMP/oidc-token"
-          curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value > "$token_file"
-          echo "AWS_WEB_IDENTITY_TOKEN_FILE=$token_file" >> "$GITHUB_ENV"
-          aws sts get-caller-identity --query Arn --output text
+          printf '%s\n' \
+            '/domestic-ui /domestic-ui/index.html 301' \
+            '/domestic-ui/ /domestic-ui/index.html 301' > _site/_redirects
 
-      # Markdown twins and llms*.txt get an explicit UTF-8 type; the CLI guesses the rest.
-      # Files are not fingerprinted, so browsers revalidate after five minutes.
-      # --delete is limited to this project's path, so other projects are untouched.
-      - name: Upload to S3
-        run: |
-          cache="public, max-age=300"
-          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
-            --exclude "*.md" --exclude "*.txt"
-          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
-            --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"
-          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
-            --exclude "*" --include "*.txt" --content-type "text/plain; charset=utf-8"
-
-      - name: Invalidate CloudFront
-        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/$PROJECT_PATH/*" --query Invalidation.Id --output text
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.171.0"
+          workingDirectory: infra/docs
