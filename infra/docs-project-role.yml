@@ -1,0 +1,71 @@
+# The role one repository's GitHub Actions deploy job assumes (OIDC, no stored keys) to publish its
+# docs under docs.odonckers.dev/<ProjectPath>/. Deploy once per repository, in us-east-1, after
+# docs-host.yml. The role can write only its own path in the shared bucket.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Docs deploy role for one repository on the shared docs host
+
+Parameters:
+  HostStackName:
+    Type: String
+    Default: docs-host
+    Description: Name of the stack deployed from docs-host.yml
+  ProjectPath:
+    Type: String
+    AllowedPattern: "^[a-z0-9][a-z0-9-]*$"
+    Description: The site's path, e.g. domestic-ui for docs.odonckers.dev/domestic-ui/
+  GitHubRepo:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    Description: owner/name of the repository allowed to deploy
+  DeployEnvironment:
+    Type: String
+    Default: docs
+    Description: GitHub Actions environment the deploy job runs in; only that job can assume the role
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub "GitHub Actions docs deploy of ${GitHubRepo} to /${ProjectPath}/"
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:environment:${DeployEnvironment}"
+      Policies:
+        - PolicyName: deploy-docs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  Fn::ImportValue: !Sub "${HostStackName}-BucketArn"
+                Condition:
+                  StringLike:
+                    s3:prefix: [!Sub "${ProjectPath}/", !Sub "${ProjectPath}/*"]
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject]
+                Resource: !Sub
+                  - "${BucketArn}/${ProjectPath}/*"
+                  - BucketArn:
+                      Fn::ImportValue: !Sub "${HostStackName}-BucketArn"
+              # IAM cannot limit an invalidation to a path; the workflow only invalidates its own.
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub
+                  - "arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistributionId}"
+                  - DistributionId:
+                      Fn::ImportValue: !Sub "${HostStackName}-DistributionId"
+
+Outputs:
+  DeployRoleArn:
+    Description: Repository variable DOCS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn

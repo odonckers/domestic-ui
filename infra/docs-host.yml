@@ -1,22 +1,15 @@
-# The docs site at https://domestic-ui.odonckers.dev: a private S3 bucket behind CloudFront, a TLS
-# certificate, and the role GitHub Actions assumes (OIDC, no stored keys) to upload a build.
-# Deploy in us-east-1: CloudFront only uses ACM certificates from that region.
-# See infra/README.md for the first deploy and the DNS records it needs.
+# Shared docs host at https://docs.odonckers.dev: one private S3 bucket behind CloudFront, one TLS
+# certificate and the GitHub OIDC provider. Each project lives under its own path
+# (docs.odonckers.dev/<project>/), so a repo that used <owner>.github.io/<project>/ keeps its paths.
+# Deploy once, in us-east-1: CloudFront only uses ACM certificates from that region.
+# Each repo then gets its own deploy role from docs-project-role.yml. See infra/README.md.
 AWSTemplateFormatVersion: "2010-09-09"
-Description: domestic-ui docs site (S3 + CloudFront + GitHub OIDC deploy role)
+Description: Shared docs host for odonckers.dev projects (S3 + CloudFront + GitHub OIDC provider)
 
 Parameters:
   DomainName:
     Type: String
-    Default: domestic-ui.odonckers.dev
-  GitHubRepo:
-    Type: String
-    Default: odonckers/domestic-ui
-    Description: owner/name of the repository allowed to deploy
-  DeployEnvironment:
-    Type: String
-    Default: docs
-    Description: GitHub Actions environment the deploy job runs in; only that job can assume the role
+    Default: docs.odonckers.dev
   CreateOidcProvider:
     Type: String
     AllowedValues: ["true", "false"]
@@ -75,8 +68,8 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
-  # S3 has no directory index: "/patterns/" serves "/patterns/index.html", and "/patterns"
-  # redirects to "/patterns/" so relative links resolve, as GitHub Pages did.
+  # S3 has no directory index: "/domestic-ui/" serves "/domestic-ui/index.html", and "/domestic-ui"
+  # redirects to "/domestic-ui/" so relative links resolve, as GitHub Pages did.
   IndexFunction:
     Type: AWS::CloudFront::Function
     Properties:
@@ -143,49 +136,19 @@ Resources:
       Url: https://token.actions.githubusercontent.com
       ClientIdList: [sts.amazonaws.com]
 
-  # Only the deploy job in the "docs" environment of this repository can assume it, and it can
-  # only write this bucket and invalidate this distribution.
-  DeployRole:
-    Type: AWS::IAM::Role
-    Properties:
-      Description: GitHub Actions deploy of the domestic-ui docs site
-      MaxSessionDuration: 3600
-      AssumeRolePolicyDocument:
-        Version: "2012-10-17"
-        Statement:
-          - Effect: Allow
-            Principal:
-              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
-            Action: sts:AssumeRoleWithWebIdentity
-            Condition:
-              StringEquals:
-                token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:environment:${DeployEnvironment}"
-      Policies:
-        - PolicyName: deploy-docs
-          PolicyDocument:
-            Version: "2012-10-17"
-            Statement:
-              - Effect: Allow
-                Action: s3:ListBucket
-                Resource: !GetAtt Bucket.Arn
-              - Effect: Allow
-                Action: [s3:PutObject, s3:DeleteObject]
-                Resource: !Sub "${Bucket.Arn}/*"
-              - Effect: Allow
-                Action: cloudfront:CreateInvalidation
-                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
-
 Outputs:
+  # docs-project-role.yml imports these, so a repo's role stack needs only the project path and repo.
   BucketName:
     Description: Repository variable DOCS_BUCKET
     Value: !Ref Bucket
+    Export: { Name: !Sub "${AWS::StackName}-BucketName" }
+  BucketArn:
+    Value: !GetAtt Bucket.Arn
+    Export: { Name: !Sub "${AWS::StackName}-BucketArn" }
   DistributionId:
     Description: Repository variable DOCS_DISTRIBUTION_ID
     Value: !Ref Distribution
-  DeployRoleArn:
-    Description: Repository variable DOCS_DEPLOY_ROLE_ARN
-    Value: !GetAtt DeployRole.Arn
+    Export: { Name: !Sub "${AWS::StackName}-DistributionId" }
   CloudFrontDomain:
-    Description: Cloudflare CNAME target for the site (DNS only, not proxied)
+    Description: Cloudflare CNAME target for the host (DNS only, not proxied)
     Value: !GetAtt Distribution.DomainName

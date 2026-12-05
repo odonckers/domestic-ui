@@ -1,5 +1,5 @@
 # Builds the docs site with site/build.mjs and deploys it to GitHub Pages and, once
-# infra/docs-site.yml is deployed (infra/README.md), to S3 + CloudFront at domestic-ui.odonckers.dev.
+# its deploy role exists (infra/README.md), to the shared docs host at docs.odonckers.dev/domestic-ui/.
 # The build has zero dependencies, so there is no npm install step.
 name: Pages
 
@@ -51,20 +51,22 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # Skipped until the stack's outputs are saved as repository variables (infra/README.md).
+  # Skipped until the stacks' outputs are saved as repository variables (infra/README.md).
   # Uses the AWS CLI on the runner and GitHub's OIDC token, so no stored keys and no extra action.
   aws:
     if: vars.DOCS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
     environment:
       name: docs
-      url: https://domestic-ui.odonckers.dev/
+      url: https://docs.odonckers.dev/domestic-ui/
     env:
       AWS_REGION: us-east-1
       AWS_ROLE_ARN: ${{ vars.DOCS_DEPLOY_ROLE_ARN }}
       AWS_ROLE_SESSION_NAME: domestic-ui-docs-${{ github.run_id }}
       BUCKET: ${{ vars.DOCS_BUCKET }}
       DISTRIBUTION_ID: ${{ vars.DOCS_DISTRIBUTION_ID }}
+      # The deploy role can only write this path in the shared bucket.
+      PROJECT_PATH: domestic-ui
     steps:
       - uses: actions/checkout@v7
 
@@ -86,15 +88,16 @@ jobs:
 
       # Markdown twins and llms*.txt get an explicit UTF-8 type; the CLI guesses the rest.
       # Files are not fingerprinted, so browsers revalidate after five minutes.
+      # --delete is limited to this project's path, so other projects are untouched.
       - name: Upload to S3
         run: |
           cache="public, max-age=300"
-          aws s3 sync _site "s3://$BUCKET" --delete --cache-control "$cache" \
+          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
             --exclude "*.md" --exclude "*.txt"
-          aws s3 sync _site "s3://$BUCKET" --delete --cache-control "$cache" \
+          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
             --exclude "*" --include "*.md" --content-type "text/markdown; charset=utf-8"
-          aws s3 sync _site "s3://$BUCKET" --delete --cache-control "$cache" \
+          aws s3 sync _site "s3://$BUCKET/$PROJECT_PATH" --delete --cache-control "$cache" \
             --exclude "*" --include "*.txt" --content-type "text/plain; charset=utf-8"
 
       - name: Invalidate CloudFront
-        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/$PROJECT_PATH/*" --query Invalidation.Id --output text
