@@ -2781,7 +2781,7 @@ A theme is an override of these tokens on `:root` or on a scoped element. No reb
 
 Colors use [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark), which picks a value from the used color-scheme of the element where the token is read.
 
-195 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
+201 tokens in [`css/tokens/semantic.css`](https://github.com/odonckers/domestic-ui/blob/main/css/tokens/semantic.css). **Light** and **Dark** resolve every `var()` and take one side of [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark). Previews are decorative. † marks a description taken from the semantic token table in [Theming](https://odonckers.github.io/domestic-ui/principles/theming.md).
 
 ### Surfaces and text
 
@@ -3041,6 +3041,11 @@ A little of the tone mixed into the surface.
 | `--dui-color-danger-surface` | `color-mix(in oklab, oklch(48% 0.16 27deg) calc(8% * 1), oklch(96.6% 0.012 85deg))` | `color-mix(in oklab, oklch(80% 0.114 27deg) calc(8% * 1), oklch(18.5% 0.012 55deg))` | Danger badge and alert background † |
 | `--dui-color-danger-halo` | `color-mix(in oklab, oklch(48% 0.16 27deg) calc(20% * 1), transparent)` | `color-mix(in oklab, oklch(80% 0.114 27deg) calc(20% * 1), transparent)` | Halo around an invalid field: the danger color at 20%, times --dui-contrast |
 | `--dui-color-info-surface` | `color-mix(in oklab, oklch(48% 0.12 245deg) calc(8% * 1), oklch(96.6% 0.012 85deg))` | `color-mix(in oklab, oklch(80% 0.108 245deg) calc(8% * 1), oklch(18.5% 0.012 55deg))` | Info alert background † |
+| `--dui-color-info-border` | `color-mix(in oklab, oklch(48% 0.12 245deg) calc(35% * 1), transparent)` | `color-mix(in oklab, oklch(80% 0.108 245deg) calc(35% * 1), transparent)` | Border of a tinted info box: the info color at --dui-border-tint-amount |
+| `--dui-color-success-border` | `color-mix(in oklab, oklch(47% 0.128 150deg) calc(35% * 1), transparent)` | `color-mix(in oklab, oklch(80% 0.12 150deg) calc(35% * 1), transparent)` | Border of a tinted success box |
+| `--dui-color-warning-border` | `color-mix(in oklab, oklch(47% 0.098 75deg) calc(35% * 1), transparent)` | `color-mix(in oklab, oklch(80% 0.12 75deg) calc(35% * 1), transparent)` | Border of a tinted warning box |
+| `--dui-color-danger-border` | `color-mix(in oklab, oklch(48% 0.16 27deg) calc(35% * 1), transparent)` | `color-mix(in oklab, oklch(80% 0.114 27deg) calc(35% * 1), transparent)` | Border of a tinted danger box |
+| `--dui-color-thumb` | `oklch(96.6% 0.012 85deg)` | `oklch(95% 0.012 85deg)` | The moving part of a switch: the page color on the track in light, the text color in dark |
 
 ### Inverse pair for small overlays on top of content (tooltips): text and surface swapped
 
@@ -3116,6 +3121,7 @@ Space inside components and control heights, from the comfortable value (--dui-d
 | `--dui-space-gap` | `calc(0.25rem + (0.5rem - 0.25rem) * 1)` | `calc(0.25rem + (0.5rem - 0.25rem) * 1)` | Gap between the parts of a control: icon and label, check and label: 0.5rem comfortable, 0.25rem compact |
 | `--dui-space-gap-tight` | `calc(0.125rem + (0.25rem - 0.125rem) * 1)` | `calc(0.125rem + (0.25rem - 0.125rem) * 1)` | Gap and padding in groups of controls: field, toolbar, pagination, menu: 0.25rem comfortable, 0.125rem compact |
 | `--dui-radius-nested` | `max(0px, calc(calc(0.75rem * 1) - calc(0.125rem + (0.25rem - 0.125rem) * 1)))` | `max(0px, calc(calc(0.75rem * 1) - calc(0.125rem + (0.25rem - 0.125rem) * 1)))` | Concentric corner for an item inside a --dui-radius-surface container padded by --dui-space-gap-tight (menu, listbox, dropdown): the outer radius less the gap, never below 0 |
+| `--dui-size-app-bar` | `calc(calc(2rem + (2.25rem - 2rem) * 1) + 0.5rem * 2 + 1px)` | `calc(calc(2rem + (2.25rem - 2rem) * 1) + 0.5rem * 2 + 1px)` | Block size of an app shell's app bar: one control, its block padding and the bottom hairline. Sticky parts below it start here |
 | `--dui-space-cell` | `calc(0.25rem + (0.5rem - 0.25rem) * 1)` | `calc(0.25rem + (0.5rem - 0.25rem) * 1)` | Table cell padding: 0.5rem comfortable, 0.25rem compact |
 
 ### Deprecated aliases, removed in the next release

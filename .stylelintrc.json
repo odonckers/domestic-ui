@@ -40,14 +40,6 @@
       "rules": { "function-disallowed-list": null }
     },
     {
-      "files": ["css/components/atoms/switch.css"],
-      "rules": { "function-disallowed-list": ["color-mix"] }
-    },
-    {
-      "files": ["css/components/molecules/alerts.css"],
-      "rules": { "function-disallowed-list": ["light-dark"] }
-    },
-    {
       "files": ["css/layout/scroll.css", "css/components/organisms/data-table.css"],
       "rules": { "at-rule-disallowed-list": null, "property-disallowed-list": null }
     }

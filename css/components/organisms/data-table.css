@@ -321,7 +321,7 @@ table[data-table~="sticky"] > thead > tr > :is(th, td) {
  */
 @container dui-app-shell (inline-size >= 48rem) {
   [data-app-shell~="page"] table[data-table~="sticky"]:not([data-scroll] > table) > thead > tr > :is(th, td) {
-    inset-block-start: calc(var(--dui-size-control) + var(--dui-space-xs) * 2 + var(--dui-border-width));
+    inset-block-start: var(--dui-size-app-bar);
   }
 }
 
