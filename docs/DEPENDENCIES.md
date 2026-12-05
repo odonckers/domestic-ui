@@ -92,6 +92,9 @@ reads the name in backticks in a row's first cell and needs the last cell to be 
   runner. A third-party action must be pinned to a full commit SHA, as
   [GitHub's security hardening guide](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)
   recommends.
+- The docs deploy to S3 and CloudFront (`pages.yml`, `aws` job) adds no action: it uses the AWS CLI already on
+  GitHub's `ubuntu-latest` runner and GitHub's OIDC token, so no AWS keys are stored. The AWS side (bucket,
+  distribution, least-privilege deploy role) is reviewed in [`infra/README.md`](../infra/README.md).
 - Vendored assets are not packages but are reviewed here too: the optional Inter font in `css/fonts/` (SIL Open Font
   License 1.1, `css/fonts/OFL.txt`; static WOFF2 files from Fontsource 5.3.0) and the [Lucide](https://lucide.dev/)
   icons copied as inline SVG (ISC; static markup, no scripts).
