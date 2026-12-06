@@ -159,7 +159,7 @@ if (filter instanceof HTMLElement && input instanceof HTMLInputElement && status
 /*
  * Search dialog. The index is fetched once, on first open, from the URL the
  * template wrote relative to this page, so it works at /_site/ locally and
- * at /domestic-ui/ on GitHub Pages. Each page gives an option named by its
+ * at the root of domestic-ui.odonckers.dev. Each page gives an option named by its
  * title and each heading one named "Page › Heading"; the hint is the
  * page's sidebar entry. Our choice: one flat list filtered by the
  * combobox's "contains" match, with every page before any heading and each

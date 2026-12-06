@@ -268,7 +268,7 @@ test.describe("docs build", { tag: "@chromium" }, () => {
       const href = escapeHtml(posix.relative(posix.dirname(path), to));
       const html = read(join(SITE_DIR, path));
       expect(html, path).toContain(`<meta http-equiv="refresh" content="0; url=${href}">`);
-      expect(html, path).toContain(`<link rel="canonical" href="https://odonckers.github.io/domestic-ui/${to}">`);
+      expect(html, path).toContain(`<link rel="canonical" href="https://domestic-ui.odonckers.dev/${to}">`);
       expect(html, path).toContain('<meta name="robots" content="noindex">');
       expect(html, path).toMatch(/<title>Moved: [^<]+ · domestic-ui docs<\/title>/);
       expect(html, `${path}: a plain visible link`).toContain(`<a href="${href}">`);
@@ -285,7 +285,7 @@ test.describe("docs build", { tag: "@chromium" }, () => {
     expect(site.redirects["examples/atoms/button.html"].to).toBe("components/atoms/button.html");
     expect(site.redirects["examples/molecules/tabs.html"].to).toBe("patterns/tabs.html");
     expect(site.redirects["examples/theming.html"].to).toBe("principles/theming.html");
-    expect(read(join(SITE_DIR, "examples.md"))).toContain("](https://odonckers.github.io/domestic-ui/index.md)");
+    expect(read(join(SITE_DIR, "examples.md"))).toContain("](https://domestic-ui.odonckers.dev/index.md)");
     // Nothing published links an old example URL any more.
     for (const name of GENERATED) expect(site.files[name], name).not.toMatch(/domestic-ui\/examples[./]/);
   });
@@ -346,7 +346,7 @@ test.describe("tokens from css/tokens/", { tag: "@chromium" }, () => {
         expect(md, `${f}: ${name} in the Markdown twin`).toMatch(new RegExp(`^\\| \`${name}\` \\| \`[^\`]+\` \\| \`[^\`]+\` \\| \\S`, "m"));
         expect(llmsFull, `${name} in llms-full.txt`).toContain(`| \`${name}\` |`);
       }
-      expect(site.files["llms.txt"]).toContain(`(https://odonckers.github.io/domestic-ui/tokens/${page}.md)`);
+      expect(site.files["llms.txt"]).toContain(`(https://domestic-ui.odonckers.dev/tokens/${page}.md)`);
     }
     expect(site.pages.map((p) => p.path).filter((p) => p.startsWith("tokens/"))).toEqual(["tokens/index.html", ...files.map((f) => `tokens/${f.replace(/\.css$/, ".html")}`)]);
     expect(existsSync(join(SITE_DIR, "tokens/space.html")), "the old per-group pages are gone").toBe(false);

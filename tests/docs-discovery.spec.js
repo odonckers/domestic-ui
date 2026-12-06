@@ -154,14 +154,14 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     expect(result.pages.map((p) => p.path)).not.toContain("components/atoms/index.html");
 
     const atoms = out("atoms/index.md");
-    expect(atoms).toContain("[Demo](https://odonckers.github.io/domestic-ui/components/atoms/demo.md)");
+    expect(atoms).toContain("[Demo](https://domestic-ui.odonckers.dev/components/atoms/demo.md)");
     expect(atoms).not.toMatch(/coming in M2/i);
     // demo.css is not in the README index table: it still gets a page, after the table's rows.
     const atomPaths = result.pages.filter((p) => p.path.startsWith("components/atoms/")).map((p) => p.path);
     expect(atomPaths[atomPaths.length - 1]).toBe("components/atoms/demo.html");
     expect(page).toMatch(/<details open>\s*<summary><svg data-icon [^>]*aria-hidden="true" focusable="false">[\s\S]*?<\/svg>Atoms<\/summary>[\s\S]*aria-current="page">Demo<\/a>/);
     const molecules = out("molecules/index.md");
-    expect(molecules, "an available pattern has no status note").toContain("[Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.md): Sections of content shown one at a time, chosen from a list of tabs.\n");
+    expect(molecules, "an available pattern has no status note").toContain("[Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.md): Sections of content shown one at a time, chosen from a list of tabs.\n");
     expect(molecules).toContain("Coming in M3.");
     expect(page, "an available pattern has no status note in the sidebar").toContain('<a href="../../patterns/tabs.html">Tabs</a>');
     expect(page).toContain('<a href="../../patterns/disclosure.html">Disclosure <span class="docs-nav-note">(coming in M3)</span></a>');
@@ -188,7 +188,7 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     const tabsReport = await htmlValidate.validateString(tabsPage, join(fixture, "_site/patterns/tabs.html"));
     expect(tabsReport.valid, JSON.stringify(tabsReport.results)).toBe(true);
     const patternsIndex = out("patterns/index.md");
-    expect(patternsIndex).toContain("| [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.md) | Available |");
+    expect(patternsIndex).toContain("| [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.md) | Available |");
     expect(patternsIndex.indexOf("## Molecules")).toBeLessThan(patternsIndex.indexOf("[Tabs]"));
     expect(patternsIndex).not.toMatch(/^## M3/m);
     const guide = out("guides/simple-site-to-erp-app.md");
@@ -200,20 +200,20 @@ test("discovery picks up a new component with no site changes", { tag: "@chromiu
     const layoutPage = out("layouts/demo-layout.html");
     expect(layoutPage).toContain('src="../live/layouts/demo-layout--plain.html"');
     expect(layoutPage).toMatch(/<details open>\s*<summary><svg data-icon [^>]*aria-hidden="true" focusable="false">[\s\S]*?<\/svg>Layout<\/summary>[\s\S]*aria-current="page">Demo layout<\/a>/);
-    expect(out("layouts/index.md")).toContain("- [Demo layout](https://odonckers.github.io/domestic-ui/layouts/demo-layout.md): A demo layout used by the docs discovery test.");
+    expect(out("layouts/index.md")).toContain("- [Demo layout](https://domestic-ui.odonckers.dev/layouts/demo-layout.md): A demo layout used by the docs discovery test.");
 
     const readme = read(join(fixture, "README.md"));
-    expect(readme).toContain('| Atoms | Demo | `class="demo"` | [Demo](https://odonckers.github.io/domestic-ui/components/atoms/demo.html) |');
+    expect(readme).toContain('| Atoms | Demo | `class="demo"` | [Demo](https://domestic-ui.odonckers.dev/components/atoms/demo.html) |');
     expect(readme).not.toContain("| Atoms | Coming in M2 |");
-    expect(readme).toContain('| Molecules | Tabs | `class="tabs"` | [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.html) |');
-    expect(readme).toContain("| [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.html) | M3 | Available |");
-    expect(readme).toContain('| Layout | Demo layout | `class="demo-layout"` | [Demo layout](https://odonckers.github.io/domestic-ui/layouts/demo-layout.html) |');
+    expect(readme).toContain('| Molecules | Tabs | `class="tabs"` | [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.html) |');
+    expect(readme).toContain("| [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.html) | M3 | Available |");
+    expect(readme).toContain('| Layout | Demo layout | `class="demo-layout"` | [Demo layout](https://domestic-ui.odonckers.dev/layouts/demo-layout.html) |');
 
     const llms = read(join(fixture, "llms.txt"));
-    expect(llms).toContain("- [Demo](https://odonckers.github.io/domestic-ui/components/atoms/demo.md): A demo atom used by the docs discovery test.");
-    expect(llms).toContain("- [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.md): Available.");
+    expect(llms).toContain("- [Demo](https://domestic-ui.odonckers.dev/components/atoms/demo.md): A demo atom used by the docs discovery test.");
+    expect(llms).toContain("- [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.md): Available.");
     expect(llms).not.toContain("- Tabs: Coming in M3.");
-    expect(llms.slice(llms.indexOf("## Layout\n"), llms.indexOf("## Atoms\n"))).toContain("- [Demo layout](https://odonckers.github.io/domestic-ui/layouts/demo-layout.md)");
+    expect(llms.slice(llms.indexOf("## Layout\n"), llms.indexOf("## Atoms\n"))).toContain("- [Demo layout](https://domestic-ui.odonckers.dev/layouts/demo-layout.md)");
     const full = read(join(fixture, "llms-full.txt"));
     // The snippet contains ``` so its fence must be longer.
     expect(full).toContain(`\`\`\`\`html\n${expected[0]}\n\`\`\`\``);

@@ -3,7 +3,7 @@
  */
 import { posix } from "node:path";
 
-export const SITE_URL = "https://odonckers.github.io/domestic-ui/";
+export const SITE_URL = "https://domestic-ui.odonckers.dev/";
 export const REPO_URL = "https://github.com/odonckers/domestic-ui";
 export const BLOB_URL = `${REPO_URL}/blob/main/`;
 export const EDIT_URL = `${REPO_URL}/edit/main/`;

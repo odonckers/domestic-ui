@@ -4,121 +4,121 @@
 
 domestic-ui is a CSS design system built on native HTML, custom properties and cascade layers. Link one stylesheet and semantic HTML is styled in light and dark, with WCAG 2.2 AA as the baseline. Theme it by overriding semantic tokens. It packages existing web standards and patterns. Nothing here is original.
 
-[Docs](https://odonckers.github.io/domestic-ui/) · [llms.txt](https://odonckers.github.io/domestic-ui/llms.txt) · [llms-full.txt](https://odonckers.github.io/domestic-ui/llms-full.txt)
+[Docs](https://domestic-ui.odonckers.dev/) · [llms.txt](https://domestic-ui.odonckers.dev/llms.txt) · [llms-full.txt](https://domestic-ui.odonckers.dev/llms-full.txt)
 
 ## Install and use
 
-Plain CSS, no build step. The current release is **0.1.0** ([release notes](https://github.com/odonckers/domestic-ui/releases/tag/v0.1.0), [changelog](https://odonckers.github.io/domestic-ui/changelog.html)). Download the [v0.1.0 source archive](https://github.com/odonckers/domestic-ui/archive/refs/tags/v0.1.0.zip), copy its `css/` folder into your project and link the entry point:
+Plain CSS, no build step. The current release is **0.1.0** ([release notes](https://github.com/odonckers/domestic-ui/releases/tag/v0.1.0), [changelog](https://domestic-ui.odonckers.dev/changelog.html)). Download the [v0.1.0 source archive](https://github.com/odonckers/domestic-ui/archive/refs/tags/v0.1.0.zip), copy its `css/` folder into your project and link the entry point:
 
 ```html
 <link rel="stylesheet" href="css/domestic.css">
 ```
 
-Imports are relative, so it works from any path. Paths under `css/` are public API ([Agent-friendly by design](https://odonckers.github.io/domestic-ui/principles/agent-friendly-by-design.html)), versioned with [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Imports are relative, so it works from any path. Paths under `css/` are public API ([Agent-friendly by design](https://domestic-ui.odonckers.dev/principles/agent-friendly-by-design.html)), versioned with [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Components: one `data-<component>` attribute of space-separated words matched with `~=` (`data-button="primary small"`), no classes; state via native attributes and ARIA. Layout primitives and utilities: `data-action-bar`, `.cluster`, `.grid`, `data-card`, `data-scroll`, `.stack`, `.visually-hidden`. Theme by overriding semantic `--dui-*` tokens ([Tokens](https://odonckers.github.io/domestic-ui/tokens/index.html)); primitive tokens are internal.
+Components: one `data-<component>` attribute of space-separated words matched with `~=` (`data-button="primary small"`), no classes; state via native attributes and ARIA. Layout primitives and utilities: `data-action-bar`, `.cluster`, `.grid`, `data-card`, `data-scroll`, `.stack`, `.visually-hidden`. Theme by overriding semantic `--dui-*` tokens ([Tokens](https://domestic-ui.odonckers.dev/tokens/index.html)); primitive tokens are internal.
 
 ## Principles
 
-1. [Native element first](https://odonckers.github.io/domestic-ui/principles/native-element-first.html)
-2. [Agent-friendly by design](https://odonckers.github.io/domestic-ui/principles/agent-friendly-by-design.html)
-3. [Accessibility baseline: WCAG 2.2 AA](https://odonckers.github.io/domestic-ui/principles/accessibility-baseline-wcag-22-aa.html)
-4. [Cascade layers](https://odonckers.github.io/domestic-ui/principles/cascade-layers.html)
-5. [Theming](https://odonckers.github.io/domestic-ui/principles/theming.html)
-6. [Motion](https://odonckers.github.io/domestic-ui/principles/motion.html)
-7. [Elevation](https://odonckers.github.io/domestic-ui/principles/elevation.html)
-8. [Opinions we hold](https://odonckers.github.io/domestic-ui/principles/opinions-we-hold.html)
-9. [Layout primitives](https://odonckers.github.io/domestic-ui/principles/layout-primitives.html)
-10. [Web components](https://odonckers.github.io/domestic-ui/principles/web-components.html)
-11. [Explainers](https://odonckers.github.io/domestic-ui/principles/explainers.html)
-12. [Tooling](https://odonckers.github.io/domestic-ui/principles/tooling.html)
-13. [Edges and alignment](https://odonckers.github.io/domestic-ui/principles/edges-and-alignment.html)
-14. [Design principles](https://odonckers.github.io/domestic-ui/principles/design-principles.html)
+1. [Native element first](https://domestic-ui.odonckers.dev/principles/native-element-first.html)
+2. [Agent-friendly by design](https://domestic-ui.odonckers.dev/principles/agent-friendly-by-design.html)
+3. [Accessibility baseline: WCAG 2.2 AA](https://domestic-ui.odonckers.dev/principles/accessibility-baseline-wcag-22-aa.html)
+4. [Cascade layers](https://domestic-ui.odonckers.dev/principles/cascade-layers.html)
+5. [Theming](https://domestic-ui.odonckers.dev/principles/theming.html)
+6. [Motion](https://domestic-ui.odonckers.dev/principles/motion.html)
+7. [Elevation](https://domestic-ui.odonckers.dev/principles/elevation.html)
+8. [Opinions we hold](https://domestic-ui.odonckers.dev/principles/opinions-we-hold.html)
+9. [Layout primitives](https://domestic-ui.odonckers.dev/principles/layout-primitives.html)
+10. [Web components](https://domestic-ui.odonckers.dev/principles/web-components.html)
+11. [Explainers](https://domestic-ui.odonckers.dev/principles/explainers.html)
+12. [Tooling](https://domestic-ui.odonckers.dev/principles/tooling.html)
+13. [Edges and alignment](https://domestic-ui.odonckers.dev/principles/edges-and-alignment.html)
+14. [Design principles](https://domestic-ui.odonckers.dev/principles/design-principles.html)
 
 ## Components
 
 | Level | Name | API | Docs |
 | --- | --- | --- | --- |
-| Base | Base elements | none: semantic HTML, `data-color-scheme="light" \| "dark"`, `data-surface="inverse"`, `data-prose on that wrapper gives its children the same rhythm.` | [Base elements](https://odonckers.github.io/domestic-ui/components/base.html) |
-| Base (utility) | Visually hidden | `class="visually-hidden"` | [Visually hidden](https://odonckers.github.io/domestic-ui/components/utilities/visually-hidden.html) |
-| Layout | Action bar | `data-action-bar`, `<form>; holds that form's buttons` | [Action bar](https://odonckers.github.io/domestic-ui/layouts/action-bar.html) |
-| Layout | Cluster | `class="cluster"`, `--cluster-gap`, `--cluster-justify`, `--cluster-align` | [Cluster](https://odonckers.github.io/domestic-ui/layouts/cluster.html) |
-| Layout | Grid | `class="grid"`, `--grid-min`, `--grid-gap` | [Grid](https://odonckers.github.io/domestic-ui/layouts/grid.html) |
-| Layout | Page | `<body> > <header>`, `the nav share a row and wrap when narrow`, `<body> > <main>`, `<body> > <footer>`, `Header and footer hairlines span the text column, not the gutters.`, `<body> > <main> with one data-card as its only child`, `a narrow, centered page (sign-in, sign-up, error);`, `vertically centered too when the page has no header`, `data-band`, `on the sunken surface, with its content kept in the`, `column; bands that follow each other touch`, `data-band="hero"`, `hero-size h1 (h2 one step down); as main's first child`, `it meets the header with no gap`, `Combine with data-surface="inverse" for a dark band on a light page.` | [Page](https://odonckers.github.io/domestic-ui/layouts/page.html) |
-| Layout | Scroll | `data-scroll="inline"`, `data-scroll="block inline"`, `--dui-size-pane (the viewport) tall, so a`, `sticky table header stays in view`, `(css/components/organisms/data-table.css)` | [Scroll](https://odonckers.github.io/domestic-ui/layouts/scroll.html) |
-| Layout | Stack | `class="stack"`, `--stack-gap` | [Stack](https://odonckers.github.io/domestic-ui/layouts/stack.html) |
-| Layout | App shell | `data-app-shell`, `data-app-shell="contained"`, `its own box (a shell inside a page section)`, `data-app-shell="page"`, `main scrolling inside its panel: main sits on the`, `frame and each data-card directly in it is a panel.`, `Combines with contained ("contained page")`, `Children, in source order:`, `<header>`, `<nav aria-label> or <aside aria-label>`, `<main id tabindex="-1">`, `the frame holding text and data-card panels`, `<aside aria-label>`, `<footer>`, `<button type="button" aria-controls="sidebar-id" aria-expanded="true" hidden>`, `a sidebar's toggle; <dui-app-shell> shows it.`, `aria-expanded="false" in the markup starts the`, `sidebar collapsed when it sits beside main.`, `Icon only (data-button="quiet icon", Lucide`, `panel-left or panel-right, visually hidden`, `name) inside a <dui-tooltip> with the same words`, `--dui-size-sidebar, --dui-size-sidebar-aux`, `--dui-size-pane`, `block size of a contained shell` | [App shell](https://odonckers.github.io/domestic-ui/patterns/app-shell.html) |
-| Layout | Dashboard | `data-dashboard`, `data-dashboard-tile="wide"`, `data-dashboard-tile="full"`, `Tiles: <section aria-labelledby> (or <article>, <li>) with a heading first.` | [Dashboard](https://odonckers.github.io/domestic-ui/patterns/dashboard.html) |
-| Layout | List-detail | `data-list-detail`, `<nav aria-label> or <div>`, `<section> or <article> with aria-labelledby`, `aria-current="page"`, `aria-current="true"` | [List-detail](https://odonckers.github.io/domestic-ui/patterns/list-detail.html) |
-| Layout | Split | `data-split="[1:1 \| 1:2 \| 2:1]"`, `empty means 1:1 (equal halves)` | [Split](https://odonckers.github.io/domestic-ui/patterns/split.html) |
-| Atoms | Text helpers | `data-text="lead \| small \| muted"` (combinable) | [Text helpers](https://odonckers.github.io/domestic-ui/components/atoms/text.html) |
-| Atoms | Quiet link | `data-link="quiet"` on `<a href>`; `data-link="nav"` keeps a navigational link outside a `<nav>` out of the visited color (combinable) | [Quiet link](https://odonckers.github.io/domestic-ui/components/atoms/link.html) |
-| Atoms | Buttons | `data-button="[primary \| secondary \| quiet] [small \| large] [icon]"` on `<button>`, `<input type=submit\|button\|reset>`, `<a href>`; states `disabled`, `aria-disabled="true"`, `aria-busy="true"` | [Buttons](https://odonckers.github.io/domestic-ui/components/atoms/button.html) |
-| Atoms | Form controls | No API; native elements | [Form controls](https://odonckers.github.io/domestic-ui/components/atoms/controls.html) |
-| Atoms | Switch | `role="switch"` on `<input type="checkbox">` | [Switch](https://odonckers.github.io/domestic-ui/components/atoms/switch.html) |
-| Atoms | Field | `data-field` on the wrapper, `data-field-hint` and `data-field-error` on the messages | [Field](https://odonckers.github.io/domestic-ui/components/atoms/field.html) |
-| Atoms | Badge | `data-badge="neutral \| accent \| success \| warning \| danger"` | [Badge](https://odonckers.github.io/domestic-ui/components/atoms/badge.html) |
-| Atoms | Icon | `data-icon` on an inline `<svg>` copied from [Lucide](https://lucide.dev); `data-icon="mirror"` flips a directional icon in right-to-left text | [Icon](https://odonckers.github.io/domestic-ui/components/atoms/icon.html) |
-| Molecules | Alerts | `data-alert="info \| success \| warning \| danger"`, `<dui-toaster role="status">`, `<button> as a toast's last child`, `role="status" \| role="alert"` | [Alerts](https://odonckers.github.io/domestic-ui/patterns/alerts.html) |
-| Molecules | Breadcrumb | `data-breadcrumb`, `aria-current="page"` | [Breadcrumb](https://odonckers.github.io/domestic-ui/patterns/breadcrumb.html) |
-| Molecules | Card | `data-card`, `data-card="link"`, `Children: an optional first <img> (or <picture>, <video>) as media,`, `a heading, body content, and an optional <footer> for actions.`, `Wrap the heading and a one-line description in a <header> to set them`, `close together, with the description muted, as shadcn/ui's card`, `header does (https://ui.shadcn.com/docs/components/card).` | [Card](https://odonckers.github.io/domestic-ui/patterns/card.html) |
-| Molecules | Disclosure | `data-disclosure="accordion"`, `joins them into one bordered block`, `data-disclosure="plain"`, `text inside prose`, `name="group"`, `open` | [Disclosure](https://odonckers.github.io/domestic-ui/patterns/disclosure.html) |
-| Molecules | Menu button | `<dui-menu>`, `popovertarget="menu-id"`, `popover data-popover`, `<button> or <a href> children`, `Added by the component: aria-haspopup, aria-expanded, role="menu",`, `role="menuitem", tabindex="-1".` | [Menu button](https://odonckers.github.io/domestic-ui/patterns/menu-button.html) |
-| Molecules | Pagination | `data-pagination`, `aria-current="page"`, `<a> without href`, `<li aria-hidden="true">…</li>` | [Pagination](https://odonckers.github.io/domestic-ui/patterns/pagination.html) |
-| Molecules | Popover | `data-popover`, `below the invoker, aligned to its start edge`, `data-popover="block-start \| inline-start \| inline-end"`, `place it above or beside the invoker instead`, `role="tooltip"`, `placed above the trigger`, `popover="auto \| manual \| hint"`, `Children: with a <nav> of links, the panel takes the menu's inset, so a`, `<p> or heading, an <hr> and a <form> with a quiet button line up with`, `the links (an account popover).` | [Popover](https://odonckers.github.io/domestic-ui/patterns/popover.html) |
-| Molecules | Search | `<search> > <form> with an <input type="search">`, `the label and any hint span the full width, the input and the submit`, `button share the row below.` | [Search](https://odonckers.github.io/domestic-ui/patterns/search.html) |
-| Molecules | Search dialog | see the pattern page | [Search dialog](https://odonckers.github.io/domestic-ui/patterns/search-dialog.html) |
-| Molecules | Tabs | `<dui-tabs>`, `activation="manual"`, `aria-current="true"`, `role="tablist" \| "tab" \| "tabpanel"` | [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.html) |
-| Molecules | Toolbar | `role="toolbar" aria-label="…"`, `aria-orientation="vertical"`, `aria-pressed="true \| false"`, `<hr>` | [Toolbar](https://odonckers.github.io/domestic-ui/patterns/toolbar.html) |
-| Molecules | Typeahead | `<dui-combobox>`, `<option value="…" label="…">`, `dui-combobox-filter`, `element.setOptions([...])` | [Typeahead](https://odonckers.github.io/domestic-ui/patterns/typeahead.html) |
-| Molecules | Account menu | see the pattern page | [Account menu](https://odonckers.github.io/domestic-ui/patterns/account-menu.html) |
-| Molecules | Empty state | see the pattern page | [Empty state](https://odonckers.github.io/domestic-ui/patterns/empty-state.html) |
-| Molecules | Notifications list | see the pattern page | [Notifications list](https://odonckers.github.io/domestic-ui/patterns/notifications-list.html) |
-| Molecules | People list | see the pattern page | [People list](https://odonckers.github.io/domestic-ui/patterns/people-list.html) |
-| Organisms | Page header | `data-page-header` on a `<header>` inside `<main>`: optional breadcrumb `<nav>`, heading, optional `<p>`, actions last | [Page header](https://odonckers.github.io/domestic-ui/components/organisms/page-header.html) |
-| Organisms | Dialog and drawer | `data-dialog`, `and the open transition`, `data-dialog="drawer [start \| end]"`, `edge (end is the default)`, `closedby="any \| closerequest \| none"`, `Children: an optional <header> (heading and close button) and <footer>`, `(actions, end-aligned); everything else is the body.` | [Dialog and drawer](https://odonckers.github.io/domestic-ui/patterns/dialog.html) |
-| Organisms | Site navigation | `data-nav="vertical \| horizontal"`, `aria-current="page"`, `aria-current="true"`, `<details> / <summary>`, `open to expand it on load, name for`, `one-at-a-time` | [Site navigation](https://odonckers.github.io/domestic-ui/patterns/nav.html) |
-| Organisms | Data table | `data-table`, `data-table="sticky"`, `data-table-cell="number"`, `data-table-cell="sortable"`, `aria-sort="ascending \| descending"`, `aria-busy="true"` | [Data table](https://odonckers.github.io/domestic-ui/patterns/data-table.html) |
-| Organisms | Filter bar | `data-filter-bar`, `Children: a <form> of fields (each a data-field, or a <dui-combobox>)`, `whose last child holds the buttons, then a role="status" element with`, `the result count.` | [Filter bar](https://odonckers.github.io/domestic-ui/patterns/filter-bar.html) |
-| Organisms | Large forms | `data-form-sections`, `<header>`, `one body element` | [Large forms](https://odonckers.github.io/domestic-ui/patterns/large-forms.html) |
-| Organisms | Stat row | see the pattern page | [Stat row](https://odonckers.github.io/domestic-ui/patterns/stat-row.html) |
-| Tokens | Compact density | see the pattern page | [Compact density](https://odonckers.github.io/domestic-ui/patterns/density.html) |
+| Base | Base elements | none: semantic HTML, `data-color-scheme="light" \| "dark"`, `data-surface="inverse"`, `data-prose on that wrapper gives its children the same rhythm.` | [Base elements](https://domestic-ui.odonckers.dev/components/base.html) |
+| Base (utility) | Visually hidden | `class="visually-hidden"` | [Visually hidden](https://domestic-ui.odonckers.dev/components/utilities/visually-hidden.html) |
+| Layout | Action bar | `data-action-bar`, `<form>; holds that form's buttons` | [Action bar](https://domestic-ui.odonckers.dev/layouts/action-bar.html) |
+| Layout | Cluster | `class="cluster"`, `--cluster-gap`, `--cluster-justify`, `--cluster-align` | [Cluster](https://domestic-ui.odonckers.dev/layouts/cluster.html) |
+| Layout | Grid | `class="grid"`, `--grid-min`, `--grid-gap` | [Grid](https://domestic-ui.odonckers.dev/layouts/grid.html) |
+| Layout | Page | `<body> > <header>`, `the nav share a row and wrap when narrow`, `<body> > <main>`, `<body> > <footer>`, `Header and footer hairlines span the text column, not the gutters.`, `<body> > <main> with one data-card as its only child`, `a narrow, centered page (sign-in, sign-up, error);`, `vertically centered too when the page has no header`, `data-band`, `on the sunken surface, with its content kept in the`, `column; bands that follow each other touch`, `data-band="hero"`, `hero-size h1 (h2 one step down); as main's first child`, `it meets the header with no gap`, `Combine with data-surface="inverse" for a dark band on a light page.` | [Page](https://domestic-ui.odonckers.dev/layouts/page.html) |
+| Layout | Scroll | `data-scroll="inline"`, `data-scroll="block inline"`, `--dui-size-pane (the viewport) tall, so a`, `sticky table header stays in view`, `(css/components/organisms/data-table.css)` | [Scroll](https://domestic-ui.odonckers.dev/layouts/scroll.html) |
+| Layout | Stack | `class="stack"`, `--stack-gap` | [Stack](https://domestic-ui.odonckers.dev/layouts/stack.html) |
+| Layout | App shell | `data-app-shell`, `data-app-shell="contained"`, `its own box (a shell inside a page section)`, `data-app-shell="page"`, `main scrolling inside its panel: main sits on the`, `frame and each data-card directly in it is a panel.`, `Combines with contained ("contained page")`, `Children, in source order:`, `<header>`, `<nav aria-label> or <aside aria-label>`, `<main id tabindex="-1">`, `the frame holding text and data-card panels`, `<aside aria-label>`, `<footer>`, `<button type="button" aria-controls="sidebar-id" aria-expanded="true" hidden>`, `a sidebar's toggle; <dui-app-shell> shows it.`, `aria-expanded="false" in the markup starts the`, `sidebar collapsed when it sits beside main.`, `Icon only (data-button="quiet icon", Lucide`, `panel-left or panel-right, visually hidden`, `name) inside a <dui-tooltip> with the same words`, `--dui-size-sidebar, --dui-size-sidebar-aux`, `--dui-size-pane`, `block size of a contained shell` | [App shell](https://domestic-ui.odonckers.dev/patterns/app-shell.html) |
+| Layout | Dashboard | `data-dashboard`, `data-dashboard-tile="wide"`, `data-dashboard-tile="full"`, `Tiles: <section aria-labelledby> (or <article>, <li>) with a heading first.` | [Dashboard](https://domestic-ui.odonckers.dev/patterns/dashboard.html) |
+| Layout | List-detail | `data-list-detail`, `<nav aria-label> or <div>`, `<section> or <article> with aria-labelledby`, `aria-current="page"`, `aria-current="true"` | [List-detail](https://domestic-ui.odonckers.dev/patterns/list-detail.html) |
+| Layout | Split | `data-split="[1:1 \| 1:2 \| 2:1]"`, `empty means 1:1 (equal halves)` | [Split](https://domestic-ui.odonckers.dev/patterns/split.html) |
+| Atoms | Text helpers | `data-text="lead \| small \| muted"` (combinable) | [Text helpers](https://domestic-ui.odonckers.dev/components/atoms/text.html) |
+| Atoms | Quiet link | `data-link="quiet"` on `<a href>`; `data-link="nav"` keeps a navigational link outside a `<nav>` out of the visited color (combinable) | [Quiet link](https://domestic-ui.odonckers.dev/components/atoms/link.html) |
+| Atoms | Buttons | `data-button="[primary \| secondary \| quiet] [small \| large] [icon]"` on `<button>`, `<input type=submit\|button\|reset>`, `<a href>`; states `disabled`, `aria-disabled="true"`, `aria-busy="true"` | [Buttons](https://domestic-ui.odonckers.dev/components/atoms/button.html) |
+| Atoms | Form controls | No API; native elements | [Form controls](https://domestic-ui.odonckers.dev/components/atoms/controls.html) |
+| Atoms | Switch | `role="switch"` on `<input type="checkbox">` | [Switch](https://domestic-ui.odonckers.dev/components/atoms/switch.html) |
+| Atoms | Field | `data-field` on the wrapper, `data-field-hint` and `data-field-error` on the messages | [Field](https://domestic-ui.odonckers.dev/components/atoms/field.html) |
+| Atoms | Badge | `data-badge="neutral \| accent \| success \| warning \| danger"` | [Badge](https://domestic-ui.odonckers.dev/components/atoms/badge.html) |
+| Atoms | Icon | `data-icon` on an inline `<svg>` copied from [Lucide](https://lucide.dev); `data-icon="mirror"` flips a directional icon in right-to-left text | [Icon](https://domestic-ui.odonckers.dev/components/atoms/icon.html) |
+| Molecules | Alerts | `data-alert="info \| success \| warning \| danger"`, `<dui-toaster role="status">`, `<button> as a toast's last child`, `role="status" \| role="alert"` | [Alerts](https://domestic-ui.odonckers.dev/patterns/alerts.html) |
+| Molecules | Breadcrumb | `data-breadcrumb`, `aria-current="page"` | [Breadcrumb](https://domestic-ui.odonckers.dev/patterns/breadcrumb.html) |
+| Molecules | Card | `data-card`, `data-card="link"`, `Children: an optional first <img> (or <picture>, <video>) as media,`, `a heading, body content, and an optional <footer> for actions.`, `Wrap the heading and a one-line description in a <header> to set them`, `close together, with the description muted, as shadcn/ui's card`, `header does (https://ui.shadcn.com/docs/components/card).` | [Card](https://domestic-ui.odonckers.dev/patterns/card.html) |
+| Molecules | Disclosure | `data-disclosure="accordion"`, `joins them into one bordered block`, `data-disclosure="plain"`, `text inside prose`, `name="group"`, `open` | [Disclosure](https://domestic-ui.odonckers.dev/patterns/disclosure.html) |
+| Molecules | Menu button | `<dui-menu>`, `popovertarget="menu-id"`, `popover data-popover`, `<button> or <a href> children`, `Added by the component: aria-haspopup, aria-expanded, role="menu",`, `role="menuitem", tabindex="-1".` | [Menu button](https://domestic-ui.odonckers.dev/patterns/menu-button.html) |
+| Molecules | Pagination | `data-pagination`, `aria-current="page"`, `<a> without href`, `<li aria-hidden="true">…</li>` | [Pagination](https://domestic-ui.odonckers.dev/patterns/pagination.html) |
+| Molecules | Popover | `data-popover`, `below the invoker, aligned to its start edge`, `data-popover="block-start \| inline-start \| inline-end"`, `place it above or beside the invoker instead`, `role="tooltip"`, `placed above the trigger`, `popover="auto \| manual \| hint"`, `Children: with a <nav> of links, the panel takes the menu's inset, so a`, `<p> or heading, an <hr> and a <form> with a quiet button line up with`, `the links (an account popover).` | [Popover](https://domestic-ui.odonckers.dev/patterns/popover.html) |
+| Molecules | Search | `<search> > <form> with an <input type="search">`, `the label and any hint span the full width, the input and the submit`, `button share the row below.` | [Search](https://domestic-ui.odonckers.dev/patterns/search.html) |
+| Molecules | Search dialog | see the pattern page | [Search dialog](https://domestic-ui.odonckers.dev/patterns/search-dialog.html) |
+| Molecules | Tabs | `<dui-tabs>`, `activation="manual"`, `aria-current="true"`, `role="tablist" \| "tab" \| "tabpanel"` | [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.html) |
+| Molecules | Toolbar | `role="toolbar" aria-label="…"`, `aria-orientation="vertical"`, `aria-pressed="true \| false"`, `<hr>` | [Toolbar](https://domestic-ui.odonckers.dev/patterns/toolbar.html) |
+| Molecules | Typeahead | `<dui-combobox>`, `<option value="…" label="…">`, `dui-combobox-filter`, `element.setOptions([...])` | [Typeahead](https://domestic-ui.odonckers.dev/patterns/typeahead.html) |
+| Molecules | Account menu | see the pattern page | [Account menu](https://domestic-ui.odonckers.dev/patterns/account-menu.html) |
+| Molecules | Empty state | see the pattern page | [Empty state](https://domestic-ui.odonckers.dev/patterns/empty-state.html) |
+| Molecules | Notifications list | see the pattern page | [Notifications list](https://domestic-ui.odonckers.dev/patterns/notifications-list.html) |
+| Molecules | People list | see the pattern page | [People list](https://domestic-ui.odonckers.dev/patterns/people-list.html) |
+| Organisms | Page header | `data-page-header` on a `<header>` inside `<main>`: optional breadcrumb `<nav>`, heading, optional `<p>`, actions last | [Page header](https://domestic-ui.odonckers.dev/components/organisms/page-header.html) |
+| Organisms | Dialog and drawer | `data-dialog`, `and the open transition`, `data-dialog="drawer [start \| end]"`, `edge (end is the default)`, `closedby="any \| closerequest \| none"`, `Children: an optional <header> (heading and close button) and <footer>`, `(actions, end-aligned); everything else is the body.` | [Dialog and drawer](https://domestic-ui.odonckers.dev/patterns/dialog.html) |
+| Organisms | Site navigation | `data-nav="vertical \| horizontal"`, `aria-current="page"`, `aria-current="true"`, `<details> / <summary>`, `open to expand it on load, name for`, `one-at-a-time` | [Site navigation](https://domestic-ui.odonckers.dev/patterns/nav.html) |
+| Organisms | Data table | `data-table`, `data-table="sticky"`, `data-table-cell="number"`, `data-table-cell="sortable"`, `aria-sort="ascending \| descending"`, `aria-busy="true"` | [Data table](https://domestic-ui.odonckers.dev/patterns/data-table.html) |
+| Organisms | Filter bar | `data-filter-bar`, `Children: a <form> of fields (each a data-field, or a <dui-combobox>)`, `whose last child holds the buttons, then a role="status" element with`, `the result count.` | [Filter bar](https://domestic-ui.odonckers.dev/patterns/filter-bar.html) |
+| Organisms | Large forms | `data-form-sections`, `<header>`, `one body element` | [Large forms](https://domestic-ui.odonckers.dev/patterns/large-forms.html) |
+| Organisms | Stat row | see the pattern page | [Stat row](https://domestic-ui.odonckers.dev/patterns/stat-row.html) |
+| Tokens | Compact density | see the pattern page | [Compact density](https://domestic-ui.odonckers.dev/patterns/density.html) |
 
 Docs pages also link how other design systems handle the same thing, for comparison only.
 
 ## Patterns
 
-Each follows a native element or WAI-ARIA APG pattern where one exists ([Patterns](https://odonckers.github.io/domestic-ui/patterns/index.html)). Guides: [Use it with any framework](https://odonckers.github.io/domestic-ui/guides/any-framework.html), [From a simple site to an ERP app](https://odonckers.github.io/domestic-ui/guides/simple-site-to-erp-app.html), [Writing pages with no CSS](https://odonckers.github.io/domestic-ui/guides/writing-pages.html).
+Each follows a native element or WAI-ARIA APG pattern where one exists ([Patterns](https://domestic-ui.odonckers.dev/patterns/index.html)). Guides: [Use it with any framework](https://domestic-ui.odonckers.dev/guides/any-framework.html), [From a simple site to an ERP app](https://domestic-ui.odonckers.dev/guides/simple-site-to-erp-app.html), [Writing pages with no CSS](https://domestic-ui.odonckers.dev/guides/writing-pages.html).
 
 | Pattern | Milestone | Status |
 | --- | --- | --- |
-| [Alerts](https://odonckers.github.io/domestic-ui/patterns/alerts.html) | M3 | Available |
-| [Breadcrumb](https://odonckers.github.io/domestic-ui/patterns/breadcrumb.html) | M3 | Available |
-| [Card](https://odonckers.github.io/domestic-ui/patterns/card.html) | M3 | Available |
-| [Dialog and drawer](https://odonckers.github.io/domestic-ui/patterns/dialog.html) | M3 | Available |
-| [Disclosure](https://odonckers.github.io/domestic-ui/patterns/disclosure.html) | M3 | Available |
-| [Menu button](https://odonckers.github.io/domestic-ui/patterns/menu-button.html) | M3 | Available |
-| [Pagination](https://odonckers.github.io/domestic-ui/patterns/pagination.html) | M3 | Available |
-| [Popover](https://odonckers.github.io/domestic-ui/patterns/popover.html) | M3 | Available |
-| [Search](https://odonckers.github.io/domestic-ui/patterns/search.html) | M3 | Available |
-| [Search dialog](https://odonckers.github.io/domestic-ui/patterns/search-dialog.html) | M3 | Available |
-| [Site navigation](https://odonckers.github.io/domestic-ui/patterns/nav.html) | M3 | Available |
-| [Tabs](https://odonckers.github.io/domestic-ui/patterns/tabs.html) | M3 | Available |
-| [Toolbar](https://odonckers.github.io/domestic-ui/patterns/toolbar.html) | M3 | Available |
-| [Typeahead](https://odonckers.github.io/domestic-ui/patterns/typeahead.html) | M3 | Available |
-| [Account menu](https://odonckers.github.io/domestic-ui/patterns/account-menu.html) | M3b | Available |
-| [App shell](https://odonckers.github.io/domestic-ui/patterns/app-shell.html) | M3b | Available |
-| [Compact density](https://odonckers.github.io/domestic-ui/patterns/density.html) | M3b | Available |
-| [Dashboard](https://odonckers.github.io/domestic-ui/patterns/dashboard.html) | M3b | Available |
-| [Data table](https://odonckers.github.io/domestic-ui/patterns/data-table.html) | M3b | Available |
-| [Empty state](https://odonckers.github.io/domestic-ui/patterns/empty-state.html) | M3b | Available |
-| [Filter bar](https://odonckers.github.io/domestic-ui/patterns/filter-bar.html) | M3b | Available |
-| [Large forms](https://odonckers.github.io/domestic-ui/patterns/large-forms.html) | M3b | Available |
-| [List-detail](https://odonckers.github.io/domestic-ui/patterns/list-detail.html) | M3b | Available |
-| [Notifications list](https://odonckers.github.io/domestic-ui/patterns/notifications-list.html) | M3b | Available |
-| [People list](https://odonckers.github.io/domestic-ui/patterns/people-list.html) | M3b | Available |
-| [Split](https://odonckers.github.io/domestic-ui/patterns/split.html) | M3b | Available |
-| [Stat row](https://odonckers.github.io/domestic-ui/patterns/stat-row.html) | M3b | Available |
+| [Alerts](https://domestic-ui.odonckers.dev/patterns/alerts.html) | M3 | Available |
+| [Breadcrumb](https://domestic-ui.odonckers.dev/patterns/breadcrumb.html) | M3 | Available |
+| [Card](https://domestic-ui.odonckers.dev/patterns/card.html) | M3 | Available |
+| [Dialog and drawer](https://domestic-ui.odonckers.dev/patterns/dialog.html) | M3 | Available |
+| [Disclosure](https://domestic-ui.odonckers.dev/patterns/disclosure.html) | M3 | Available |
+| [Menu button](https://domestic-ui.odonckers.dev/patterns/menu-button.html) | M3 | Available |
+| [Pagination](https://domestic-ui.odonckers.dev/patterns/pagination.html) | M3 | Available |
+| [Popover](https://domestic-ui.odonckers.dev/patterns/popover.html) | M3 | Available |
+| [Search](https://domestic-ui.odonckers.dev/patterns/search.html) | M3 | Available |
+| [Search dialog](https://domestic-ui.odonckers.dev/patterns/search-dialog.html) | M3 | Available |
+| [Site navigation](https://domestic-ui.odonckers.dev/patterns/nav.html) | M3 | Available |
+| [Tabs](https://domestic-ui.odonckers.dev/patterns/tabs.html) | M3 | Available |
+| [Toolbar](https://domestic-ui.odonckers.dev/patterns/toolbar.html) | M3 | Available |
+| [Typeahead](https://domestic-ui.odonckers.dev/patterns/typeahead.html) | M3 | Available |
+| [Account menu](https://domestic-ui.odonckers.dev/patterns/account-menu.html) | M3b | Available |
+| [App shell](https://domestic-ui.odonckers.dev/patterns/app-shell.html) | M3b | Available |
+| [Compact density](https://domestic-ui.odonckers.dev/patterns/density.html) | M3b | Available |
+| [Dashboard](https://domestic-ui.odonckers.dev/patterns/dashboard.html) | M3b | Available |
+| [Data table](https://domestic-ui.odonckers.dev/patterns/data-table.html) | M3b | Available |
+| [Empty state](https://domestic-ui.odonckers.dev/patterns/empty-state.html) | M3b | Available |
+| [Filter bar](https://domestic-ui.odonckers.dev/patterns/filter-bar.html) | M3b | Available |
+| [Large forms](https://domestic-ui.odonckers.dev/patterns/large-forms.html) | M3b | Available |
+| [List-detail](https://domestic-ui.odonckers.dev/patterns/list-detail.html) | M3b | Available |
+| [Notifications list](https://domestic-ui.odonckers.dev/patterns/notifications-list.html) | M3b | Available |
+| [People list](https://domestic-ui.odonckers.dev/patterns/people-list.html) | M3b | Available |
+| [Split](https://domestic-ui.odonckers.dev/patterns/split.html) | M3b | Available |
+| [Stat row](https://domestic-ui.odonckers.dev/patterns/stat-row.html) | M3b | Available |
 
 ## Demos
 
@@ -130,8 +130,8 @@ Each follows a native element or WAI-ARIA APG pattern where one exists ([Pattern
 - **Plain HTML** ([`demos/vanilla/`](https://github.com/odonckers/domestic-ui/tree/main/demos/vanilla)): The dashboard, account settings and orders views as three static HTML files, with no build step.
 - **Vue** ([`demos/vue/`](https://github.com/odonckers/domestic-ui/tree/main/demos/vue)): The dashboard, account settings and orders views in Vue 3 with Vite, as a three-page [multi-page app](https://vite.dev/guide/build#multi-page-app) (`index.html`, `settings.html` and `orders.html`) of single-file components.
 
-Views: Dashboard, Account settings and Orders; [source per view and app](https://odonckers.github.io/domestic-ui/demos.html#views).
+Views: Dashboard, Account settings and Orders; [source per view and app](https://domestic-ui.odonckers.dev/demos.html#views).
 
 ## Contributing and license
 
-[Contributing](https://odonckers.github.io/domestic-ui/contributing.html), [Code of Conduct](https://github.com/odonckers/domestic-ui/blob/main/CODE_OF_CONDUCT.md), [Security](https://github.com/odonckers/domestic-ui/blob/main/SECURITY.md), [Changelog](https://odonckers.github.io/domestic-ui/changelog.html). `npm test` runs every check. [MIT](https://github.com/odonckers/domestic-ui/blob/main/LICENSE). The optional `css/fonts/inter.css` ships [Inter](https://rsms.me/inter/) by Rasmus Andersson under the [SIL Open Font License 1.1](https://github.com/odonckers/domestic-ui/blob/main/css/fonts/OFL.txt).
+[Contributing](https://domestic-ui.odonckers.dev/contributing.html), [Code of Conduct](https://github.com/odonckers/domestic-ui/blob/main/CODE_OF_CONDUCT.md), [Security](https://github.com/odonckers/domestic-ui/blob/main/SECURITY.md), [Changelog](https://domestic-ui.odonckers.dev/changelog.html). `npm test` runs every check. [MIT](https://github.com/odonckers/domestic-ui/blob/main/LICENSE). The optional `css/fonts/inter.css` ships [Inter](https://rsms.me/inter/) by Rasmus Andersson under the [SIL Open Font License 1.1](https://github.com/odonckers/domestic-ui/blob/main/css/fonts/OFL.txt).
