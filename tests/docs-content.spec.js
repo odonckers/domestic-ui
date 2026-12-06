@@ -64,7 +64,7 @@ test.describe("how other systems do it", { tag: "@chromium" }, () => {
       const md = read(join(SITE_DIR, `${key}.md`));
       expect(md.endsWith(`\n\n${expectedMd(key, "##")}\n`), `${key}.md ends with the section`).toBe(true);
 
-      const start = full.indexOf(`\nPage: https://odonckers.github.io/domestic-ui/${key}.html\n`);
+      const start = full.indexOf(`\nPage: https://domestic-ui.odonckers.dev/${key}.html\n`);
       expect(start, `${key} in llms-full.txt`).toBeGreaterThan(0);
       const next = full.indexOf("\nPage: ", start + 1);
       const part = full.slice(start, next < 0 ? undefined : full.lastIndexOf("\n## ", next));
@@ -201,7 +201,7 @@ test.describe("atoms from the group README", { tag: "@chromium" }, () => {
     expect(readdirSync(join(SITE_DIR, "demos")), "only demos/vanilla/ is copied into _site/").toEqual(["vanilla"]);
     const vanilla = readdirSync(join(ROOT, "demos/vanilla")).filter((f) => !f.endsWith(".md")).sort();
     expect(readdirSync(join(SITE_DIR, "demos/vanilla")).sort()).toEqual(vanilla);
-    for (const view of ["index", "settings", "orders"]) expect(demos).toContain(`[Open live](https://odonckers.github.io/domestic-ui/demos/vanilla/${view}.html)`);
+    for (const view of ["index", "settings", "orders"]) expect(demos).toContain(`[Open live](https://domestic-ui.odonckers.dev/demos/vanilla/${view}.html)`);
   });
 
   test("Contributing and Changelog are rendered read-only from the repository files", () => {
