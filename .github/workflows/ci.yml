@@ -94,7 +94,7 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # The "Protect main" ruleset requires a check named exactly `ci`. This job
+  # The default-branch ruleset requires a check named exactly `ci`. This job
   # reports it, and passes only when lint and every Playwright shard passed.
   ci:
     name: ci
