@@ -1,5 +1,7 @@
 # CLAUDE.md: domestic-ui
 
+Follow [odonckers/conventions](https://github.com/odonckers/conventions) for the rules every odonckers repository shares. This file adds only this project's own.
+
 A standards-first design system: native HTML elements, CSS custom properties as tokens (`--dui-*`), cascade layers, and a few web components where native falls short. Atomic design (tokens, atoms, molecules, organisms). MIT. Repo: https://github.com/odonckers/domestic-ui. Docs: https://domestic-ui.odonckers.dev/.
 
 Read [PRINCIPLES.md](PRINCIPLES.md) before changing behavior. [CONTRIBUTING.md](CONTRIBUTING.md) is the human-facing version of these rules and wins if the two disagree.
